@@ -1,23 +1,31 @@
 # State
 
-*Rewritten in place. Kept to one page.*
+*Rewritten in place. Kept to one page. `scripts/state-page.cs` rewrites the slice stages and the ledger; the rest is rewritten by hand.*
 
 ## Box
 
-Box 1: seven sessions. Deliverable: the first slice built, with its specs green.
+Box 2 of three: seven sessions. Deliverable: chapter 1 built end to end, and sealed product stocked and sold at the counter, with every slice's specs green.
 
-## Plan: box 1's good states, cut from the bottom
+Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its specs green, and all five of its good states met.
 
-1. Footing: rules file, governing docs, state page, pins, and an empty solution that builds. Done 2026-12-08.
-2. Experience brief: one page per archive, in two parts (domain facts, then past design choices). Done 2026-12-08.
-3. Charter ruled on cards. Ruled 2026-12-08, and written into the repo by pass 3.
-4. First chapter modelled on a canvas and declared in code, with its specs pending. Modelled 2026-12-08 on the [chapter 1 canvas](https://claude.ai/artifact/Uh2jdKo7fofmxoxhH4Wqn9), and declared by pass 4.
-5. First slice built from a frozen handoff, with its specs green. Stock singles, built by pass 5.
+## Plan: box 2's good states, cut from the bottom
+
+1. Box 1's close written into the repo, with the NuGet check and the state-page rewrite as scripts. Box 2, pass 1.
+2. Sell a single built, with its specs green.
+3. See the shelf built, with its specs green.
+4. See today's sales built, with its specs green. Chapter 1 then runs from shelf to counter sale.
+5. Sealed product researched, modelled on the canvas and declared in code, with its specs pending.
+6. Sealed product's slices built, with their specs green.
 
 ## Ledger
 
-| Session | Date | Outcome |
-|---|---|---|
+| Box | Session | Date | Outcome |
+|---|---|---|---|
+| 1 | 1 | 2026-12-08 | The PR 1 merge, the pass 2 handoff and pass 2: good state 2 |
+| 1 | 2 | 2026-12-08 | The charter cards and pass 3: good state 3 |
+| 1 | 3 | 2026-12-08 | The modelling session and the pass 4 handoff |
+| 1 | 4 | 2026-12-08 | Pass 4, the pass 5 handoff and pass 5: good states 4 and 5 |
+| 1 | 5 | 2026-12-08 | The retrospective, as box 1's close |
 
 ## Open items
 
@@ -26,16 +34,12 @@ Box 1: seven sessions. Deliverable: the first slice built, with its specs green.
 | CritterWatch 2.0.0-alpha.1 | Its next release; the Critter Stack pins move with it |
 | WolverineFx 7.0.0-rc.1 and Marten 10.0.0-rc.3 | Move with CritterWatch |
 | WolverineFx.Marten and WolverineFx.Postgresql, not yet pinned | A project first needs them; they ride the CritterWatch train |
-| The PostgreSQL image, `postgres:19.0` | Its next patch release; moving it is a ruled step |
+| The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
-| How trade-ins fit the ruling "in-store selling only" | Erik's word |
-| Whether preorders and events are parked | Erik's word |
-| The cap | Box 1 closes |
-| The sessions box 1 has spent, for the ledger | Erik's count |
 
 ## Slice stages
 
-Chapter 1, a single from shelf to counter sale. Stock singles is built first, on Marten alone.
+Chapter 1, a single from shelf to counter sale. Stock singles is built first, on Marten alone. Sealed product's slices are added when they are modelled.
 
 | Slice | Spec class | Stage |
 |---|---|---|

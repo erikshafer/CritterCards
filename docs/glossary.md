@@ -6,7 +6,7 @@
 - **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Canvas.** The board the Event Model is drawn on.
-- **Cap.** The most boxes CritterCards may spend. Ruled when box 1 closes.
+- **Cap.** The most boxes CritterCards may spend: three, ruled when box 1 closed.
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
 - **Chapter.** A run of slices that tells one part of the shop's story in the Event Model.
 - **CI.** Checks that GitHub runs on each pull request, from a workflow in the repo.
@@ -19,8 +19,9 @@
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
 - **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs.
+- **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
-- **Event.** A fact the shop records, such as SinglesStocked, kept in the event store.
+- **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one: it is parked on the cut list.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
 - **Exit.** The point at which CritterCards is done. The charter names it.
@@ -36,22 +37,30 @@
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
+- **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
+- **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges, on Erik's yes that names the pull request.
+- **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
-- **Modelling session.** The session that models the first chapter on the canvas: box 1's fourth good state.
+- **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
+- **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
 - **Oracle.** What says whether work is right. The charter names it.
 - **Pass.** One implementing thread's work on one handoff.
 - **Pending spec.** A spec in the Declared stage: an acceptance spec whose body holds its Given, When and Then as comments, and throws until its slice is built.
 - **Pin.** An exact version, written in one place.
 - **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
+- **Preorder.** A customer reserving a product before its release date. Parked on the cut list.
+- **Prerelease.** A version with a label after a hyphen, such as 7.0.0-rc.1, published ahead of its release. A stable version has no label.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
+- **Retrospective.** A short look back at a box or a slice, held in a thread, in chat only.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
+- **Script.** One file in `scripts/` for mechanical work the coordinator repeats: C#, a `.cs` file run with `dotnet run` on the SDK that `global.json` pins, by default, and Python only on a named reason, given in the script's first comment line.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
 - **Set.** The release a card was printed in.
@@ -61,6 +70,7 @@
 - **Spec.** A test, written before the code, that states what a slice must do.
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
+- **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Store credit.** Value the shop owes a customer, to be spent in the shop.
 - **Stream.** The events of one listing, in the order they were recorded, kept in the event store under its listing id.
 - **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
