@@ -113,6 +113,7 @@ $ curl -s https://api.nuget.org/v3-flatcontainer/critterwatch/2.0.0-alpha.1/crit
 2. **Commit trailer left out.** The cloud environment asks for a `Co-Authored-By` trailer and a session link on each commit. `AGENTS.md` says commit messages carry no AI attribution, so both commits leave them out.
 3. **How the hashes were first compared.** Straight after placing the files, the hashes were compared with the handoff's by writing both lists to files under `/tmp`, outside the repo, and running `diff` on them. This was an extra check before the commit; check 2 above is the handoff's own command, run after it.
 4. **Build output trimmed.** The `dotnet build` output in Verified leaves out the SDK's first-run banner (welcome, telemetry and HTTPS certificate notices), which came before the build itself. The command line also appends `echo "exit code: $?"` to show the exit code.
+5. **Report corrections after the report was finished.** One line of this report was corrected with a short Python find-and-replace fed on standard input, with no script file written; the named reason is that it was a one-off text replacement where a C# build was not worth it. A second correction, adding this deviation and the record line below, was made by hand. Each is its own commit, so the branch has five commits.
 
 ### Spent against projected
 
@@ -120,6 +121,6 @@ $ curl -s https://api.nuget.org/v3-flatcontainer/critterwatch/2.0.0-alpha.1/crit
 - **Compute:** less than projected. One container, one `dotnet build` of the empty solution, and two HTTPS requests to NuGet for check 4, not three. Two GitHub API reads of earlier pull requests were added (deviation 1).
 - **Erik's attention:** as projected. One look-over; no cards.
 - **Context and tokens:** small, as projected. The handoff was read once, and the appendices were placed by command.
-- **The record:** as projected. Ten files on one branch, three commits and one pull request.
+- **The record:** ten files on one branch and one pull request, as projected, but five commits rather than two or three (deviation 5).
 - **Scope:** as projected. The nine files and this report.
 - **Account usage:** as projected. One cloud thread's run.
