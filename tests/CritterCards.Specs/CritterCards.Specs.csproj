@@ -11,6 +11,7 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="Bobcat.TUnit" />
     <PackageReference Include="Bobcat.Generators" PrivateAssets="all" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>
 
   <ItemGroup>

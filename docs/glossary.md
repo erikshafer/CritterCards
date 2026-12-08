@@ -12,11 +12,13 @@
 - **CI.** Checks that GitHub runs on each pull request, from a workflow in the repo.
 - **Command.** A request to change what the shop records, such as StockSingles. A slice that takes a command ends in events.
 - **Condition.** How worn a single is: near mint, lightly played, moderately played, heavily played or damaged.
+- **Container.** A program that Docker runs apart from the rest of the machine, started from an image.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Counter sale.** A sale to a customer in the shop.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
+- **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
@@ -30,9 +32,12 @@
 - **Good state.** A point where the work can stop and still be worth having. A box names its good states before the work starts.
 - **Green.** The fourth stage of a slice: its specs pass.
 - **Handed off.** The third stage of a slice: it is in a frozen handoff.
+- **Handler.** The code that takes one command and either refuses it or appends its events.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
+- **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
+- **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
@@ -42,7 +47,10 @@
 - **Pending spec.** A spec in the Declared stage: an acceptance spec whose body holds its Given, When and Then as comments, and throws until its slice is built.
 - **Pin.** An exact version, written in one place.
 - **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
+- **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
+- **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
+- **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
@@ -54,9 +62,12 @@
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
 - **Store credit.** Value the shop owes a customer, to be spent in the shop.
+- **Stream.** The events of one listing, in the order they were recorded, kept in the event store under its listing id.
+- **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
 - **Trade-in.** The shop buying cards from a customer, for cash or store credit.
 - **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
 - **Trigger.** The named event that reopens a parked item or moves a pin.
 - **TUnit.** The test runner the specs run on.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **View.** What a screen reads, built from events, such as the shelf.
+- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. Not used until a slice needs it.
