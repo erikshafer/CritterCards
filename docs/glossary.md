@@ -1,6 +1,8 @@
 # Glossary
 
+- **Acceptance spec.** A Bobcat spec written before the behaviour it describes. It runs every time; when it fails, Bobcat records the failure and the runner reports the spec skipped, so the build stays green.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
+- **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
 - **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Canvas.** The board the Event Model is drawn on.
@@ -8,15 +10,20 @@
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
 - **Chapter.** A run of slices that tells one part of the shop's story in the Event Model.
 - **CI.** Checks that GitHub runs on each pull request, from a workflow in the repo.
+- **Command.** A request to change what the shop records, such as StockSingles. A slice that takes a command ends in events.
+- **Condition.** How worn a single is: near mint, lightly played, moderately played, heavily played or damaged.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Counter sale.** A sale to a customer in the shop.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
+- **Event.** A fact the shop records, such as SinglesStocked, kept in the event store.
+- **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
 - **Exit.** The point at which CritterCards is done. The charter names it.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
+- **Finish.** Whether a single is foil or non-foil.
 - **Floor.** The lowest version of another package that a package declares it needs.
 - **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
 - **Game.** One of the fictional card games the shop sells. The games are named in the modelling session.
@@ -25,18 +32,21 @@
 - **Handed off.** The third stage of a slice: it is in a frozen handoff.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
+- **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** The session that models the first chapter on the canvas: box 1's fourth good state.
 - **Oracle.** What says whether work is right. The charter names it.
 - **Pass.** One implementing thread's work on one handoff.
+- **Pending spec.** A spec in the Declared stage: an acceptance spec whose body holds its Given, When and Then as comments, and throws until its slice is built.
 - **Pin.** An exact version, written in one place.
 - **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
+- **Set.** The release a card was printed in.
 - **Single.** One card sold by itself.
 - **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
@@ -47,4 +57,6 @@
 - **Trade-in.** The shop buying cards from a customer, for cash or store credit.
 - **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
 - **Trigger.** The named event that reopens a parked item or moves a pin.
+- **TUnit.** The test runner the specs run on.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
+- **View.** What a screen reads, built from events, such as the shelf.
