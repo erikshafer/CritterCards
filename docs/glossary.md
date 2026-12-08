@@ -1,11 +1,13 @@
 # Glossary
 
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
+- **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
+- **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
 - **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
 - **Good state.** A point where the work can stop and still be worth having. A box names its good states before the work starts.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
