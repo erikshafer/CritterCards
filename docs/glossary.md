@@ -1,0 +1,26 @@
+# Glossary
+
+- **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
+- **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
+- **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
+- **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
+- **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
+- **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
+- **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
+- **Good state.** A point where the work can stop and still be worth having. A box names its good states before the work starts.
+- **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
+- **Implementing thread.** A separate session that works one handoff on its own branch.
+- **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It ends in merge or hold.
+- **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
+- **Pass.** One implementing thread's work on one handoff.
+- **Pin.** An exact version, written in one place.
+- **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
+- **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
+- **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
+- **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
+- **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
+- **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
+- **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
+- **Stage.** How far one item of work has got. The stage names are ruled in the charter.
+- **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
+- **Trigger.** The named event that reopens a parked item or moves a pin.
