@@ -6,15 +6,15 @@ A reference project for the JasperFx Critter Stack: a trading-card shop's in-sto
 
 ## Scope
 
-- In-store selling only, as ruled before the charter. Trade-ins are a purchase, so how they fit that wording is not yet ruled.
+- In-store only: business done across the counter, selling and buying.
 - Counter sales of singles and sealed product.
 - Trade-ins: the shop buys cards from customers, for cash or store credit.
 - The shop sells several fictional games. Every slice that touches a card says which game. The games are named in the modelling session, as the first scenarios need them.
-- Anything else is out of scope unless a ruling adds it. A parked item is listed in the cut list with its trigger. Preorders and events were on no scope option Erik chose, and whether they are parked is not yet ruled.
+- Anything else is out of scope unless a ruling adds it. A parked item is listed in the cut list with its trigger. Preorders and in-store events are parked there.
 
 ## Exit
 
-CritterCards exits when counter sales and trade-ins run end to end, with every slice's specs green. A cap is ruled when box 1 closes, once one slice's real cost is known.
+CritterCards exits when counter sales and trade-ins run end to end, with every slice's specs green. The cap is three boxes, ruled when box 1 closed: box 2 finishes chapter 1 and does sealed product, and box 3 does trade-ins.
 
 ## Stages
 
