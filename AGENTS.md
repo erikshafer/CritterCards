@@ -52,6 +52,7 @@ This file holds only what is always true. Everything else is under `docs/`. Read
 
 - A skill brought into the repo sets `disable-model-invocation: true` and is triaged before any EC is written for it.
 - A pass uses no skill its handoff does not name.
+- The coordinator runs a skill only when Erik's message names it.
 
 ## Stops
 
