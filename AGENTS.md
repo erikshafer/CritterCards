@@ -1,0 +1,59 @@
+# CritterCards
+
+A reference project for the JasperFx Critter Stack: a trading-card shop's in-store system, modelled with Event Modeling and built one slice at a time.
+
+This file holds only what is always true. Everything else is under `docs/`. Read `docs/state.md` first. `CLAUDE.md` holds one line that imports this file.
+
+## Who does what
+
+- **Erik** rules on every decision, owns the EC of every skill, and says yes to merges and to anything that cannot be undone.
+- **The coordinator** reads the repo, drafts cards, plans and handoffs, starts each pass as an implementing thread, runs `git` and `gh`, and looks finished work over. It writes code itself only when Erik asks.
+- **An implementing thread** works one frozen handoff on its own branch, opens a pull request and writes the report. It never merges, never edits the handoff, and touches nothing the handoff does not name.
+
+## Where things are
+
+| File | Holds |
+|---|---|
+| `docs/state.md` | Where the project stands |
+| `docs/charter.md` | Why, scope and exit |
+| `docs/constraints.md` | The process rules |
+| `docs/rulings.md` | Every ruling, one entry each |
+| `docs/cut-list.md` | Parked items and their triggers |
+| `docs/glossary.md` | Every term a rule, a handoff or a skill uses |
+| `docs/tooling-triggers.md` | Tools not yet built or adopted, each with its trigger |
+| `docs/handoffs/` | Frozen handoffs and their reports |
+
+## Decisions
+
+- Every decision goes to Erik as a card: one question, two to four options, the recommended one first, each defended against each alternative, plus "something else".
+- Before any non-trivial step, name its cost and a cheaper alternative.
+- Never attribute a verdict to Erik that he did not state.
+- A term used in a rule, a handoff or a skill is defined in `docs/glossary.md`, or it is not used.
+
+## Versions
+
+- The SDK is pinned in `global.json`. Package versions are pinned in `Directory.Packages.props` and nowhere else.
+- Moving a pin is a ruled step. Check versions on NuGet, not from memory.
+
+## Git
+
+- Commit on Erik's yes, staging by path. A frozen handoff is that yes for commits and pushes on its own pass's branch. Merge only on a yes that names the pull request.
+- Squash merges only. No force-push. No history rewrite.
+- Commit messages and pull request bodies carry no AI attribution.
+
+## Scripts
+
+- **C# by default.** A script is one `.cs` file run with `dotnet run`, on the SDK that `global.json` pins.
+- **Python on a named reason.** Use Python only when the script is small and simple enough that a cold build is not worth it, or when the task plainly fits Python better. State the reason in the script's first comment line.
+- **No packages unless needed.** A script uses only what ships with .NET or Python. If one truly needs a NuGet or pip package, ask first, then name the package and the reason in the script's first comment lines.
+- If it is unclear which applies, ask before writing the script.
+
+## Skills
+
+- A skill brought into the repo sets `disable-model-invocation: true` and is triaged before any EC is written for it.
+- A pass uses no skill its handoff does not name.
+
+## Stops
+
+- Stop and ask when a rule would be broken, when something required is missing, or when a result contradicts the task.
+- A check that cannot run goes back to the coordinator. It is not worked around.
