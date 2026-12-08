@@ -45,7 +45,7 @@ Chapter 1, a single from shelf to counter sale. Stock singles is built first, on
 |---|---|---|
 | Stock singles | `StockSinglesSpecs` | Green |
 | See the shelf | `ShelfListingSpecs` | Declared |
-| Sell a single | `SellSingleSpecs` | Declared |
+| Sell a single | `SellSingleSpecs` | Handed off |
 | See today's sales | `TodaysSalesSpecs` | Declared |
 
 ## Pinned list
