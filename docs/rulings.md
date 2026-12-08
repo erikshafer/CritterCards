@@ -34,3 +34,4 @@ One entry per ruling: what was ruled, when, and whether it was the option Claude
 - The shop sells several fictional games. Every slice that touches a card says which game. (Charter, 2026-12-08; not the option Claude recommended.)
 - The games are named in the modelling session, as the first scenarios need them. (Charter, 2026-12-08; the option Claude recommended.)
 - The script that rewrites `docs/state.md` is a row in `docs/tooling-triggers.md`. The page is rewritten by hand until then, starting with pass 3. (Charter, 2026-12-08; the option Claude recommended.)
+- Every handoff follows `docs/handoffs/template.md`: its fixed headings, its header line, "Done when" as commands, and the report's skeleton. The template lands with the next handoff's pull request, which also records this ruling. (Charter, 2026-12-08; the option Claude recommended.)
