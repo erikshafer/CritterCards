@@ -1,2 +1,8 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CritterCards/CritterCards.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CritterCards.Specs/CritterCards.Specs.csproj" />
+  </Folder>
 </Solution>

@@ -3,3 +3,6 @@
 | Item | Parked on | Trigger |
 |---|---|---|
 | The Burrow, as the shop's name | 2026-12-08 | A v2 of CritterCards, or a version lifted for a particular audience, such as a conference or a user group |
+| Graded and numbered singles, each one of a kind and kept as a record of its own rather than in a listing's count | 2026-12-08 | A scenario first needs a graded or numbered card |
+| A counter sale of several items paid together | 2026-12-08 | The chapter after chapter 1 is chosen, or a scenario first needs two items in one sale |
+| Changing a listing's price | 2026-12-08 | A scenario first needs a listing repriced |

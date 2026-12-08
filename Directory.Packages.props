@@ -9,6 +9,9 @@
     <PackageVersion Include="WolverineFx.Bobcat" Version="7.0.0-rc.1" />
     <PackageVersion Include="Marten" Version="10.0.0-rc.3" />
     <PackageVersion Include="Bobcat" Version="1.3.5" />
+    <PackageVersion Include="Bobcat.Generators" Version="1.3.5" />
+    <PackageVersion Include="Bobcat.TUnit" Version="1.3.5" />
     <PackageVersion Include="Alba" Version="9.0.0" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
   </ItemGroup>
 </Project>
