@@ -117,7 +117,7 @@ $ curl -s https://api.nuget.org/v3-flatcontainer/critterwatch/2.0.0-alpha.1/crit
 ### Spent against projected
 
 - **Wall-clock:** projected 15 to 30 minutes. The thread started at 16:21 UTC, and both commits were made at 16:22 by the container's clock. Less than projected.
-- **Compute:** as projected. One container, one `dotnet build` of the empty solution, three HTTPS requests to NuGet (two for check 4, plus one GitHub API read of the earlier pull requests).
+- **Compute:** less than projected. One container, one `dotnet build` of the empty solution, and two HTTPS requests to NuGet for check 4, not three. Two GitHub API reads of earlier pull requests were added (deviation 1).
 - **Erik's attention:** as projected. One look-over; no cards.
 - **Context and tokens:** small, as projected. The handoff was read once, and the appendices were placed by command.
 - **The record:** as projected. Ten files on one branch, three commits and one pull request.
