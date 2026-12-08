@@ -85,7 +85,7 @@ Placed what was given and checked what could be checked. No decision was taken o
 1. **Step order.** `dotnet --list-sdks` was first run once, as part of a look at the fresh clone, before step 1's commit. It was run again after that commit. Nothing was created before step 1's commit, and the output was the same both times.
 2. **README paragraph.** The handoff left open which text is "the first paragraph of Appendix A". The README takes the paragraph after Appendix A's title, which is the project's one-sentence description. It does not repeat the title, since the README has its own.
 3. **Scratch scripts.** Two throwaway Python scripts extracted the appendix blocks and queried NuGet. They ran in the thread's scratch area and are not in the repo. `AGENTS.md`'s script rule prefers single-file C#. The named reason was that each was a small, one-off read where a cold build was not worth it.
-4. **Commit author.** The cloud environment's git identity is `Claude <noreply@anthropic.com>`, so the two pass commits carry that author. Their messages carry no AI attribution. The handoff does not say which author to use. If the author counts as attribution, squash-merging under Erik's name replaces it.
+4. **Commit author.** The cloud environment's git identity is `Claude <noreply@anthropic.com>`, so this pass's commits carry that author. Their messages carry no AI attribution. The handoff does not say which author to use. If the author counts as attribution, squash-merging under Erik's name replaces it.
 5. **What "listed" means.** The handoff left open how to tell that a version is listed. This pass used the `listed` flag in NuGet's registration index and checked each `.nuspec` for the floors. NuGet's flat-container index is not used, because it also returns unlisted versions.
 
 ### Spent against projected
@@ -94,6 +94,6 @@ Placed what was given and checked what could be checked. No decision was taken o
 - **Compute:** as projected. One container, one build of an empty solution, and about 20 HTTPS requests to NuGet.
 - **Erik's attention:** as projected. One look-over; no cards.
 - **Context and tokens:** small, as projected.
-- **The record:** as projected. 16 files on one branch, three commits and one pull request.
+- **The record:** as projected. 16 files on one branch, four commits and one pull request.
 - **Scope:** as projected. Exactly the handoff's table, plus this report.
 - **Account usage:** as projected. One cloud thread's run.
