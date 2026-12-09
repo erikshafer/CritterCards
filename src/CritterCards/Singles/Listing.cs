@@ -4,13 +4,17 @@ using System.Text;
 namespace CritterCards.Singles;
 
 /// <summary>
-/// A listing as stocking decides on it: its price, set by the SinglesStocked that opened it.
-/// A restock never changes the price, so nothing else needs to be applied yet.
+/// A listing as stocking and selling decide on it: its game and price, set by the SinglesStocked
+/// that opened it, and how many are on hand. A restock adds its count, and a sale takes one off.
 /// </summary>
-public sealed record Listing(Guid Id, decimal Price)
+public sealed record Listing(Guid Id, string Game, decimal Price, int OnHand)
 {
     public static Listing Create(SinglesStocked stocked) =>
-        new(stocked.ListingId, stocked.Price);
+        new(stocked.ListingId, stocked.Game, stocked.Price, stocked.Count);
+
+    public Listing Apply(SinglesStocked stocked) => this with { OnHand = OnHand + stocked.Count };
+
+    public Listing Apply(SingleSold sold) => this with { OnHand = OnHand - 1 };
 
     /// <summary>
     /// A listing's id, derived from its game, card, set, finish and condition, so the same five
