@@ -1,8 +1,13 @@
+using CritterCards.Singles;
+using JasperFx.Events.Projections;
 using Marten;
 
 namespace CritterCards;
 
-/// <summary>How the shop's event store is set up: Marten on PostgreSQL, in its own schema.</summary>
+/// <summary>
+/// How the shop's event store is set up: Marten on PostgreSQL, in its own schema, with the shelf kept
+/// by an inline projection, so it is up to date as soon as a save returns.
+/// </summary>
 public static class EventStore
 {
     public const string Schema = "crittercards";
@@ -12,5 +17,8 @@ public static class EventStore
         {
             options.Connection(connectionString);
             options.DatabaseSchemaName = Schema;
+
+            options.Schema.For<ShelfListing>().Identity(listing => listing.ListingId);
+            options.Projections.Add<ShelfProjection>(ProjectionLifecycle.Inline);
         });
 }
