@@ -2,6 +2,8 @@
 
 - **Acceptance spec.** A Bobcat spec written before the behaviour it describes. It runs every time; when it fails, Bobcat records the failure and the runner reports the spec skipped, so the build stays green.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
+- **Async daemon.** The part of Marten that runs async projections. The specs run it until it has caught up; nothing runs it in the shop yet.
+- **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
 - **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
 - **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
@@ -41,6 +43,7 @@
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
+- **JasperFx AI skills.** JasperFx's paid skills for Marten, Wolverine and Alba, which Erik holds as a JasperFx core team member. They stay on his PC: never uploaded or committed.
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
@@ -50,6 +53,7 @@
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
+- **Multi-stream projection.** A projection that builds each of its documents from the events of many streams, such as one day's sales from the SingleSold of every listing.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
 - **On hand.** How many copies of a listing the shop holds: every count stocked, less one for each sale.
 - **Oracle.** What says whether work is right. The charter names it.
@@ -62,6 +66,7 @@
 - **Projection.** The code that builds a view from events and keeps it in the event store as documents. The shelf's is `ShelfProjection`.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
+- **Remote Control.** A Claude session that runs on Erik's own PC, with his tools and files, rather than in the cloud.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
 - **Retrospective.** A short look back at a box or a slice, held in a thread, in chat only.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
@@ -71,6 +76,7 @@
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
 - **Set.** The release a card was printed in.
 - **Shelf.** The view of every listing with any left, under its game. A listing whose last copy is sold drops off it until it is restocked.
+- **Shop's day.** A day from midnight to midnight in the shop's time zone, US Central. A sale counts toward the shop's day it was made on.
 - **Single.** One card sold by itself.
 - **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
@@ -81,6 +87,7 @@
 - **Store credit.** Value the shop owes a customer, to be spent in the shop.
 - **Stream.** The events of one listing, in the order they were recorded, kept in the event store under its listing id.
 - **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
+- **Today's sales.** The view of how many singles were sold on the shop's day the clock is on, and their total in US dollars.
 - **Trade-in.** The shop buying cards from a customer, for cash or store credit.
 - **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
 - **Trigger.** The named event that reopens a parked item or moves a pin.

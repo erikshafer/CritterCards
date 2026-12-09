@@ -29,6 +29,7 @@ Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its 
 | 2 | 1 | 2026-12-08 | The box 2 plan, the pass 1 handoff and pass 1: good state 1 |
 | 2 | 2 | 2026-12-08 | The Sell a single handoff and pass 2 |
 | 2 | 3 | 2026-12-08 | The PR 13 merge and Sell a single's retrospective: good state 2 |
+| 2 | 4 | 2026-12-09 | The See the shelf handoff, pass 3, their merges and See the shelf's retrospective: good state 3 |
 
 ## Open items
 
@@ -48,7 +49,7 @@ Chapter 1, a single from shelf to counter sale. Stock singles is built first, on
 | Stock singles | `StockSinglesSpecs` | Green |
 | See the shelf | `ShelfListingSpecs` | Green |
 | Sell a single | `SellSingleSpecs` | Green |
-| See today's sales | `TodaysSalesSpecs` | Declared |
+| See today's sales | `TodaysSalesSpecs` | Handed off |
 
 ## Pinned list
 

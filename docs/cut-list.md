@@ -9,3 +9,5 @@
 | Preorders: a customer reserving a product before its release date | 2026-12-08 | A sealed-product slice first needs a release date |
 | In-store events, such as tournaments | 2026-12-08 | Exit is reached |
 | A second clerk who loses the race for a listing's last copy is told "None are left", not shown the event store's own exception | 2026-12-08 | The first slice with a till screen or an HTTP endpoint |
+| Running Marten's async daemon in the shop itself, so that today's sales keeps up outside the specs | 2026-12-09 | The shop first gets a host, such as with the first slice that needs Wolverine |
+| Drafting a handoff in a Remote Control session on Erik's PC, where the JasperFx AI skills are | 2026-12-09 | Erik calls for it |
