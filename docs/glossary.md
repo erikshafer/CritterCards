@@ -10,6 +10,7 @@
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
 - **Chapter.** A run of slices that tells one part of the shop's story in the Event Model.
 - **CI.** Checks that GitHub runs on each pull request, from a workflow in the repo.
+- **Clock.** Where a handler reads the time: .NET's `TimeProvider`. Outside the specs it is the system clock, `TimeProvider.System`; a spec hands the handler a clock fixed at a time it names.
 - **Command.** A request to change what the shop records, such as StockSingles. A slice that takes a command ends in events.
 - **Condition.** How worn a single is: near mint, lightly played, moderately played, heavily played or damaged.
 - **Container.** A program that Docker runs apart from the rest of the machine, started from an image.
@@ -47,6 +48,7 @@
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
+- **On hand.** How many copies of a listing the shop holds: every count stocked, less one for each sale.
 - **Oracle.** What says whether work is right. The charter names it.
 - **Pass.** One implementing thread's work on one handoff.
 - **Pending spec.** A spec in the Declared stage: an acceptance spec whose body holds its Given, When and Then as comments, and throws until its slice is built.
@@ -79,5 +81,6 @@
 - **Trigger.** The named event that reopens a parked item or moves a pin.
 - **TUnit.** The test runner the specs run on.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
+- **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
 - **View.** What a screen reads, built from events, such as the shelf.
 - **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. Not used until a slice needs it.
