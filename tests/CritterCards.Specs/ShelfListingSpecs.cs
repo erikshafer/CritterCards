@@ -68,6 +68,18 @@ public class ShelfListingSpecs
     }
 
     [Test]
+    public async Task Keeps_a_listing_with_one_left()
+    {
+        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 2
+        // And SingleSold for that listing
+        await SpecStore.Given(MossbackBadger, MossbackBadgerStocked(2), MossbackBadgerSold());
+
+        // Then the shelf shows Mossback Badger with 1 on hand
+        var shelf = await TheShelf();
+        await Assert.That(shelf[Games.Thicket]).IsEquivalentTo(new[] { MossbackBadgerOnTheShelf(1) });
+    }
+
+    [Test]
     public async Task Drops_a_listing_at_zero()
     {
         // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 1
