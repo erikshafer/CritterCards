@@ -29,8 +29,9 @@ awk -v h="## Appendix X " 'index($0,h)==1{f=1;next} f&&/^````/{if(o)exit;o=1;nex
 1. `git diff --name-only main...HEAD` prints exactly these paths, and nothing else: <paths, the report included>.
 2. `sha256sum <files placed from appendices>` prints exactly the hashes below. A mismatch means the file is not its appendix; it is a stop, not a fix by hand.
 3. <Each further check, as a command and what it must print or exit with.>
-4. The report is complete. After `## Projected spend` come this handoff's four headings (Task, Role, Context, Constraints) with what was done under each, then `## Summary` with exactly `### Verified`, `### Deviations` and `### Spent against projected`. Verified holds every check that is a command, each as its command and output. Formatting this handoff does not specify (blank lines, commit messages, the pull request's title) is not a deviation.
-5. A pull request is open from the branch to `main`. Its body is the report's Summary.
+4. The CI workflow ran on the pull request, and its check passed. The report names the run at the last commit pushed before its Summary was written, since a report cannot name the run that its own commit starts. The look-over names the run at the pull request's head.
+5. The report is complete. After `## Projected spend` come this handoff's four headings (Task, Role, Context, Constraints) with what was done under each, then `## Summary` with exactly `### Verified`, `### Deviations` and `### Spent against projected`. Verified holds every check that is a command, each as its command and output. Formatting this handoff does not specify (blank lines, commit messages, the pull request's title) is not a deviation.
+6. A pull request is open from the branch to `main`. Its body is the report's Summary.
 
 ## Role
 
