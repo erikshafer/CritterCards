@@ -20,6 +20,7 @@
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
 - **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs.
+- **Document.** A record Marten keeps in PostgreSQL as JSON, such as a `ShelfListing`. A view is kept as documents.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one: it is parked on the cut list.
@@ -27,6 +28,7 @@
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
 - **Exit.** The point at which CritterCards is done. The charter names it.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
+- **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
 - **Finish.** Whether a single is foil or non-foil.
 - **Floor.** The lowest version of another package that a package declares it needs.
 - **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
@@ -38,11 +40,12 @@
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
+- **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
-- **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges, on Erik's yes that names the pull request.
+- **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It merges the pass's pull request, on Erik's yes that names the pull request. The pull request that adds a handoff is merged by the thread that wrote the handoff.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
@@ -56,6 +59,7 @@
 - **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
 - **Preorder.** A customer reserving a product before its release date. Parked on the cut list.
 - **Prerelease.** A version with a label after a hyphen, such as 7.0.0-rc.1, published ahead of its release. A stable version has no label.
+- **Projection.** The code that builds a view from events and keeps it in the event store as documents. The shelf's is `ShelfProjection`.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
@@ -66,6 +70,7 @@
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
 - **Set.** The release a card was printed in.
+- **Shelf.** The view of every listing with any left, under its game. A listing whose last copy is sold drops off it until it is restocked.
 - **Single.** One card sold by itself.
 - **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.

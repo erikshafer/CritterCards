@@ -8,3 +8,4 @@
 | Changing a listing's price | 2026-12-08 | A scenario first needs a listing repriced |
 | Preorders: a customer reserving a product before its release date | 2026-12-08 | A sealed-product slice first needs a release date |
 | In-store events, such as tournaments | 2026-12-08 | Exit is reached |
+| A second clerk who loses the race for a listing's last copy is told "None are left", not shown the event store's own exception | 2026-12-08 | The first slice with a till screen or an HTTP endpoint |
