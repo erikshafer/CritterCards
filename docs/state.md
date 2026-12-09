@@ -35,7 +35,6 @@ Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its 
 | Item | Trigger |
 |---|---|
 | CritterWatch 2.0.0-alpha.1 | Its next release; moving to it is a ruled step |
-| WolverineFx 7.0.0-rc.1 and Marten 10.0.0-rc.3, behind the newest on NuGet | Box 2, pass 3 moves them to 7.0.0-rc.9 and 10.0.0-rc.6 |
 | WolverineFx.Marten and WolverineFx.Postgresql, not yet pinned | A project first needs them; they are pinned at the newest on NuGet |
 | The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
@@ -47,7 +46,7 @@ Chapter 1, a single from shelf to counter sale. Stock singles is built first, on
 | Slice | Spec class | Stage |
 |---|---|---|
 | Stock singles | `StockSinglesSpecs` | Green |
-| See the shelf | `ShelfListingSpecs` | Handed off |
+| See the shelf | `ShelfListingSpecs` | Green |
 | Sell a single | `SellSingleSpecs` | Green |
 | See today's sales | `TodaysSalesSpecs` | Declared |
 

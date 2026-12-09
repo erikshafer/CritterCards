@@ -6,7 +6,7 @@ namespace CritterCards.Specs;
 /// <summary>
 /// The event store the specs run against: a PostgreSQL container that Testcontainers starts in
 /// Docker once per spec run and removes at its end. Specs that use it run one at a time, and each
-/// starts from an empty store.
+/// starts from an empty store: no events, and no documents the projections keep.
 /// </summary>
 public static class SpecStore
 {
@@ -35,7 +35,11 @@ public static class SpecStore
             await postgres.DisposeAsync();
     }
 
-    public static Task Empty() => Store.Advanced.Clean.DeleteAllEventDataAsync();
+    public static async Task Empty()
+    {
+        await Store.Advanced.Clean.DeleteAllEventDataAsync();
+        await Store.Advanced.Clean.DeleteAllDocumentsAsync();
+    }
 
     public static async Task Given(Guid streamId, params object[] events)
     {
