@@ -92,8 +92,8 @@ e19a9416d9a3fc2648252ec489543a8199799194e4d48b70ca1b003020d5bdf9  tests/CritterC
 
 ```text
 -| See the shelf | `ShelfListingSpecs` | Handed off |
--| Trade in for cash | `TradeInForCashSpecs` | Handed off |
 +| See the shelf | `ShelfListingSpecs` | Green |
+-| Trade in for cash | `TradeInForCashSpecs` | Handed off |
 +| Trade in for cash | `TradeInForCashSpecs` | Green |
 ```
 
