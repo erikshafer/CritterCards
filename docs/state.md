@@ -44,17 +44,17 @@ Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its 
 
 ## Slice stages
 
-Chapter 1, a single from shelf to counter sale, is built. Chapter 2, sealed product from shelf to counter sale, adds three slices, declared with their specs pending, and changes See today's sales: its spec "Counts sealed product too" is pending, while its other two specs are green.
+Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Each row gives the stage of the slice's latest change.
 
 | Slice | Spec class | Stage |
 |---|---|---|
 | Stock singles | `StockSinglesSpecs` | Green |
 | See the shelf | `ShelfListingSpecs` | Green |
 | Sell a single | `SellSingleSpecs` | Green |
-| See today's sales | `TodaysSalesSpecs` | Green |
-| Stock sealed product | `StockSealedSpecs` | Declared |
-| See sealed on the shelf | `SealedShelfSpecs` | Declared |
-| Sell sealed product | `SellSealedSpecs` | Declared |
+| See today's sales | `TodaysSalesSpecs` | Handed off |
+| Stock sealed product | `StockSealedSpecs` | Handed off |
+| See sealed on the shelf | `SealedShelfSpecs` | Handed off |
+| Sell sealed product | `SellSealedSpecs` | Handed off |
 
 ## Pinned list
 

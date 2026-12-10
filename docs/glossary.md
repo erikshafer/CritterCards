@@ -58,6 +58,7 @@
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
 - **Multi-stream projection.** A projection that builds each of its documents from the events of many streams, such as one day's sales from the SingleSold of every listing.
+- **Name-based UUID.** An id worked out from a namespace and a name, version 5 of RFC 9562: the same namespace and name always give the same id.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
 - **On hand.** How many copies of a listing the shop holds: every count stocked, less one for each sale.
 - **Oracle.** What says whether work is right. The charter names it.
@@ -77,7 +78,7 @@
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Script.** One file in `scripts/` for mechanical work the coordinator repeats: C#, a `.cs` file run with `dotnet run` on the SDK that `global.json` pins, by default, and Python only on a named reason, given in the script's first comment line.
 - **Sealed listing.** One game, set and kind of sealed product on the shelf, with a price and a count on hand. It has no finish or condition.
-- **Sealed listing id.** The id a sealed listing's events are kept under. How it is derived is set when sealed product is built.
+- **Sealed listing id.** The id a sealed listing's events are kept under. It is a name-based UUID derived from the sealed listing's game, set and kind, so the same three always give the same id.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
 - **Sealed shelf.** The view of every sealed listing with any left, under its game.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
@@ -93,9 +94,9 @@
 - **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Store credit.** Value the shop owes a customer, to be spent in the shop.
-- **Stream.** The events of one listing, in the order they were recorded, kept in the event store under its listing id.
+- **Stream.** The events of one listing or one sealed listing, in the order they were recorded, kept in the event store under its listing id or sealed listing id.
 - **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
-- **Today's sales.** The view of how many singles were sold on the shop's day the clock is on, and their total in US dollars.
+- **Today's sales.** The view of how many singles and how many sealed products were sold on the shop's day the clock is on, and their total in US dollars.
 - **Trade-in.** The shop buying cards from a customer, for cash or store credit.
 - **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
 - **Trigger.** The named event that reopens a parked item or moves a pin.
