@@ -11,3 +11,8 @@
 | A second clerk who loses the race for a listing's last copy is told "None are left", not shown the event store's own exception | 2026-12-08 | The first slice with a till screen or an HTTP endpoint |
 | Running Marten's async daemon in the shop itself, so that today's sales keeps up outside the specs | 2026-12-09 | The shop first gets a host, such as with the first slice that needs Wolverine |
 | Opening a booster box to sell its packs one at a time | 2026-12-09 | A scenario first needs a loose pack from a box the shop opened |
+| Buying sealed product in a trade-in | 2026-12-10 | A scenario first needs sealed product bought from a customer |
+| Trade-in rates that change with a card's value or with the shop's stock, and bulk bought by the count | 2026-12-10 | A scenario first needs a rate other than 50% cash and 65% credit |
+| Paying for one sale partly in store credit and partly in cash | 2026-12-10 | A counter sale of several items paid together comes back, or a scenario first needs it |
+| Counting cash paid out for trade-ins at the till | 2026-12-10 | The first slice that counts the cash drawer |
+| ID, age and holding-period rules on buying from customers, and store credit left unspent under unclaimed-property law | 2026-12-10 | The shop is placed in a particular state or city |

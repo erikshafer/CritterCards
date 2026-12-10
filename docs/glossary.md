@@ -10,9 +10,11 @@
 - **Booster pack.** A sealed pack of a few cards, chosen at random from a set. One kind of sealed product.
 - **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
+- **Bulk.** Common cards bought or sold by the count, at a price per card or per thousand, rather than one by one at a listing's price. Buying bulk is parked on the cut list.
 - **Canvas.** The board the Event Model is drawn on.
 - **Cap.** The most boxes CritterCards may spend: three, ruled when box 1 closed.
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
+- **Cash drawer.** The till's drawer of cash. No slice counts it yet; counting the cash paid out for trade-ins from it is parked on the cut list.
 - **Chapter.** A run of slices that tells one part of the shop's story in the Event Model.
 - **CI.** Checks that GitHub runs on each pull request, from a workflow in the repo.
 - **Clock.** Where a handler reads the time: .NET's `TimeProvider`. Outside the specs it is the system clock, `TimeProvider.System`; a spec hands the handler a clock fixed at a time it names.
@@ -21,8 +23,10 @@
 - **Container.** A program that Docker runs apart from the rest of the machine, started from an image.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Counter sale.** A sale to a customer in the shop.
+- **Credit stream.** One customer's StoreCreditIssued and StoreCreditSpent, kept in the event store under their customer id.
 - **Critter Stack.** JasperFx's family of .NET tools: Marten, Wolverine, Alba, Bobcat and CritterWatch, among others.
 - **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
+- **Customer id.** The id a customer's store credit is kept under. It is a name-based UUID derived from the customer's phone number, in a namespace of its own, so the same phone always gives the same id and the events hold only the id.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
@@ -46,6 +50,7 @@
 - **Handed off.** The third stage of a slice: it is in a frozen handoff.
 - **Handler.** The code that takes one command and either refuses it or appends its events.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
+- **Holding period.** A time some cities and states make a shop keep goods it bought from the public before it resells them. Parked on the cut list, with the other rules on buying from customers.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
@@ -65,7 +70,7 @@
 - **Name-based UUID.** An id worked out from a namespace and a name, version 5 of RFC 9562: the same namespace and name always give the same id.
 - **NuGet.** .NET's package registry, nuget.org, where every pinned package's versions are checked.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
-- **On hand.** How many copies of a listing the shop holds: every count stocked, less one for each sale.
+- **On hand.** How many copies of a listing the shop holds: every count stocked or traded in, less one for each sale.
 - **Oracle.** What says whether work is right. The charter names it.
 - **Pass.** One implementing thread's work on one handoff.
 - **Pending spec.** A spec in the Declared stage: an acceptance spec whose body holds its Given, When and Then as comments, and throws until its slice is built.
@@ -96,17 +101,24 @@
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
 - **Spec.** A test, written before the code, that states what a slice must do.
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
+- **Stack.** The singles a customer brings to the counter to trade in.
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
 - **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
-- **Store credit.** Value the shop owes a customer, to be spent in the shop.
-- **Stream.** The events of one listing or one sealed listing, in the order they were recorded, kept in the event store under its listing id or sealed listing id.
+- **Store credit.** Value the shop owes a customer, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
+- **Store credit balance.** The store credit issued to one customer, less what they have spent. The view Store credit shows it.
+- **Stream.** The events of one listing, one sealed listing, one trade-in or one customer's store credit, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id or customer id.
 - **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
+- **Till.** The shop's counter register, with its cash drawer.
 - **Today's sales.** The view of how many singles and how many sealed products were sold on the shop's day the clock is on, and their total in US dollars.
-- **Trade-in.** The shop buying cards from a customer, for cash or store credit.
+- **Trade-in.** A stack of singles the shop buys from a customer, for cash or store credit. The stack is bought together or refused together: a line that would be refused refuses the whole trade-in, and nothing is recorded.
+- **Trade-in id.** The id a trade-in is kept under. Whoever sends the trade-in's command mints it, a new UUID for each trade-in, and the command carries it. A trade-in for cash keeps the cash it paid on a stream under it.
+- **Trade-in line.** One line of a trade-in: copies of one single, given as Stock singles takes them: game, card, set, finish, condition, the shop's price and a count.
+- **Trade-in rate.** The share of a single's price that the shop pays for each card it buys in a trade-in, rounded down to the cent: 50% in cash or 65% in store credit. Both are written once in `src/CritterCards/Shop.cs`.
 - **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
 - **Trigger.** The named event that reopens a parked item or moves a pin.
 - **TUnit.** The test runner the specs run on.
+- **Unclaimed property.** Value held for someone who has not claimed it, such as store credit left unspent, which some states' laws make a business hand over after a time. Parked on the cut list.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
 - **View.** What a screen reads, built from events, such as the shelf.
