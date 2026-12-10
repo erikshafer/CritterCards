@@ -16,6 +16,9 @@ public static class SpecStore
     private static PostgreSqlContainer? postgres;
     private static DocumentStore? store;
 
+    public static string ConnectionString =>
+        postgres?.GetConnectionString() ?? throw new InvalidOperationException("The PostgreSQL container has not started.");
+
     public static DocumentStore Store =>
         store ?? throw new InvalidOperationException("The PostgreSQL container has not started.");
 

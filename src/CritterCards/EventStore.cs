@@ -14,16 +14,19 @@ public static class EventStore
 {
     public const string Schema = "crittercards";
 
-    public static DocumentStore For(string connectionString) =>
-        DocumentStore.For(options =>
-        {
-            options.Connection(connectionString);
-            options.DatabaseSchemaName = Schema;
+    /// <summary>The event store's options, used by the shop's host and by the specs' own store alike.</summary>
+    public static void Configure(StoreOptions options, string connectionString)
+    {
+        options.Connection(connectionString);
+        options.DatabaseSchemaName = Schema;
 
-            options.Schema.For<ShelfListing>().Identity(listing => listing.ListingId);
-            options.Projections.Add<ShelfProjection>(ProjectionLifecycle.Inline);
-            options.Schema.For<SealedShelfListing>().Identity(listing => listing.SealedListingId);
-            options.Projections.Add<SealedShelfProjection>(ProjectionLifecycle.Inline);
-            options.Projections.Add<SalesByDayProjection>(ProjectionLifecycle.Async);
-        });
+        options.Schema.For<ShelfListing>().Identity(listing => listing.ListingId);
+        options.Projections.Add<ShelfProjection>(ProjectionLifecycle.Inline);
+        options.Schema.For<SealedShelfListing>().Identity(listing => listing.SealedListingId);
+        options.Projections.Add<SealedShelfProjection>(ProjectionLifecycle.Inline);
+        options.Projections.Add<SalesByDayProjection>(ProjectionLifecycle.Async);
+    }
+
+    public static DocumentStore For(string connectionString) =>
+        DocumentStore.For(options => Configure(options, connectionString));
 }
