@@ -4,18 +4,17 @@
 
 ## Box
 
-Box 2 of three: seven sessions. Deliverable: chapter 1 built end to end, and sealed product stocked and sold at the counter, with every slice's specs green.
+Box 3 of three: seven sessions. Deliverable: trade-ins run end to end, with every slice's specs green, so that CritterCards reaches exit.
 
-Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its specs green, and all five of its good states met.
+Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and sealed product stocked and sold at the counter, and all six of its good states met.
 
-## Plan: box 2's good states, cut from the bottom
+## Plan: box 3's good states, cut from the bottom
 
-1. Box 1's close written into the repo, with the NuGet check and the state-page rewrite as scripts. Box 2, pass 1.
-2. Sell a single built, with its specs green.
-3. See the shelf built, with its specs green.
-4. See today's sales built, with its specs green. Chapter 1 then runs from shelf to counter sale.
-5. Sealed product researched, modelled on the canvas and declared in code, with its specs pending.
-6. Sealed product's slices built, with their specs green.
+1. Box 2's close and box 3's plan written into the repo, with the pins moved and the specs green. Box 3's first pull request.
+2. Trade-ins researched and modelled on the canvas as chapter 3, ruled on cards.
+3. Trade-ins declared in code, with their specs pending.
+4. A trade-in for cash built, with the singles bought going onto the shelf, and its specs green.
+5. A trade-in for store credit built, with its specs green, and however credit is spent that the modelling session rules in.
 
 ## Ledger
 
@@ -32,6 +31,8 @@ Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its 
 | 2 | 4 | 2026-12-09 | The See the shelf handoff, pass 3, their merges and See the shelf's retrospective: good state 3 |
 | 2 | 5 | 2026-12-09 | The See today's sales handoff, pass 4, their merges and See today's sales' retrospective: good state 4 |
 | 2 | 6 | 2026-12-09 | The sealed product modelling session, with sealed product declared: good state 5 |
+| 2 | 7 | 2026-12-10 | The sealed product handoff, pass 5, their merges and sealed product's retrospective: good state 6 |
+| 3 | 1 | 2026-12-10 | The box 3 plan and box 3's first pull request: good state 1 |
 
 ## Open items
 
