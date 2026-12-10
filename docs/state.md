@@ -30,6 +30,8 @@ Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its 
 | 2 | 2 | 2026-12-08 | The Sell a single handoff and pass 2 |
 | 2 | 3 | 2026-12-08 | The PR 13 merge and Sell a single's retrospective: good state 2 |
 | 2 | 4 | 2026-12-09 | The See the shelf handoff, pass 3, their merges and See the shelf's retrospective: good state 3 |
+| 2 | 5 | 2026-12-09 | The See today's sales handoff, pass 4, their merges and See today's sales' retrospective: good state 4 |
+| 2 | 6 | 2026-12-09 | The sealed product modelling session, with sealed product declared: good state 5 |
 
 ## Open items
 
@@ -42,7 +44,7 @@ Box 1 closed on 2026-12-08 with its deliverable, the first slice built with its 
 
 ## Slice stages
 
-Chapter 1, a single from shelf to counter sale. Stock singles is built first, on Marten alone. Sealed product's slices are added when they are modelled.
+Chapter 1, a single from shelf to counter sale, is built. Chapter 2, sealed product from shelf to counter sale, adds three slices, declared with their specs pending, and changes See today's sales: its spec "Counts sealed product too" is pending, while its other two specs are green.
 
 | Slice | Spec class | Stage |
 |---|---|---|
@@ -50,6 +52,9 @@ Chapter 1, a single from shelf to counter sale. Stock singles is built first, on
 | See the shelf | `ShelfListingSpecs` | Green |
 | Sell a single | `SellSingleSpecs` | Green |
 | See today's sales | `TodaysSalesSpecs` | Green |
+| Stock sealed product | `StockSealedSpecs` | Declared |
+| See sealed on the shelf | `SealedShelfSpecs` | Declared |
+| Sell sealed product | `SellSealedSpecs` | Declared |
 
 ## Pinned list
 

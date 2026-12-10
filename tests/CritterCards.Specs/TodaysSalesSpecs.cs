@@ -65,4 +65,25 @@ public class TodaysSalesSpecs
         // Then today's sales show 2 singles and a total of $6.50
         await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 2, 6.50m));
     }
+
+    [Test]
+    public async Task Shows_none_sold_on_a_quiet_day()
+    {
+        // Given SingleSold at $3.00 yesterday only
+        await Sold(Games.Thicket, "Fernback Toad", "Wildwood", 3.00m, YesterdayEvening);
+
+        // Then today's sales show 0 singles and a total of $0.00
+        await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 0, 0m));
+    }
+
+    /// <summary>Slice 4's change for sealed product, pending until it is built: today's sales gains a count of sealed sold.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Counts_sealed_product_too()
+    {
+        // Given SingleSold at $2.50 today
+        // And SealedSold at $110.00 today
+        // And SealedSold at $4.50 yesterday
+        // Then today's sales show 1 single, 1 sealed product and a total of $112.50
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
 }
