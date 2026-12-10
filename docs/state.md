@@ -40,24 +40,24 @@ Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and 
 | Item | Trigger |
 |---|---|
 | CritterWatch 2.0.0-alpha.1 | Its next release; moving to it is a ruled step |
-| WolverineFx.Marten and WolverineFx.Postgresql, not yet pinned | A project first needs them; they are pinned at the newest on NuGet |
+| WolverineFx.Postgresql, not yet pinned | A project first needs it; it is pinned at the newest on NuGet |
 | The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
 
 ## Slice stages
 
-Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, declared with their specs pending, and changes See the shelf so that it counts copies traded in: its two new specs are pending, while its other specs are green. Each row gives the stage of the slice's latest change.
+Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, and changes See the shelf so that it counts copies traded in. Each row gives the stage of the slice's latest change.
 
 | Slice | Spec class | Stage |
 |---|---|---|
 | Stock singles | `StockSinglesSpecs` | Green |
-| See the shelf | `ShelfListingSpecs` | Green |
+| See the shelf | `ShelfListingSpecs` | Handed off |
 | Sell a single | `SellSingleSpecs` | Green |
 | See today's sales | `TodaysSalesSpecs` | Green |
 | Stock sealed product | `StockSealedSpecs` | Green |
 | See sealed on the shelf | `SealedShelfSpecs` | Green |
 | Sell sealed product | `SellSealedSpecs` | Green |
-| Trade in for cash | `TradeInForCashSpecs` | Declared |
+| Trade in for cash | `TradeInForCashSpecs` | Handed off |
 | Trade in for store credit | `TradeInForCreditSpecs` | Declared |
 | See store credit | `StoreCreditSpecs` | Declared |
 | Sell for store credit | `SellForCreditSpecs` | Declared |
