@@ -33,6 +33,7 @@ Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and 
 | 2 | 6 | 2026-12-09 | The sealed product modelling session, with sealed product declared: good state 5 |
 | 2 | 7 | 2026-12-10 | The sealed product handoff, pass 5, their merges and sealed product's retrospective: good state 6 |
 | 3 | 1 | 2026-12-10 | The box 3 plan and box 3's first pull request: good state 1 |
+| 3 | 2 | 2026-12-10 | The trade-ins modelling session, with trade-ins declared: good states 2 and 3 |
 
 ## Open items
 
@@ -45,7 +46,7 @@ Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and 
 
 ## Slice stages
 
-Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Each row gives the stage of the slice's latest change.
+Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, declared with their specs pending, and changes See the shelf so that it counts copies traded in: its two new specs are pending, while its other specs are green. Each row gives the stage of the slice's latest change.
 
 | Slice | Spec class | Stage |
 |---|---|---|
@@ -56,6 +57,10 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Stock sealed product | `StockSealedSpecs` | Green |
 | See sealed on the shelf | `SealedShelfSpecs` | Green |
 | Sell sealed product | `SellSealedSpecs` | Green |
+| Trade in for cash | `TradeInForCashSpecs` | Declared |
+| Trade in for store credit | `TradeInForCreditSpecs` | Declared |
+| See store credit | `StoreCreditSpecs` | Declared |
+| Sell for store credit | `SellForCreditSpecs` | Declared |
 
 ## Pinned list
 

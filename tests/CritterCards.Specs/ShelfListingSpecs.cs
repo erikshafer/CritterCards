@@ -90,4 +90,23 @@ public class ShelfListingSpecs
         var shelf = await TheShelf();
         await Assert.That(shelf[Games.Thicket]).IsEmpty();
     }
+
+    /// <summary>Slice 2's change for trade-ins, pending until it is built: the shelf counts copies traded in.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Counts_traded_in_copies()
+    {
+        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 3
+        // And SinglesTradedIn for that listing: $2.50, count 2
+        // Then the shelf shows Mossback Badger with 5 on hand
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
+
+    /// <summary>Slice 2's change for trade-ins, pending until it is built: a trade-in can open a listing.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Shows_a_listing_a_trade_in_opened()
+    {
+        // Given SinglesTradedIn: Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $4.00, count 1
+        // Then the shelf shows Cinder Wolf under Emberhowl with 1 on hand
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
 }
