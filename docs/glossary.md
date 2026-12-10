@@ -1,6 +1,7 @@
 # Glossary
 
 - **Acceptance spec.** A Bobcat spec written before the behaviour it describes. It runs every time; when it fails, Bobcat records the failure and the runner reports the spec skipped, so the build stays green.
+- **Alba.** The JasperFx library for testing an ASP.NET Core app through its HTTP endpoints. Pinned, and not used until a slice has an endpoint.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
 - **Async daemon.** The part of Marten that runs async projections. The specs run it until it has caught up; nothing runs it in the shop yet.
 - **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
@@ -20,6 +21,8 @@
 - **Container.** A program that Docker runs apart from the rest of the machine, started from an image.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Counter sale.** A sale to a customer in the shop.
+- **Critter Stack.** JasperFx's family of .NET tools: Marten, Wolverine, Alba, Bobcat and CritterWatch, among others.
+- **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
@@ -54,11 +57,13 @@
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
 - **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It merges the pass's pull request, on Erik's yes that names the pull request. The pull request that adds a handoff is merged by the thread that wrote the handoff.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
+- **Marten.** The Critter Stack's event store and document database, on PostgreSQL.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
 - **Multi-stream projection.** A projection that builds each of its documents from the events of many streams, such as one day's sales from the SingleSold of every listing.
 - **Name-based UUID.** An id worked out from a namespace and a name, version 5 of RFC 9562: the same namespace and name always give the same id.
+- **NuGet.** .NET's package registry, nuget.org, where every pinned package's versions are checked.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
 - **On hand.** How many copies of a listing the shop holds: every count stocked, less one for each sale.
 - **Oracle.** What says whether work is right. The charter names it.
@@ -77,6 +82,7 @@
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Script.** One file in `scripts/` for mechanical work the coordinator repeats: C#, a `.cs` file run with `dotnet run` on the SDK that `global.json` pins, by default, and Python only on a named reason, given in the script's first comment line.
+- **SDK.** The .NET SDK that builds and runs the repo, pinned in `global.json` with roll-forward disabled, so that no other version of it is used.
 - **Sealed listing.** One game, set and kind of sealed product on the shelf, with a price and a count on hand. It has no finish or condition.
 - **Sealed listing id.** The id a sealed listing's events are kept under. It is a name-based UUID derived from the sealed listing's game, set and kind, so the same three always give the same id.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
