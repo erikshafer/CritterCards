@@ -1,5 +1,6 @@
 using Bobcat;
 using Bobcat.TUnit;
+using CritterCards.Sealed;
 using CritterCards.Singles;
 using Marten;
 
@@ -29,6 +30,15 @@ public class TodaysSalesSpecs
         await SpecStore.Given(listing,
             new SinglesStocked(listing, game, card, set, Finish.NonFoil, Condition.NearMint, price, 1),
             new SingleSold(listing, game, price, soldAt));
+    }
+
+    /// <summary>One sealed product stocked and sold. A sale needs a sealed listing stocked first, so both are appended.</summary>
+    private static async Task SoldSealed(string game, string set, Kind kind, decimal price, DateTimeOffset soldAt)
+    {
+        var sealedListing = SealedListing.IdFor(game, set, kind);
+        await SpecStore.Given(sealedListing,
+            new SealedStocked(sealedListing, game, set, kind, price, 1),
+            new SealedSold(sealedListing, game, kind, price, soldAt));
     }
 
     /// <summary>Runs the async projections up to the last event, then reads today's sales as a clerk would.</summary>
@@ -63,7 +73,7 @@ public class TodaysSalesSpecs
         await Sold(Games.Emberhowl, "Cinder Wolf", "Ashfall", 4.00m, ThisAfternoon);
 
         // Then today's sales show 2 singles and a total of $6.50
-        await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 2, 6.50m));
+        await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 2, 0, 6.50m));
     }
 
     [Test]
@@ -73,17 +83,22 @@ public class TodaysSalesSpecs
         await Sold(Games.Thicket, "Fernback Toad", "Wildwood", 3.00m, YesterdayEvening);
 
         // Then today's sales show 0 singles and a total of $0.00
-        await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 0, 0m));
+        await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 0, 0, 0m));
     }
 
-    /// <summary>Slice 4's change for sealed product, pending until it is built: today's sales gains a count of sealed sold.</summary>
-    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
-    public void Counts_sealed_product_too()
+    [Test]
+    public async Task Counts_sealed_product_too()
     {
         // Given SingleSold at $2.50 today
+        await Sold(Games.Thicket, "Mossback Badger", "Wildwood", 2.50m, ThisMorning);
+
         // And SealedSold at $110.00 today
+        await SoldSealed(Games.Thicket, "Wildwood", Kind.BoosterBox, 110.00m, ThisAfternoon);
+
         // And SealedSold at $4.50 yesterday
+        await SoldSealed(Games.Emberhowl, "Ashfall", Kind.BoosterPack, 4.50m, YesterdayEvening);
+
         // Then today's sales show 1 single, 1 sealed product and a total of $112.50
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await Assert.That(await TheSales()).IsEqualTo(new TodaysSales(new DateOnly(2026, 12, 9), 1, 1, 112.50m));
     }
 }
