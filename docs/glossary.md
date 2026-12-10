@@ -5,6 +5,8 @@
 - **Async daemon.** The part of Marten that runs async projections. The specs run it until it has caught up; nothing runs it in the shop yet.
 - **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
 - **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
+- **Booster box.** A sealed box of booster packs, also called a display. One kind of sealed product.
+- **Booster pack.** A sealed pack of a few cards, chosen at random from a set. One kind of sealed product.
 - **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Canvas.** The board the Event Model is drawn on.
@@ -30,6 +32,7 @@
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
 - **Exit.** The point at which CritterCards is done. The charter names it.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
+- **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
 - **Finish.** Whether a single is foil or non-foil.
 - **Floor.** The lowest version of another package that a package declares it needs.
@@ -44,6 +47,7 @@
 - **Implementing thread.** A separate session that works one handoff on its own branch.
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
 - **JasperFx AI skills.** JasperFx's paid skills for Marten, Wolverine and Alba, which Erik holds as a JasperFx core team member. They stay on his PC: never uploaded or committed.
+- **Kind.** What a sealed product is: a booster pack, a booster box or a starter deck.
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
@@ -72,7 +76,10 @@
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Script.** One file in `scripts/` for mechanical work the coordinator repeats: C#, a `.cs` file run with `dotnet run` on the SDK that `global.json` pins, by default, and Python only on a named reason, given in the script's first comment line.
+- **Sealed listing.** One game, set and kind of sealed product on the shelf, with a price and a count on hand. It has no finish or condition.
+- **Sealed listing id.** The id a sealed listing's events are kept under. How it is derived is set when sealed product is built.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
+- **Sealed shelf.** The view of every sealed listing with any left, under its game.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
 - **Set.** The release a card was printed in.
 - **Shelf.** The view of every listing with any left, under its game. A listing whose last copy is sold drops off it until it is restocked.
@@ -83,6 +90,7 @@
 - **Spec.** A test, written before the code, that states what a slice must do.
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
+- **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Store credit.** Value the shop owes a customer, to be spent in the shop.
 - **Stream.** The events of one listing, in the order they were recorded, kept in the event store under its listing id.
