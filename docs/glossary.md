@@ -3,7 +3,7 @@
 - **Acceptance spec.** A Bobcat spec written before the behaviour it describes. It runs every time; when it fails, Bobcat records the failure and the runner reports the spec skipped, so the build stays green.
 - **Alba.** The JasperFx library for testing an ASP.NET Core app through its HTTP endpoints. The specs start the shop's host with it, once per spec run, and post to its endpoints.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
-- **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host. Today's sales' specs run their own until it has caught up.
+- **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host, but not in the specs' host. Today's sales' specs run their own until it has caught up.
 - **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
 - **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
 - **Booster box.** A sealed box of booster packs, also called a display. One kind of sealed product.
@@ -56,7 +56,7 @@
 - **Handler.** The code that takes one command and either refuses it or appends its events.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
 - **Holding period.** A time some cities and states make a shop keep goods it bought from the public before it resells them. Parked on the cut list, with the other rules on buying from customers.
-- **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba.
+- **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba, as a mediator only.
 - **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
@@ -70,6 +70,7 @@
 - **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges: a pass's pull request or a handoff's, after its merge verdict, on Erik's yes that names the pull request.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
 - **Marten.** The Critter Stack's event store and document database, on PostgreSQL.
+- **Mediator only.** Wolverine run only to handle messages in process: it keeps no inbox or outbox and starts no agents, so it runs no async daemon. The specs' host runs as one, so that it does not race the daemon today's sales' specs run.
 - **Message.** A command or event that Wolverine carries to its handler. Chapter 3's specs send their commands as one.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
@@ -110,7 +111,7 @@
 - **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
 - **Skills log.** A table of every skill a thread ran, one row for each run: the time in UTC, the skill, what it was run over, what it changed and what it found. A handoff keeps the log of the thread that wrote it, and a report the log of its pass.
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
-- **Solo mode.** Wolverine run as the only copy of the shop, so it takes no lock to decide which copy runs the async daemon. The specs' host runs in it.
+- **Solo mode.** Wolverine run as the only copy of the shop, so it takes no lock to decide which copy runs the async daemon.
 - **Spec.** A test, written before the code, that states what a slice must do.
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stack.** The singles a customer brings to the counter to trade in.

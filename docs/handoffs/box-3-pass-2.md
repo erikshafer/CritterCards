@@ -9,6 +9,7 @@ Build chapter 3's last three slices on Wolverine: trade in for store credit, see
 - See store credit is a view kept by an inline projection, one document per customer, read by phone, and by the endpoint `GET /store-credit/{phone}`.
 - Sell for store credit is two hybrid handlers, `POST /sales/single-for-credit` and `POST /sales/sealed-for-credit`. Each records the same sale as a counter sale, plus the credit spent, in one save.
 - A customer's id comes from the digits of their phone only.
+- The specs' host runs no async daemon, so it no longer races the daemon that today's sales' specs run.
 
 When the pass is done:
 - The twenty-two specs of the three slices pass: the eleven that were pending, rewritten as rulings 116 to 118 ask, and eleven more.
@@ -44,6 +45,7 @@ awk -v h="## Appendix X " 'index($0,h)==1{f=1;next} f&&/^````/{if(o)exit;o=1;nex
 | F | `tests/CritterCards.Specs/TradeInForCreditSpecs.cs` | The nine specs written, sent through Wolverine, plus one HTTP spec; now regression specs |
 | G | `tests/CritterCards.Specs/StoreCreditSpecs.cs` | The four specs written, one of them HTTP; now regression specs |
 | H | `tests/CritterCards.Specs/SellForCreditSpecs.cs` | The nine specs written, sent through Wolverine, two of them HTTP; now regression specs |
+| I | `tests/CritterCards.Specs/ShopHost.cs` | Runs Wolverine as a mediator only, so the specs' host starts no async daemon |
 
 **Then update the state page.** Run these three commands at the repo root. They are the state-page rewrite: each changes one row of the slice stages from Handed off to Green. The state page has no appendix; check 2's hash says whether the commands wrote what the freeze expects.
 
@@ -53,7 +55,7 @@ DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet run scripts/state-page.cs -
 DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet run scripts/state-page.cs -- stage "Sell for store credit" Green
 ```
 
-Commit the nine files, in one or more commits, staging by path.
+Commit the ten files, in one or more commits, staging by path.
 
 **Then run the skills.** Once the files are placed and checks 1 to 7 have come out as below, run each of the five JasperFx AI skills that Constraints names over the files it names there, as a review. Log each run in the report, and report what each finds under Context. A finding changes no file.
 
@@ -64,11 +66,11 @@ Commit the nine files, in one or more commits, staging by path.
 - Where a check gives the lines a command must print, compare them with `diff --strip-trailing-cr`, so Windows line endings are not a difference.
 - Checks 1 to 7 are commands, run at the repo root after the files are committed. Checks 8 to 10 are for the look-over.
 
-1. `git diff --name-only BASE...HEAD` prints exactly these 10 paths, and nothing else: `docs/handoffs/box-3-pass-2-report.md`, `docs/state.md`, `src/CritterCards/Credit/Customer.cs`, `src/CritterCards/Credit/SellForCredit.cs`, `src/CritterCards/Credit/StoreCredit.cs`, `src/CritterCards/EventStore.cs`, `src/CritterCards/TradeIns/TradeInForCredit.cs`, `tests/CritterCards.Specs/SellForCreditSpecs.cs`, `tests/CritterCards.Specs/StoreCreditSpecs.cs`, `tests/CritterCards.Specs/TradeInForCreditSpecs.cs`.
+1. `git diff --name-only BASE...HEAD` prints exactly these 11 paths, and nothing else: `docs/handoffs/box-3-pass-2-report.md`, `docs/state.md`, `src/CritterCards/Credit/Customer.cs`, `src/CritterCards/Credit/SellForCredit.cs`, `src/CritterCards/Credit/StoreCredit.cs`, `src/CritterCards/EventStore.cs`, `src/CritterCards/TradeIns/TradeInForCredit.cs`, `tests/CritterCards.Specs/SellForCreditSpecs.cs`, `tests/CritterCards.Specs/ShopHost.cs`, `tests/CritterCards.Specs/StoreCreditSpecs.cs`, `tests/CritterCards.Specs/TradeInForCreditSpecs.cs`.
 2. The command below prints exactly the hashes below it. `-t` makes Git Bash print two spaces before each path, as Linux does. A mismatch means a file is not its appendix, or the state page is not what the commands write. It is a stop, not a fix by hand.
 
 ```sh
-sha256sum -t src/CritterCards/EventStore.cs src/CritterCards/Credit/Customer.cs src/CritterCards/Credit/StoreCredit.cs src/CritterCards/Credit/SellForCredit.cs src/CritterCards/TradeIns/TradeInForCredit.cs tests/CritterCards.Specs/TradeInForCreditSpecs.cs tests/CritterCards.Specs/StoreCreditSpecs.cs tests/CritterCards.Specs/SellForCreditSpecs.cs docs/state.md
+sha256sum -t src/CritterCards/EventStore.cs src/CritterCards/Credit/Customer.cs src/CritterCards/Credit/StoreCredit.cs src/CritterCards/Credit/SellForCredit.cs src/CritterCards/TradeIns/TradeInForCredit.cs tests/CritterCards.Specs/TradeInForCreditSpecs.cs tests/CritterCards.Specs/StoreCreditSpecs.cs tests/CritterCards.Specs/SellForCreditSpecs.cs tests/CritterCards.Specs/ShopHost.cs docs/state.md
 ```
 
 ```text
@@ -80,6 +82,7 @@ dc4abbda3c17167763ef22e4e3149257c82a0735d28f4b34f905c69029af1846  src/CritterCar
 b6b45bd7128d3a5b6dc7a063db0e8963913787f429eba5d6f4ff90fe334cc6ff  tests/CritterCards.Specs/TradeInForCreditSpecs.cs
 83512942135c7b924b1cebad07e35e5b3c0bf91fe50e728b341ae00ee22bcc7b  tests/CritterCards.Specs/StoreCreditSpecs.cs
 21d6ac52cb8c4056d768665b8bc54b6b98d8bf44c411eca2127714d8bfbc30cd  tests/CritterCards.Specs/SellForCreditSpecs.cs
+adb56d9b9bf3d76ff83c46e1e8931ac894455fb01f6faa08cff227a7ee197984  tests/CritterCards.Specs/ShopHost.cs
 3175ef25dcad5cff292b0f84a9e29f33699a1d71c61e4284ae0c54c775de3592  docs/state.md
 ```
 
@@ -259,15 +262,17 @@ How a refusal shows, for every command in this pass:
 - Each spec of a command sends it through Wolverine with `InvokeMessageAndWaitAsync` and asserts with TUnit on the event store; a refusal is asserted as no event appended. Each spec of the view reads it as a clerk does.
 - Every spec keeps its Given, When and Then as comments, with the code for each step under its comment. A spec's Givens are events, written with `SpecStore.Given`.
 
+**How the specs' host changes.** `ShopHost` runs Wolverine as a mediator only, in place of solo mode. Wolverine then keeps no inbox or outbox and starts no agents, so the specs' host runs no async daemon. Before, the host's daemon, started by the first spec that took `ShopHost`, ran beside the daemon that each of today's sales' specs builds and catches up, on the same store, while each spec empties it. The two raced on today's sales: on the first version of this handoff, `TodaysSalesSpecs` failed 3 runs of 16 in the look-over, with a duplicate key on the projection's progress or a sale missing from the day's count, and 1 run of 20 on Erik's PC. On `main` the look-over saw no failure in 16 runs. Why the race shows only with this pass's specs was not pinned down; they are the first specs that take `ShopHost` besides trade in for cash's. The specs that take `ShopHost` need no async projection: store credit and the shelf are inline. Messages are still handled, in process, and the endpoints still answer. The shop's own host, in `Program.cs`, is unchanged.
+
 **Not in this pass.**
 - No change to `global.json`, `Directory.Packages.props`, either project file, `CritterCards.slnx`, `Program.cs` or the CI workflow. No pin moves, and no package is added.
-- None of these is touched: `Shop.cs`, `Refused.cs`, everything under `src/CritterCards/Singles/` and `src/CritterCards/Sealed/`, `TradeIn.cs`, `TradeInForCash.cs`, `TradeInLine.cs`, `SinglesTradedIn.cs`, `SpecStore.cs`, `ShopHost.cs`, and every spec class but the three of this pass.
+- None of these is touched: `Shop.cs`, `Refused.cs`, everything under `src/CritterCards/Singles/` and `src/CritterCards/Sealed/`, `TradeIn.cs`, `TradeInForCash.cs`, `TradeInLine.cs`, `SinglesTradedIn.cs`, `SpecStore.cs`, and every spec class but the three of this pass.
 - The ledger on the state page is not touched; the coordinator adds box 3's sessions as Erik counts them.
 - No change to `README.md`, `AGENTS.md`, `docs/charter.md`, `docs/constraints.md`, `docs/cut-list.md`, `docs/glossary.md`, `docs/rulings.md`, `docs/tooling-triggers.md` or `docs/handoffs/template.md`. The pull request that adds this handoff wrote this pass's rulings and terms.
 - The canvas is not touched here. When the slices go Green, the retrospective's thread brings chapter 3 in line, with the specs as named here.
 - The open items on `docs/state.md` stay open.
 
-**Checked before the freeze**, on 2026-12-10 on Erik's PC, on SDK 11.0.101 with Docker 29.10.1. In a scratch copy of the branch that adds this handoff, these exact files were placed and the state-page commands run as above. They gave every output above: the build had no warnings, and `dotnet test` reported 62 specs, all passing.
+**Checked before the freeze**, on 2026-12-10 on Erik's PC, on SDK 11.0.101 with Docker 29.10.1. In a scratch copy of the branch that adds this handoff, these exact files were placed and the state-page commands run as above. They gave every output above: the build had no warnings, and `dotnet test` reported 62 specs, all passing. With the specs' host as a mediator only, the specs ran 70 times, 62 passing each time and no run failing: 40 times with an earlier form of the change that set solo mode and then overrode it, and 30 times with Appendix I as written. A probe that appended a sale and waited six seconds found today's sales advanced by the specs' host without Appendix I, and untouched with it.
 
 Each of four changes made by hand, then undone, failed the run with exit 2, so the specs can fail:
 - `SellSingleForCreditHandler.Validate` without its credit check failed "Refuses when the credit is short" and "Answers over http for a single".
@@ -280,6 +285,7 @@ A fifth, `Customer.IdFor` taking the whole phone rather than its digits, failed 
 **Findings while drafting**, none of which changes this pass:
 - Marten's `Projections.Snapshot<StoreCredit>(SnapshotLifecycle.Inline)` threw `ArgumentNullException` from `MakeGenericType` when the store was built, with `StoreCredit` keyed by `Schema.For<StoreCredit>().Identity(...)` and no `Id` member. A `SingleStreamProjection<StoreCredit, Guid>` registered inline, as the shelf's is, works. It may be a Marten 10.0.0 bug, for Erik as a JasperFx core team member.
 - The specs' output still carries Marten's line that the async daemon is disabled, from `SpecStore`'s own store, as in pass 1. It is not a warning of the build.
+- Today's sales' specs and the specs' host raced, as **How the specs' host changes** says. The look-over found it; Appendix I is the fix.
 
 **Skills run while drafting.** The JasperFx AI skills on Erik's PC, run by the thread that wrote this handoff. None was copied or committed.
 
@@ -291,6 +297,7 @@ A fifth, `Customer.IdFor` taking the whole phone rather than its digits, failed 
 | 00:33:50 | `wolverine-http-hybrid-handlers` | The three credit handlers | Nothing | They match the skill: the `Handler` suffix, `Validate` guards returning problem details, no HTTP type in shared logic. `StoreCreditEndpoint`'s `Endpoint` suffix keeps it HTTP-only on purpose: it is a read, not a message. |
 | 00:33:57 | `marten-aggregate-handler-workflow` | The two sale handlers | Nothing | The skill's preferred shape is two `[WriteAggregate]` parameters. The customer id is derived from the phone, not carried on the command, and a refusal must be a 400 with its reason on both surfaces, so the explicit `LoadAsync` of the cash slice was kept. `MartenOps.Append` is right for a second stream that is only added to. An inline view with `FetchForWriting` checks both versions. |
 | 00:34:08 | `critterstack-sdd-bobcat-authoring` | The three spec classes | Nothing | The TUnit binding (`[BobcatScenario]` with `[BobcatSlice]`) is right, and dropping `Lifecycle.Acceptance` makes them regression specs. Renaming the split refusal specs changes their identities, so the canvas must be brought in line. The skill favours the `WolverineSpec` vocabulary; the rulings keep TUnit's asserts. |
+| 00:53:19 | `marten-advanced-async-daemon-deep-dive` | `ShopHost.cs`, `Program.cs` and today's sales' specs | Nothing | Under Wolverine-managed distribution Wolverine's agents run the daemon, so solo mode still starts it; the skill names no switch to turn it off for one host. Wolverine's own docs for `DurabilityMode.MediatorOnly` say it disables all node persistence; a probe showed it starts no projection agent. |
 
 **From earlier reports**, still true where they apply on Erik's PC. None of these is a deviation, and none is to be worked around:
 - A GitHub tool may append a footer to a pull request body it writes, and the platform may put an attribution header on top of it. The look-over thread keeps any header and footer out of the squash commit, and the squash merge carries Erik's name.
@@ -306,7 +313,7 @@ A fifth, `Customer.IdFor` taking the whole phone rather than its digits, failed 
 ## Constraints
 
 - Touch nothing this handoff does not name.
-  - No behaviour beyond the appendices, and no change to any spec beyond Appendices F, G and H.
+  - No behaviour beyond the appendices, and no change to any spec or the specs' host beyond Appendices F to I.
   - No package reference or pin, no change to the CI workflow, no skill file and no `.claude/` folder.
   - No change to `README.md`, `AGENTS.md`, `docs/charter.md`, `docs/constraints.md`, `docs/cut-list.md`, `docs/glossary.md`, `docs/rulings.md`, `docs/tooling-triggers.md` or `docs/handoffs/template.md`.
   - The three state-page commands are run once each, as above, and the state page is changed in no other way.
@@ -1156,6 +1163,64 @@ public class SellForCreditSpecs(ShopHost shop)
             x.ContentShouldContain("The customer's store credit does not cover the price, 4.50.");
         });
         await Assert.That(await SpecStore.EventCount()).IsEqualTo(4);
+    }
+}
+````
+
+
+## Appendix I — `tests/CritterCards.Specs/ShopHost.cs`
+
+````csharp
+using Alba;
+using JasperFx.CommandLine;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TUnit.Core.Interfaces;
+using Wolverine;
+
+namespace CritterCards.Specs;
+
+/// <summary>
+/// The shop's host as the specs run it: started once per spec run with Alba, on the PostgreSQL container SpecStore
+/// starts, with a clock stopped at Now. Wolverine runs as a mediator only, with no external transports: it keeps no
+/// inbox or outbox and starts no agents, so the host runs no async daemon. The specs of today's sales run their own,
+/// and two daemons on one store would race on its progress.
+/// </summary>
+public sealed class ShopHost : IAsyncInitializer, IAsyncDisposable
+{
+    /// <summary>The time the host's clock is stopped at: 4 PM UTC on 10 December 2026.</summary>
+    public static readonly DateTimeOffset Now = new(2026, 12, 10, 16, 0, 0, TimeSpan.Zero);
+
+    public IAlbaHost Host { get; private set; } = null!;
+
+    public async Task InitializeAsync()
+    {
+        JasperFxEnvironment.AutoStartHost = true;
+
+        Host = await AlbaHost.For<Program>(builder =>
+        {
+            builder.UseSetting("ConnectionStrings:Marten", SpecStore.ConnectionString);
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton<TimeProvider>(new FixedClock(Now));
+                services.DisableAllExternalWolverineTransports();
+                services.ConfigureWolverine(options => options.Durability.Mode = DurabilityMode.MediatorOnly);
+            });
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (Host is not null)
+            await Host.DisposeAsync();
+    }
+
+    /// <summary>A clock stopped at one time, so a spec can say when something happened.</summary>
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }
 ````
