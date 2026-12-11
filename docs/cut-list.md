@@ -7,8 +7,8 @@
 | A counter sale of several items paid together | 2026-12-08 | The chapter after chapter 1 is chosen, or a scenario first needs two items in one sale |
 | Changing a listing's price | 2026-12-08 | A scenario first needs a listing repriced |
 | Preorders: a customer reserving a product before its release date | 2026-12-08 | A sealed-product slice first needs a release date |
-| In-store events, such as tournaments | 2026-12-08 | Exit is reached |
-| A second clerk who loses the race for a listing's last copy is told "None are left", not shown the event store's own exception | 2026-12-08 | Sell a single or Sell sealed product first has an HTTP endpoint |
+| In-store events, such as tournaments | 2026-12-08 | A v2 of CritterCards |
+| A clerk whose sale loses the race for a listing's last copy, or for the same customer's store credit, is refused with the reason a 400 already gives, such as "None are left", not shown the event store's own exception, a 500 over HTTP | 2026-12-08 | A till first calls a sale endpoint |
 | Opening a booster box to sell its packs one at a time | 2026-12-09 | A scenario first needs a loose pack from a box the shop opened |
 | Buying sealed product in a trade-in | 2026-12-10 | A scenario first needs sealed product bought from a customer |
 | Trade-in rates that change with a card's value or with the shop's stock, and bulk bought by the count | 2026-12-10 | A scenario first needs a rate other than 50% cash and 65% credit |
@@ -18,3 +18,5 @@
 | Running the host in a Release build, with Wolverine's code generated ahead of time, CritterStackDefaults' Production settings and Wolverine's durability settings | 2026-12-10 | The shop is first deployed or run outside the specs |
 | Dropping the pin on Microsoft.Bcl.Cryptography, which keeps the vulnerable version Alba brings in out of the specs | 2026-12-10 | Alba's dependencies first ask for Microsoft.Bcl.Cryptography 11.0.1 or later |
 | Catching a trade-in id used twice for store credit, as a trade-in for cash's started stream does | 2026-12-10 | A clerk's till or a retry first sends a trade-in twice |
+| Moving stock singles, sell a single, stock sealed product and sell sealed product onto Wolverine, each with an HTTP endpoint, as chapter 3's slices are | 2026-12-10 | A v2 of CritterCards |
+| Adopting the JasperFx AI skills' newer idioms: `[WriteAggregate]` in place of a hand-written `FetchForWriting`, one `Evolve` in place of `Create` and `Apply`, `UseIdentityMapForAggregates`, and Bobcat's step vocabulary in place of comments and TUnit asserts | 2026-12-10 | A v2 of CritterCards, or the next change to the handlers, views or specs they touch |

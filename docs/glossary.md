@@ -33,7 +33,7 @@
 - **Debug build.** A build made for running and testing on a developer's machine, the default for `dotnet build` and `dotnet test`. The specs and CI build in Debug.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
-- **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs.
+- **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs. On Erik's PC it runs in Docker Desktop, which may be off when a pass starts.
 - **Document.** A record Marten keeps in PostgreSQL as JSON, such as a `ShelfListing`. A view is kept as documents.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
 - **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop sends no messages on, so the host does not set them; they are parked on the cut list with the Release build.
@@ -42,7 +42,7 @@
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one: it is parked on the cut list.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
-- **Exit.** The point at which CritterCards is done. The charter names it.
+- **Exit.** The point at which CritterCards is done. The charter names it. It was reached when box 3 closed, on 2026-12-10.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
 - **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
@@ -134,5 +134,6 @@
 - **Unclaimed property.** Value held for someone who has not claimed it, such as store credit left unspent, which some states' laws make a business hand over after a time. Parked on the cut list.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
+- **V2.** A second version of CritterCards, after exit. None is planned. The cut list, `docs/tooling-triggers.md` and the state page's open items are the backlog it would start from.
 - **View.** What a screen reads, built from events, such as the shelf.
-- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it, and chapters 1 and 2 do not use it yet.
+- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it. Chapters 1 and 2 do not use it; moving them onto it is parked on the cut list.
