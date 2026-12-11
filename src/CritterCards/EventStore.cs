@@ -1,3 +1,4 @@
+using CritterCards.Credit;
 using CritterCards.Sealed;
 using CritterCards.Singles;
 using JasperFx.Events.Projections;
@@ -7,8 +8,8 @@ namespace CritterCards;
 
 /// <summary>
 /// How the shop's event store is set up: Marten on PostgreSQL, in its own schema. The shelf and the sealed shelf
-/// are kept by inline projections, so each is up to date as soon as a save returns. The sales of each day are kept
-/// by an async projection, which Marten's async daemon runs after the save.
+/// are kept by inline projections, so each is up to date as soon as a save returns, and so is each customer's store
+/// credit. The sales of each day are kept by an async projection, which Marten's async daemon runs after the save.
 /// </summary>
 public static class EventStore
 {
@@ -25,6 +26,8 @@ public static class EventStore
         options.Schema.For<SealedShelfListing>().Identity(listing => listing.SealedListingId);
         options.Projections.Add<SealedShelfProjection>(ProjectionLifecycle.Inline);
         options.Projections.Add<SalesByDayProjection>(ProjectionLifecycle.Async);
+        options.Schema.For<StoreCredit>().Identity(credit => credit.CustomerId);
+        options.Projections.Add<StoreCreditProjection>(ProjectionLifecycle.Inline);
     }
 
     public static DocumentStore For(string connectionString) =>
