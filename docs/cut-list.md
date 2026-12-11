@@ -15,5 +15,6 @@
 | Paying for one sale partly in store credit and partly in cash | 2026-12-10 | A counter sale of several items paid together comes back, or a scenario first needs it |
 | Counting cash paid out for trade-ins at the till | 2026-12-10 | The first slice that counts the cash drawer |
 | ID, age and holding-period rules on buying from customers, and store credit left unspent under unclaimed-property law | 2026-12-10 | The shop is placed in a particular state or city |
-| Running the host in a Release build, with Wolverine's code generated ahead of time | 2026-12-10 | The shop is first deployed or run outside the specs |
+| Running the host in a Release build, with Wolverine's code generated ahead of time, CritterStackDefaults' Production settings and Wolverine's durability settings | 2026-12-10 | The shop is first deployed or run outside the specs |
 | Dropping the pin on Microsoft.Bcl.Cryptography, which keeps the vulnerable version Alba brings in out of the specs | 2026-12-10 | Alba's dependencies first ask for Microsoft.Bcl.Cryptography 11.0.1 or later |
+| Catching a trade-in id used twice for store credit, as a trade-in for cash's started stream does | 2026-12-10 | A clerk's till or a retry first sends a trade-in twice |

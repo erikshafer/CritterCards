@@ -37,7 +37,7 @@ This file holds only what is always true. Everything else is under `docs/`. Read
 
 ## Git
 
-- Commit on Erik's yes, staging by path. A frozen handoff is that yes for commits and pushes on its own pass's branch. Merge only on a yes that names the pull request.
+- Commit on Erik's yes, staging by path. A frozen handoff is that yes for commits and pushes on its own pass's branch. Only the look-over thread merges a pull request, a handoff's included: after its merge verdict, on Erik's yes that names the pull request. Erik may merge any pull request himself.
 - Squash merges only. No force-push. No history rewrite.
 - Commit messages and pull request bodies carry no AI attribution.
 
@@ -51,7 +51,9 @@ This file holds only what is always true. Everything else is under `docs/`. Read
 ## Skills
 
 - A skill brought into the repo sets `disable-model-invocation: true` and is triaged before any EC is written for it.
-- A pass uses no skill its handoff does not name.
+- Threads on Erik's PC that write a handoff or build Critter Stack code use his JasperFx AI skills. A thread that writes a handoff uses them to draft and check its code. A pass uses the skills its handoff names, only to review the frozen code once it is placed: it reports what they find and changes no file for them.
+- Every thread that runs a skill keeps a skills log, in its handoff or its report: one row for each run, with the time in UTC, the skill, what it was run over, what it changed and what it found.
+- The JasperFx AI skills stay on Erik's PC. They are never copied, uploaded or committed.
 - The coordinator runs a skill only when Erik's message names it.
 
 ## Stops

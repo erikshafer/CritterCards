@@ -9,6 +9,7 @@
 - **Booster box.** A sealed box of booster packs, also called a display. One kind of sealed product.
 - **Booster pack.** A sealed pack of a few cards, chosen at random from a set. One kind of sealed product.
 - **Bounded context.** A part of a domain with its own model and its own language, kept apart from the other parts. The term comes from domain-driven design; the archives use it.
+- **Base commit.** The commit on `main` that adds a pass's handoff, named by its hash. A pass's checks compare against it, never against a local `main`, which may be behind.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Bulk.** Common cards bought or sold by the count, at a price per card or per thousand, rather than one by one at a listing's price. Buying bulk is parked on the cut list.
 - **Canvas.** The board the Event Model is drawn on.
@@ -25,8 +26,9 @@
 - **Counter sale.** A sale to a customer in the shop.
 - **Credit stream.** One customer's StoreCreditIssued and StoreCreditSpent, kept in the event store under their customer id.
 - **Critter Stack.** JasperFx's family of .NET tools: Marten, Wolverine, Alba, Bobcat and CritterWatch, among others.
+- **CritterStackDefaults.** The Critter Stack's settings for the shop's host that differ between Development and Production, such as how Wolverine's code is generated and whether the event store's tables are created at start. The host does not set them; they are parked on the cut list with the Release build.
 - **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
-- **Customer id.** The id a customer's store credit is kept under. It is a name-based UUID derived from the customer's phone number, in a namespace of its own, so the same phone always gives the same id and the events hold only the id.
+- **Customer id.** The id a customer's store credit is kept under. It is a name-based UUID derived from the digits of the customer's phone number, in a namespace of its own, so the same phone always gives the same id however it is written, and the events hold only the id.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
 - **Debug build.** A build made for running and testing on a developer's machine, the default for `dotnet build` and `dotnet test`. The specs and CI build in Debug.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
@@ -34,6 +36,7 @@
 - **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs.
 - **Document.** A record Marten keeps in PostgreSQL as JSON, such as a `ShelfListing`. A view is kept as documents.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
+- **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop sends no messages on, so the host does not set them; they are parked on the cut list with the Release build.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
 - **Endpoint.** An HTTP route the shop's host answers, such as `POST /trade-ins/cash`. Wolverine.HTTP builds it from a handler.
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one: it is parked on the cut list.
@@ -54,7 +57,7 @@
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
 - **Holding period.** A time some cities and states make a shop keep goods it bought from the public before it resells them. Parked on the cut list, with the other rules on buying from customers.
 - **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba.
-- **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one.
+- **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
@@ -64,10 +67,10 @@
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
-- **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It merges the pass's pull request, on Erik's yes that names the pull request. The pull request that adds a handoff is merged by the thread that wrote the handoff.
+- **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges: a pass's pull request or a handoff's, after its merge verdict, on Erik's yes that names the pull request.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
 - **Marten.** The Critter Stack's event store and document database, on PostgreSQL.
-- **Message.** A command or event that Wolverine carries to its handler. Trade in for cash's specs send their command as one.
+- **Message.** A command or event that Wolverine carries to its handler. Chapter 3's specs send their commands as one.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
@@ -83,7 +86,7 @@
 - **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
 - **Preorder.** A customer reserving a product before its release date. Parked on the cut list.
 - **Prerelease.** A version with a label after a hyphen, such as 7.0.0-rc.1, published ahead of its release. A stable version has no label.
-- **Problem details.** The standard body of an HTTP error: a status, a title, and a detail that gives the reason. A refused trade-in over HTTP is a 400 with one.
+- **Problem details.** The standard body of an HTTP error: a status, a title, and a detail that gives the reason. A refused command over HTTP is a 400 with one.
 - **Projection.** The code that builds a view from events and keeps it in the event store as documents. The shelf's is `ShelfProjection`.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
@@ -105,6 +108,7 @@
 - **Shop's day.** A day from midnight to midnight in the shop's time zone, US Central. A sale counts toward the shop's day it was made on.
 - **Single.** One card sold by itself.
 - **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
+- **Skills log.** A table of every skill a thread ran, one row for each run: the time in UTC, the skill, what it was run over, what it changed and what it found. A handoff keeps the log of the thread that wrote it, and a report the log of its pass.
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
 - **Solo mode.** Wolverine run as the only copy of the shop, so it takes no lock to decide which copy runs the async daemon. The specs' host runs in it.
 - **Spec.** A test, written before the code, that states what a slice must do.
@@ -130,4 +134,4 @@
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
 - **View.** What a screen reads, built from events, such as the shelf.
-- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; trade in for cash is the first slice built on it, and chapters 1 and 2 do not use it yet.
+- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it, and chapters 1 and 2 do not use it yet.

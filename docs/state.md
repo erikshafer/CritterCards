@@ -34,6 +34,7 @@ Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and 
 | 2 | 7 | 2026-12-10 | The sealed product handoff, pass 5, their merges and sealed product's retrospective: good state 6 |
 | 3 | 1 | 2026-12-10 | The box 3 plan and box 3's first pull request: good state 1 |
 | 3 | 2 | 2026-12-10 | The trade-ins modelling session, with trade-ins declared: good states 2 and 3 |
+| 3 | 3 | 2026-12-10 | The trade in for cash handoff, pass 1, their merges and trade in for cash's retrospective: good state 4 |
 
 ## Open items
 
@@ -58,9 +59,9 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | See sealed on the shelf | `SealedShelfSpecs` | Green |
 | Sell sealed product | `SellSealedSpecs` | Green |
 | Trade in for cash | `TradeInForCashSpecs` | Green |
-| Trade in for store credit | `TradeInForCreditSpecs` | Declared |
-| See store credit | `StoreCreditSpecs` | Declared |
-| Sell for store credit | `SellForCreditSpecs` | Declared |
+| Trade in for store credit | `TradeInForCreditSpecs` | Handed off |
+| See store credit | `StoreCreditSpecs` | Handed off |
+| Sell for store credit | `SellForCreditSpecs` | Handed off |
 
 ## Pinned list
 
