@@ -4,11 +4,13 @@
 
 ## Box
 
-Box 3 of three: seven sessions. Deliverable: trade-ins run end to end, with every slice's specs green, so that CritterCards reaches exit.
+No box is open. CritterCards has reached exit: counter sales and trade-ins run end to end, with every slice's specs green.
 
-Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and sealed product stocked and sold at the counter, and all six of its good states met.
+Box 3, the last of three, closed on 2026-12-10 with its deliverable, trade-ins run end to end with every slice's specs green, and all five of its good states met, in five of its seven sessions. Box 2 closed on 2026-12-10 with all six of its good states met, and box 1 on 2026-12-08 with all five of its.
 
-## Plan: box 3's good states, cut from the bottom
+A v2 of CritterCards, if one comes, starts from the backlog left as it stands: `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
+
+## Plan: box 3's good states, cut from the bottom, all five met
 
 1. Box 2's close and box 3's plan written into the repo, with the pins moved and the specs green. Box 3's first pull request.
 2. Trade-ins researched and modelled on the canvas as chapter 3, ruled on cards.
@@ -35,6 +37,8 @@ Box 2 closed on 2026-12-10 with its deliverable, chapter 1 built end to end and 
 | 3 | 1 | 2026-12-10 | The box 3 plan and box 3's first pull request: good state 1 |
 | 3 | 2 | 2026-12-10 | The trade-ins modelling session, with trade-ins declared: good states 2 and 3 |
 | 3 | 3 | 2026-12-10 | The trade in for cash handoff, pass 1, their merges and trade in for cash's retrospective: good state 4 |
+| 3 | 4 | 2026-12-10 | The store credit handoff, pass 2, their merges and the store credit retrospective: good state 5 |
+| 3 | 5 | 2026-12-10 | The box 3 retrospective and the closing pull request, as CritterCards' close |
 
 ## Open items
 
