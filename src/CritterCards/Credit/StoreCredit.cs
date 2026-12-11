@@ -1,3 +1,7 @@
+using Marten;
+using Marten.Events.Aggregation;
+using Wolverine.Http;
+
 namespace CritterCards.Credit;
 
 /// <summary>
@@ -22,3 +26,30 @@ public sealed record StoreCreditSpent(
 public sealed record StoreCredit(
     Guid CustomerId,
     decimal Balance);
+
+/// <summary>
+/// Keeps each customer's StoreCredit, updated inline, in the same save as the event that changes it. A sale for store
+/// credit fetches it for writing, so it checks the balance a clerk sees, and its save checks the credit stream's version.
+/// </summary>
+public sealed class StoreCreditProjection : SingleStreamProjection<StoreCredit, Guid>
+{
+    public static StoreCredit Create(StoreCreditIssued issued) => new(issued.CustomerId, issued.Credit);
+
+    public static StoreCredit Apply(StoreCreditIssued issued, StoreCredit credit) =>
+        credit with { Balance = credit.Balance + issued.Credit };
+
+    public static StoreCredit Apply(StoreCreditSpent spent, StoreCredit credit) =>
+        credit with { Balance = credit.Balance - spent.Amount };
+}
+
+/// <summary>Slice 10's view as a clerk asks for it, and as the endpoint GET /store-credit/{phone} answers it.</summary>
+public static class StoreCreditEndpoint
+{
+    /// <summary>The store credit of the customer whose phone is given: $0.00 for a customer with none.</summary>
+    [WolverineGet("/store-credit/{phone}")]
+    public static async Task<StoreCredit> Get(string phone, IQuerySession session, CancellationToken cancellation)
+    {
+        var customerId = Customer.IdFor(phone);
+        return await session.LoadAsync<StoreCredit>(customerId, cancellation) ?? new StoreCredit(customerId, 0m);
+    }
+}
