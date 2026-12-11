@@ -1,6 +1,6 @@
 # Box 3 · pass 2 — store credit on Wolverine, green
 
-*Drafted 2026-12-10 on Erik's PC, after trade in for cash went green (pull request 25), its retrospective, and the four cards put to Erik while it was drafted. Frozen when it merges to `main` on Erik's yes. Not edited after that; a revised handoff is a new file. Branch: `box-3/pass-2-store-credit`. Base: `main` at the commit that adds this file. What `AGENTS.md` and `docs/rulings.md` say stands; this handoff names only how its pass differs.*
+*Drafted 2026-12-10 on Erik's PC, after trade in for cash went green (pull request 25), its retrospective, and Erik's cards on the credit handoff. Frozen when it merges to `main` on Erik's yes. Not edited after that; a revised handoff is a new file. Branch: `box-3/pass-2-store-credit`. Base: `main` at the commit that adds this file. What `AGENTS.md` and `docs/rulings.md` say stands; this handoff names only how its pass differs.*
 
 ## Task
 
@@ -221,11 +221,11 @@ You are placing code and records for an owner who ruled every choice in them on 
   - a sale of sealed product for credit is refused when the credit is short, and may be when none are left.
 - Box 3, pass 1's rulings on Wolverine: the host, hybrid handlers, specs on one Alba host with one HTTP spec per endpoint, and `TradeIn`'s `Fetch`, `RefusalOf`, `Buy` and `Pays` for both trade-in slices.
 - The trade in for cash retrospective's rulings: the skills used and logged, only the look-over thread merging, HTTP specs on the canvas as specs, ledger row 3·3, and the template's two check fixes.
-- The four cards put to Erik while this handoff was drafted, each in `docs/rulings.md` as the option Claude recommended. If Erik picks another, this handoff is revised before it is frozen:
+- Erik's cards on the credit handoff:
   - both trade-in endpoints answer 204, since no route reads a trade-in back;
   - CritterStackDefaults and the durability settings are parked with the Release build;
-  - chapter 3's three credit slices are built on Wolverine, each command as a hybrid handler with its endpoint, and the balance with a GET;
-  - a trade-in id used twice for store credit is parked on the cut list.
+  - chapter 3's three credit slices are built on Wolverine, each command as a hybrid handler with its endpoint, and the balance with a GET.
+- A fourth card, put to Erik while this handoff was drafted and in `docs/rulings.md` as the option Claude recommended: a trade-in id used twice for store credit is parked on the cut list. If Erik picks another, this handoff is revised before it is frozen.
 - The rulings this handoff proposes, which its freeze rules: how the three slices are built, as below.
 
 The pull request that adds this handoff also set the three credit slices to Handed off. Those three rows read Handed off when this pass starts.
