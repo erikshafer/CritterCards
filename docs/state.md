@@ -6,7 +6,7 @@
 
 No box is open. CritterCards has reached exit: counter sales and trade-ins run end to end, with every slice's specs green.
 
-Box 3, the last of three, closed on 2026-12-10 with its deliverable, trade-ins run end to end with every slice's specs green, and all five of its good states met, in five of its seven sessions. Box 2 closed on 2026-12-10 with all six of its good states met, and box 1 on 2026-12-08 with all five of its.
+Box 3, the last of three, closed on 2026-12-10 with its deliverable, trade-ins run end to end with every slice's specs green, and all five of its good states met, in five of its seven sessions. Box 2 closed on 2026-12-10 with all six of its good states met, and box 1 on 2026-12-08 with all five of its. After the close, on 2026-12-11, the pins moved to JasperFx's GA releases, with the specs green.
 
 A v2 of CritterCards, if one comes, starts from the backlog left as it stands: `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
 
@@ -44,7 +44,6 @@ A v2 of CritterCards, if one comes, starts from the backlog left as it stands: `
 
 | Item | Trigger |
 |---|---|
-| CritterWatch 2.0.0-alpha.1 | Its next release; moving to it is a ruled step |
 | WolverineFx.Postgresql, not yet pinned | A project first needs it; it is pinned at the newest on NuGet |
 | The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
