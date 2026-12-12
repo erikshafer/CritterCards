@@ -1,6 +1,8 @@
 using CritterCards.TradeIns;
 using Marten;
+using Marten.AspNetCore;
 using Marten.Events.Aggregation;
+using Wolverine.Http;
 
 namespace CritterCards.Singles;
 
@@ -40,18 +42,16 @@ public sealed class ShelfProjection : SingleStreamProjection<ShelfListing, Guid>
     public static bool ShouldDelete(SingleSold sold, ShelfListing listing) => listing.OnHand <= 1;
 }
 
-/// <summary>Slice 2's view as a clerk asks for it.</summary>
-public static class Shelf
+/// <summary>Slice 2's view as a clerk asks for it, and as the endpoint GET /shelf answers it.</summary>
+public static class ShelfEndpoint
 {
-    /// <summary>The shelf: each listing with any left, under its game, in order of card.</summary>
-    public static async Task<ILookup<string, ShelfListing>> ByGame(
-        IQuerySession session, CancellationToken cancellation = default)
-    {
-        var listings = await session.Query<ShelfListing>()
+    /// <summary>
+    /// The shelf: each listing with any left, in order of game, then card, so each game's listings come together.
+    /// Marten streams the listings' JSON straight from the store to the response.
+    /// </summary>
+    [WolverineGet("/shelf")]
+    public static StreamMany<ShelfListing> Get(IQuerySession session) =>
+        new(session.Query<ShelfListing>()
             .OrderBy(listing => listing.Game)
-            .ThenBy(listing => listing.Card)
-            .ToListAsync(cancellation);
-
-        return listings.ToLookup(listing => listing.Game);
-    }
+            .ThenBy(listing => listing.Card));
 }

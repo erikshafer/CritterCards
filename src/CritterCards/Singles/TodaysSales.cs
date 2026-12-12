@@ -2,6 +2,7 @@ using System.Globalization;
 using CritterCards.Sealed;
 using Marten;
 using Marten.Events.Projections;
+using Wolverine.Http;
 
 namespace CritterCards.Singles;
 
@@ -45,12 +46,12 @@ public sealed class SalesByDayProjection : MultiStreamProjection<TodaysSales, st
         sales with { Sealed = sales.Sealed + 1, Total = sales.Total + sold.Price };
 }
 
-/// <summary>Slice 4's view as a clerk asks for it.</summary>
-public static class Sales
+/// <summary>Slice 4's view as a clerk asks for it, and as the endpoint GET /sales/today answers it.</summary>
+public static class TodaysSalesEndpoint
 {
     /// <summary>Today's sales: the shop's day the clock is on, with none sold if no sale has been counted on it.</summary>
-    public static async Task<TodaysSales> Today(
-        IQuerySession session, TimeProvider clock, CancellationToken cancellation = default)
+    [WolverineGet("/sales/today")]
+    public static async Task<TodaysSales> Get(IQuerySession session, TimeProvider clock, CancellationToken cancellation)
     {
         var today = Shop.DayOf(clock.GetUtcNow());
         return await session.LoadAsync<TodaysSales>(TodaysSales.IdFor(today), cancellation)
