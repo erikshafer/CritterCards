@@ -4,10 +4,16 @@ using CritterCards.Sealed;
 
 namespace CritterCards.Specs;
 
+/// <summary>
+/// See sealed on the shelf runs on the shop's host, in Bobcat's step vocabulary. Each spec arranges a sealed listing's
+/// events and reads the sealed shelf as a clerk does, from the endpoint GET /shelf/sealed. The sealed shelf is kept by
+/// an inline projection, so it is up to date as soon as the events are saved.
+/// </summary>
 [BobcatFeature("See sealed on the shelf"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(SealedShelfListing), Chapter = "Sealed product")]
 [NotInParallel(SpecStore.NotInParallelKey)]
-public class SealedShelfSpecs
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class SealedShelfSpecs(ShopHost shop) : ShopSpec(shop)
 {
     private static readonly Guid WildwoodBox = SealedListing.IdFor(Games.Thicket, "Wildwood", Kind.BoosterBox);
 
@@ -15,81 +21,68 @@ public class SealedShelfSpecs
 
     private static readonly Guid AshfallDeck = SealedListing.IdFor(Games.Emberhowl, "Ashfall", Kind.StarterDeck);
 
-    private static readonly DateTimeOffset Now = new(2026, 12, 10, 15, 30, 0, TimeSpan.Zero);
-
     private static SealedStocked WildwoodPackStocked(int count) =>
         new(WildwoodPack, Games.Thicket, "Wildwood", Kind.BoosterPack, 4.50m, count);
 
     private static SealedShelfListing WildwoodPackOnTheShelf(int onHand) =>
         new(WildwoodPack, Games.Thicket, "Wildwood", Kind.BoosterPack, 4.50m, onHand);
 
-    private static SealedSold WildwoodPackSold() => new(WildwoodPack, Games.Thicket, Kind.BoosterPack, 4.50m, Now);
+    private static SealedSold WildwoodPackSold() => new(WildwoodPack, Games.Thicket, Kind.BoosterPack, 4.50m, ShopHost.Now);
 
-    private static async Task<ILookup<string, SealedShelfListing>> TheSealedShelf()
-    {
-        await using var session = SpecStore.Store.QuerySession();
-        return await SealedShelf.ByGame(session);
-    }
-
-    [Before(Test)]
-    public Task EmptyTheStore() => SpecStore.Empty();
+    /// <summary>The sealed shelf lists these sealed listings, each as its set and kind, in this order, and no others.</summary>
+    [Then("the sealed shelf lists, in this order, {products}")]
+    internal void ThenTheSealedShelfListsInOrder(SealedShelfListing[]? shelf, params string[] products) =>
+        SpecAssert.Check(
+            "the sealed listings, in order",
+            string.Join(", ", (shelf ?? []).Select(listing => $"{listing.Set} {listing.Kind}")),
+            string.Join(", ", products));
 
     [Test]
     public async Task Lists_each_sealed_listing_under_its_game()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster box, $110.00, count 2
-        await SpecStore.Given(WildwoodBox, new SealedStocked(WildwoodBox, Games.Thicket, "Wildwood", Kind.BoosterBox, 110.00m, 2));
+        await GivenEvents<SealedListing>(WildwoodBox, new SealedStocked(WildwoodBox, Games.Thicket, "Wildwood", Kind.BoosterBox, 110.00m, 2));
+        await GivenEvents<SealedListing>(AshfallDeck, new SealedStocked(AshfallDeck, Games.Emberhowl, "Ashfall", Kind.StarterDeck, 15.00m, 4));
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(36));
 
-        // And SealedStocked: Emberhowl, set Ashfall, starter deck, $15.00, count 4
-        await SpecStore.Given(AshfallDeck, new SealedStocked(AshfallDeck, Games.Emberhowl, "Ashfall", Kind.StarterDeck, 15.00m, 4));
+        var shelf = await WhenReading<SealedShelfListing[]>("/shelf/sealed");
 
-        // Then the sealed shelf shows the Wildwood booster box under Thicket with 2 on hand
-        var shelf = await TheSealedShelf();
-        await Assert.That(shelf[Games.Thicket]).IsEquivalentTo(new[]
+        ThenResponseIs(200);
+        ThenMatches(shelf, new[]
         {
-            new SealedShelfListing(WildwoodBox, Games.Thicket, "Wildwood", Kind.BoosterBox, 110.00m, 2)
+            new SealedShelfListing(AshfallDeck, Games.Emberhowl, "Ashfall", Kind.StarterDeck, 15.00m, 4),
+            WildwoodPackOnTheShelf(36),
+            new SealedShelfListing(WildwoodBox, Games.Thicket, "Wildwood", Kind.BoosterBox, 110.00m, 2),
         });
-
-        // And the sealed shelf shows the Ashfall starter deck under Emberhowl with 4 on hand
-        await Assert.That(shelf[Games.Emberhowl]).IsEquivalentTo(new[]
-        {
-            new SealedShelfListing(AshfallDeck, Games.Emberhowl, "Ashfall", Kind.StarterDeck, 15.00m, 4)
-        });
+        ThenTheSealedShelfListsInOrder(shelf, "Ashfall StarterDeck", "Wildwood BoosterPack", "Wildwood BoosterBox");
     }
 
     [Test]
     public async Task Counts_down_on_a_sale()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 3
-        // And SealedSold for that sealed listing
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(3), WildwoodPackSold());
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(3), WildwoodPackSold());
 
-        // Then the sealed shelf shows the Wildwood booster pack with 2 on hand
-        var shelf = await TheSealedShelf();
-        await Assert.That(shelf[Games.Thicket]).IsEquivalentTo(new[] { WildwoodPackOnTheShelf(2) });
+        var shelf = await WhenReading<SealedShelfListing[]>("/shelf/sealed");
+
+        ThenMatches(shelf, new[] { WildwoodPackOnTheShelf(2) });
     }
 
     [Test]
     public async Task Keeps_a_sealed_listing_with_one_left()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 2
-        // And SealedSold for that sealed listing
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(2), WildwoodPackSold());
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(2), WildwoodPackSold());
 
-        // Then the sealed shelf shows the Wildwood booster pack with 1 on hand
-        var shelf = await TheSealedShelf();
-        await Assert.That(shelf[Games.Thicket]).IsEquivalentTo(new[] { WildwoodPackOnTheShelf(1) });
+        var shelf = await WhenReading<SealedShelfListing[]>("/shelf/sealed");
+
+        ThenMatches(shelf, new[] { WildwoodPackOnTheShelf(1) });
     }
 
     [Test]
     public async Task Drops_a_sealed_listing_at_zero()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 1
-        // And SealedSold for that sealed listing
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(1), WildwoodPackSold());
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(1), WildwoodPackSold());
 
-        // Then the sealed shelf does not show the Wildwood booster pack
-        var shelf = await TheSealedShelf();
-        await Assert.That(shelf[Games.Thicket]).IsEmpty();
+        var shelf = await WhenReading<SealedShelfListing[]>("/shelf/sealed");
+
+        ThenMatches(shelf, Array.Empty<SealedShelfListing>());
     }
 }

@@ -3,6 +3,7 @@ using CritterCards.Sealed;
 using CritterCards.Singles;
 using JasperFx.Events.Projections;
 using Marten;
+using Weasel.Core;
 
 namespace CritterCards;
 
@@ -10,6 +11,8 @@ namespace CritterCards;
 /// How the shop's event store is set up: Marten on PostgreSQL, in its own schema. The shelf and the sealed shelf
 /// are kept by inline projections, so each is up to date as soon as a save returns, and so is each customer's store
 /// credit. The sales of each day are kept by an async projection, which Marten's async daemon runs after the save.
+/// Marten writes JSON in camel case, as the shop's endpoints answer, so a view streamed straight from the store
+/// has the same shape as every other answer.
 /// </summary>
 public static class EventStore
 {
@@ -20,6 +23,7 @@ public static class EventStore
     {
         options.Connection(connectionString);
         options.DatabaseSchemaName = Schema;
+        options.UseSystemTextJsonForSerialization(casing: Casing.CamelCase);
 
         options.Schema.For<ShelfListing>().Identity(listing => listing.ListingId);
         options.Projections.Add<ShelfProjection>(ProjectionLifecycle.Inline);

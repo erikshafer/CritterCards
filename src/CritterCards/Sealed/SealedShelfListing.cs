@@ -1,5 +1,7 @@
 using Marten;
+using Marten.AspNetCore;
 using Marten.Events.Aggregation;
+using Wolverine.Http;
 
 namespace CritterCards.Sealed;
 
@@ -31,19 +33,17 @@ public sealed class SealedShelfProjection : SingleStreamProjection<SealedShelfLi
     public static bool ShouldDelete(SealedSold sold, SealedShelfListing listing) => listing.OnHand <= 1;
 }
 
-/// <summary>Slice 6's view as a clerk asks for it.</summary>
-public static class SealedShelf
+/// <summary>Slice 6's view as a clerk asks for it, and as the endpoint GET /shelf/sealed answers it.</summary>
+public static class SealedShelfEndpoint
 {
-    /// <summary>The sealed shelf: each sealed listing with any left, under its game, in order of set, then kind.</summary>
-    public static async Task<ILookup<string, SealedShelfListing>> ByGame(
-        IQuerySession session, CancellationToken cancellation = default)
-    {
-        var listings = await session.Query<SealedShelfListing>()
+    /// <summary>
+    /// The sealed shelf: each sealed listing with any left, in order of game, then set, then kind, so each game's
+    /// sealed listings come together. Marten streams the sealed listings' JSON straight from the store to the response.
+    /// </summary>
+    [WolverineGet("/shelf/sealed")]
+    public static StreamMany<SealedShelfListing> Get(IQuerySession session) =>
+        new(session.Query<SealedShelfListing>()
             .OrderBy(listing => listing.Game)
             .ThenBy(listing => listing.Set)
-            .ThenBy(listing => listing.Kind)
-            .ToListAsync(cancellation);
-
-        return listings.ToLookup(listing => listing.Game);
-    }
+            .ThenBy(listing => listing.Kind));
 }
