@@ -43,9 +43,12 @@
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
+- **Evolve.** The one method on an aggregate or a view that takes it and one event and gives it as that event leaves it, in place of a Create and an Apply for each event. Marten folds a stream with it, event by event.
+- **Exclusive fetch.** Fetching a stream for writing with a lock on it, held until the save. Another handler that fetches the same stream exclusively waits for that save, then decides on what it recorded, so the sale that loses a race is refused with its reason. Wolverine's aggregate handler workflow does it when a stream is loaded with `ConcurrencyStyle.Exclusive`.
 - **Exit.** The point at which a version of CritterCards is done. The charter names each. V1's was reached when box 3 closed, on 2026-12-10.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
 - **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
+- **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.3.7 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
 - **Feature complete.** Every slice that v2's exit names is Green. A till or other UI waits for it.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
 - **Finish.** Whether a single is foil or non-foil.
@@ -121,6 +124,7 @@
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
 - **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
+- **Step vocabulary.** Bobcat's Given, When and Then methods, such as `GivenEvents`, `WhenPosted` and `ThenEvents`, that a spec is written in, and that Bobcat renders as its specification.
 - **Store credit.** Value the shop owes a customer, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
 - **Store credit balance.** The store credit issued to one customer, less what they have spent. The view Store credit shows it.
 - **Stream.** The events of one listing, one sealed listing, one trade-in or one customer's store credit, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id or customer id.
