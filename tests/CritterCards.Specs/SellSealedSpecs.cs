@@ -4,73 +4,89 @@ using CritterCards.Sealed;
 
 namespace CritterCards.Specs;
 
+/// <summary>
+/// Sell sealed product runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through
+/// Wolverine, as a message, and the last three post it to the HTTP endpoint. Over the bus a refused sale records
+/// nothing; over HTTP it is a 400 with its reason, the sale that loses the race for a sealed listing's last pack included.
+/// </summary>
 [BobcatFeature("Sell sealed product"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(SellSealed), Chapter = "Sealed product")]
 [NotInParallel(SpecStore.NotInParallelKey)]
-public class SellSealedSpecs
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class SellSealedSpecs(ShopHost shop) : ShopSpec(shop)
 {
     private static readonly Guid WildwoodPack = SealedListing.IdFor(Games.Thicket, "Wildwood", Kind.BoosterPack);
-
-    private static readonly DateTimeOffset Now = new(2026, 12, 10, 15, 30, 0, TimeSpan.Zero);
 
     private static SealedStocked Stocked(int count) =>
         new(WildwoodPack, Games.Thicket, "Wildwood", Kind.BoosterPack, 4.50m, count);
 
-    private static async Task Handle(SellSealed command)
-    {
-        await using var session = SpecStore.Store.LightweightSession();
-        await SellSealedHandler.Handle(command, session, new FixedClock(Now));
-    }
-
-    /// <summary>A clock stopped at one time, so a spec can say when a sale happened.</summary>
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
-    }
-
-    [Before(Test)]
-    public Task EmptyTheStore() => SpecStore.Empty();
+    private static SealedSold Sold() => new(WildwoodPack, Games.Thicket, Kind.BoosterPack, 4.50m, ShopHost.Now);
 
     [Test]
     public async Task Sells_one_at_the_listings_price()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 3
-        await SpecStore.Given(WildwoodPack, Stocked(3));
+        await GivenEvents<SealedListing>(WildwoodPack, Stocked(3));
 
-        // When SellSealed for that sealed listing
-        await Handle(new SellSealed(WildwoodPack));
+        await WhenInvoked(new SellSealed(WildwoodPack));
 
-        // Then SealedSold for that sealed listing, game Thicket, booster pack, at $4.50
-        await Assert.That(await SpecStore.EventsOf(WildwoodPack)).IsEquivalentTo(
-            new object[] { Stocked(3), new SealedSold(WildwoodPack, Games.Thicket, Kind.BoosterPack, 4.50m, Now) });
+        ThenEvents(Sold());
     }
 
     [Test]
     public async Task Refuses_when_none_are_left()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 1
-        // And SealedSold for that sealed listing
-        await SpecStore.Given(WildwoodPack, Stocked(1), new SealedSold(WildwoodPack, Games.Thicket, Kind.BoosterPack, 4.50m, Now));
+        await GivenEvents<SealedListing>(WildwoodPack, Stocked(1), Sold());
 
-        // When SellSealed for that sealed listing
-        var sale = Handle(new SellSealed(WildwoodPack));
+        await WhenInvoked(new SellSealed(WildwoodPack));
 
-        // Then the command is refused and no event is appended
-        await Assert.That(async () => await sale).Throws<Refused>();
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(2);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_sealed_listing_never_stocked()
     {
-        // Given no sealed listing was ever stocked
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<SealedListing>(WildwoodPack);
 
-        // When SellSealed for a sealed listing id nothing has used
-        var sale = Handle(new SellSealed(Guid.NewGuid()));
+        await WhenInvoked(new SellSealed(WildwoodPack));
 
-        // Then the command is refused and no event is appended
-        await Assert.That(async () => await sale).Throws<Refused>();
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Answers_over_http()
+    {
+        await GivenEvents<SealedListing>(WildwoodPack, Stocked(3));
+
+        await WhenPosted(new SellSealed(WildwoodPack), "/sales/sealed");
+
+        ThenResponseIs(204);
+        ThenEvents(Sold());
+    }
+
+    [Test]
+    public async Task Refuses_over_http_with_its_reason()
+    {
+        await GivenNoEventsFor<SealedListing>(WildwoodPack);
+
+        await WhenPosted(new SellSealed(WildwoodPack), "/sales/sealed");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("That sealed listing was never stocked.");
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_the_sale_that_loses_the_race_for_the_last_pack()
+    {
+        await GivenEvents<SealedListing>(WildwoodPack, Stocked(1));
+
+        await using (await AnotherClerk.Records<SealedListing>(WildwoodPack, Sold()))
+            await WhenPosted(new SellSealed(WildwoodPack), "/sales/sealed");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("None are left on that sealed listing.");
+        ThenNoEvents();
     }
 }
