@@ -4,7 +4,7 @@ A reference project for the JasperFx Critter Stack: a trading-card shop's in-sto
 
 CritterCards is a single shop, also called CritterCards, that sells cards from fictional games such as Thicket and Emberhowl. It covers what happens across the counter: stocking and selling singles and sealed product, and buying cards back from customers in trade-ins, for cash or store credit. Every fact the shop records is an event in [Marten](https://martendb.io), on PostgreSQL. Each slice was specified before it was built, and its specs are the measure of whether it works.
 
-The project is finished. It reached its exit on 2026-12-10, with all eleven slices built and every spec green. What a second version would pick up is listed in [`docs/cut-list.md`](docs/cut-list.md).
+Its first version reached its exit on 2026-12-10, with all eleven slices built and every spec green. A second version is under way: it moves chapters 1 and 2 onto Wolverine and adds in-store events, such as tournaments, as chapter 4. Its goal and exit are in [`docs/charter.md`](docs/charter.md), and where it stands is in [`docs/state.md`](docs/state.md).
 
 ## Two styles side by side
 

@@ -4,19 +4,16 @@
 
 ## Box
 
-No box is open. CritterCards has reached exit: counter sales and trade-ins run end to end, with every slice's specs green.
+Box 4, the first of v2's three, is open. It has seven sessions and one deliverable: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, and in-store events modelled as chapter 4 and declared.
 
-Box 3, the last of three, closed on 2026-12-10 with its deliverable, trade-ins run end to end with every slice's specs green, and all five of its good states met, in five of its seven sessions. Box 2 closed on 2026-12-10 with all six of its good states met, and box 1 on 2026-12-08 with all five of its. After the close, on 2026-12-11, the pins moved to JasperFx's GA releases, with the specs green.
+CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales and trade-ins run end to end, with every slice's specs green. V2's goal, exit and cap are in `docs/charter.md`. Its backlog is `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
 
-A v2 of CritterCards, if one comes, starts from the backlog left as it stands: `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
+## Plan: box 4's good states, cut from the bottom
 
-## Plan: box 3's good states, cut from the bottom, all five met
-
-1. Box 2's close and box 3's plan written into the repo, with the pins moved and the specs green. Box 3's first pull request.
-2. Trade-ins researched and modelled on the canvas as chapter 3, ruled on cards.
-3. Trade-ins declared in code, with their specs pending.
-4. A trade-in for cash built, with the singles bought going onto the shelf, and its specs green.
-5. A trade-in for store credit built, with its specs green, and however credit is spent that the modelling session rules in.
+1. V2's plan written into the repo: its goal, exit, cap and box 4's good states. Box 4's first pull request.
+2. Stock singles and sell a single on Wolverine, each with an HTTP endpoint, in the aggregate handler workflow wherever it fits, with a sale that loses the race for a listing's last copy refused with its reason, and their specs green.
+3. Stock sealed product and sell sealed product the same, with their specs green.
+4. In-store events researched and modelled on the canvas as chapter 4, ruled on cards, and declared in code with their specs pending.
 
 ## Ledger
 
@@ -39,6 +36,7 @@ A v2 of CritterCards, if one comes, starts from the backlog left as it stands: `
 | 3 | 3 | 2026-12-10 | The trade in for cash handoff, pass 1, their merges and trade in for cash's retrospective: good state 4 |
 | 3 | 4 | 2026-12-10 | The store credit handoff, pass 2, their merges and the store credit retrospective: good state 5 |
 | 3 | 5 | 2026-12-10 | The box 3 retrospective and the closing pull request, as CritterCards' close |
+| 4 | 1 | 2026-12-11 | The v2 plan and box 4's first pull request: good state 1 |
 
 ## Open items
 

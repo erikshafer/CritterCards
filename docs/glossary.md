@@ -1,6 +1,7 @@
 # Glossary
 
 - **Acceptance spec.** A Bobcat spec written before the behaviour it describes. It runs every time; when it fails, Bobcat records the failure and the runner reports the spec skipped, so the build stays green.
+- **Aggregate handler workflow.** Wolverine's way of writing a handler that changes one stream, also called the decider pattern: Wolverine loads the stream's aggregate, the handler decides from it and the command which events to append, or refuses, and Wolverine appends them and saves. Erik prefers it wherever a slice's shape fits.
 - **Alba.** The JasperFx library for testing an ASP.NET Core app through its HTTP endpoints. The specs start the shop's host with it, once per spec run, and post to its endpoints.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
 - **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host, but not in the specs' host. Today's sales' specs run their own until it has caught up.
@@ -13,7 +14,7 @@
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Bulk.** Common cards bought or sold by the count, at a price per card or per thousand, rather than one by one at a listing's price. Buying bulk is parked on the cut list.
 - **Canvas.** The board the Event Model is drawn on.
-- **Cap.** The most boxes CritterCards may spend: three, ruled when box 1 closed.
+- **Cap.** The most boxes a version of CritterCards may spend. V1's was three, ruled when box 1 closed; v2's is three more, boxes 4 to 6.
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
 - **Cash drawer.** The till's drawer of cash. No slice counts it yet; counting the cash paid out for trade-ins from it is parked on the cut list.
 - **Chapter.** A run of slices that tells one part of the shop's story in the Event Model.
@@ -39,12 +40,13 @@
 - **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop sends no messages on, so the host does not set them; they are parked on the cut list with the Release build.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
 - **Endpoint.** An HTTP route the shop's host answers, such as `POST /trade-ins/cash`. Wolverine.HTTP builds it from a handler.
-- **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one: it is parked on the cut list.
+- **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
-- **Exit.** The point at which CritterCards is done. The charter names it. It was reached when box 3 closed, on 2026-12-10.
+- **Exit.** The point at which a version of CritterCards is done. The charter names each. V1's was reached when box 3 closed, on 2026-12-10.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
 - **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
+- **Feature complete.** Every slice that v2's exit names is Green. A till or other UI waits for it.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
 - **Finish.** Whether a single is foil or non-foil.
 - **Floor.** The lowest version of another package that a package declares it needs.
@@ -60,6 +62,7 @@
 - **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
+- **In-store event.** Something the shop runs on its floor for customers, such as a tournament. V2 models them as chapter 4.
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
 - **JasperFx AI skills.** JasperFx's paid skills for Marten, Wolverine and Alba, which Erik holds as a JasperFx core team member. They stay on his PC: never uploaded or committed.
 - **Kind.** What a sealed product is: a booster pack, a booster box or a starter deck.
@@ -134,6 +137,7 @@
 - **Unclaimed property.** Value held for someone who has not claimed it, such as store credit left unspent, which some states' laws make a business hand over after a time. Parked on the cut list.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
-- **V2.** A second version of CritterCards, after exit. None is planned. The cut list, `docs/tooling-triggers.md` and the state page's open items are the backlog it would start from.
+- **V1.** CritterCards' first version: chapters 1 to 3, built in boxes 1 to 3, closed at exit on 2026-12-10.
+- **V2.** CritterCards' second version, planned on 2026-12-11 in boxes 4 to 6. The charter names its goal and exit. It starts from the backlog v1 left: the cut list, `docs/tooling-triggers.md` and the state page's open items.
 - **View.** What a screen reads, built from events, such as the shelf.
-- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it. Chapters 1 and 2 do not use it; moving them onto it is parked on the cut list.
+- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it. Chapters 1 and 2 do not use it yet; v2 moves them onto it.
