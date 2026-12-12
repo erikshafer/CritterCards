@@ -11,7 +11,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 ## Plan: box 4's good states, cut from the bottom
 
 1. V2's plan written into the repo: its goal, exit, cap and box 4's good states. Box 4's first pull request.
-2. Stock singles and sell a single on Wolverine, each with an HTTP endpoint, in the aggregate handler workflow wherever it fits, with a sale that loses the race for a listing's last copy refused with its reason, and their specs green.
+2. Stock singles and sell a single on Wolverine, each with an HTTP endpoint, in the aggregate handler workflow wherever it fits, and their specs green. A sale that loses the race for a listing's last copy, or for a customer's store credit, is refused with its reason, for sell a single and for chapter 3's two sales for store credit.
 3. Stock sealed product and sell sealed product the same, with their specs green.
 4. In-store events researched and modelled on the canvas as chapter 4, ruled on cards, and declared in code with their specs pending.
 
@@ -52,9 +52,9 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 
 | Slice | Spec class | Stage |
 |---|---|---|
-| Stock singles | `StockSinglesSpecs` | Green |
+| Stock singles | `StockSinglesSpecs` | Handed off |
 | See the shelf | `ShelfListingSpecs` | Green |
-| Sell a single | `SellSingleSpecs` | Green |
+| Sell a single | `SellSingleSpecs` | Handed off |
 | See today's sales | `TodaysSalesSpecs` | Green |
 | Stock sealed product | `StockSealedSpecs` | Green |
 | See sealed on the shelf | `SealedShelfSpecs` | Green |
@@ -62,7 +62,7 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Trade in for cash | `TradeInForCashSpecs` | Green |
 | Trade in for store credit | `TradeInForCreditSpecs` | Green |
 | See store credit | `StoreCreditSpecs` | Green |
-| Sell for store credit | `SellForCreditSpecs` | Green |
+| Sell for store credit | `SellForCreditSpecs` | Handed off |
 
 ## Pinned list
 
