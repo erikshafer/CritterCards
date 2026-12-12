@@ -1,4 +1,7 @@
-using Marten;
+using Microsoft.AspNetCore.Mvc;
+using Wolverine.Http;
+using Wolverine.Marten;
+using Wolverine.Persistence;
 
 namespace CritterCards.Singles;
 
@@ -11,19 +14,28 @@ public sealed record SingleSold(
     decimal Price,
     DateTimeOffset SoldAt);
 
+/// <summary>
+/// Handles SellSingle as a Wolverine message and as an HTTP endpoint, POST /sales/single, in Wolverine's aggregate
+/// handler workflow. Wolverine fetches the listing for writing and holds it until the sale is saved, refuses a listing
+/// never stocked, runs Validate, then Handle, appends the event Handle returns, and saves. A second sale of the same
+/// listing waits for the first, then sees what the first left.
+/// </summary>
 public static class SellSingleHandler
 {
-    public static async Task Handle(
-        SellSingle command, IDocumentSession session, TimeProvider clock, CancellationToken cancellation = default)
-    {
-        var stream = await session.Events.FetchForWriting<Listing>(command.ListingId, cancellation);
+    public const string NeverStocked = "That listing was never stocked.";
 
-        if (stream.Aggregate is not { } listing)
-            throw new Refused("That listing was never stocked.");
-        if (listing.OnHand < 1)
-            throw new Refused("None are left on that listing.");
+    public const string NoneLeft = "None are left on that listing.";
 
-        stream.AppendOne(new SingleSold(listing.Id, listing.Game, listing.Price, clock.GetUtcNow()));
-        await session.SaveChangesAsync(cancellation);
-    }
+    /// <summary>Refuses with problem details, a 400 over HTTP with the reason as its detail, or lets the sale go on.</summary>
+    public static ProblemDetails Validate(Listing listing) =>
+        listing.OnHand < 1
+            ? new ProblemDetails { Detail = NoneLeft, Status = 400 }
+            : WolverineContinue.NoProblems;
+
+    [WolverinePost("/sales/single"), EmptyResponse]
+    public static SingleSold Handle(
+        SellSingle command,
+        [WriteAggregate(LoadStyle = ConcurrencyStyle.Exclusive, OnMissing = OnMissing.ProblemDetailsWith400, MissingMessage = NeverStocked)] Listing listing,
+        TimeProvider clock) =>
+        new(listing.Id, listing.Game, listing.Price, clock.GetUtcNow());
 }

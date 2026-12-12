@@ -1,9 +1,11 @@
 using CritterCards.Sealed;
 using CritterCards.Singles;
 using JasperFx.Events;
-using Marten;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine.Http;
+using Wolverine.Marten;
+using Wolverine.Persistence;
+using ConcurrencyStyle = Wolverine.Marten.ConcurrencyStyle;
 
 namespace CritterCards.Credit;
 
@@ -23,18 +25,15 @@ public sealed record SellSealedForCredit(
     Guid SealedListingId,
     string Phone);
 
-/// <summary>A sale of a single for store credit: the listing and the customer's store credit, each fetched for writing.</summary>
-public sealed record SingleForCredit(IEventStream<Listing> Listing, IEventStream<StoreCredit> Credit);
-
-/// <summary>A sale of sealed product for store credit: the sealed listing and the customer's store credit, each fetched for writing.</summary>
-public sealed record SealedForCredit(IEventStream<SealedListing> Listing, IEventStream<StoreCredit> Credit);
-
 /// <summary>What a sale for store credit does, whatever it sells.</summary>
 public static class CreditSale
 {
+    /// <summary>The customer whose phone a sale is for: the id of their store credit stream.</summary>
+    public static Guid CustomerIdOf(string phone) => Customer.IdFor(phone);
+
     /// <summary>Why the customer's store credit does not cover a price, or null if it does. A customer with none has $0.00.</summary>
-    public static string? ShortfallOf(IEventStream<StoreCredit> credit, decimal price) =>
-        (credit.Aggregate?.Balance ?? 0m) < price
+    public static string? ShortfallOf(StoreCredit? credit, decimal price) =>
+        (credit?.Balance ?? 0m) < price
             ? $"The customer's store credit does not cover the price, {price}."
             : null;
 
@@ -44,32 +43,34 @@ public static class CreditSale
 }
 
 /// <summary>
-/// Handles SellSingleForCredit as a Wolverine message and as an HTTP endpoint, POST /sales/single-for-credit. Wolverine
-/// runs Load, then Validate, then Handle, and saves once after Handle, so the sale and the credit spent are recorded
-/// together or not at all, and the save checks the versions of both streams.
+/// Handles SellSingleForCredit as a Wolverine message and as an HTTP endpoint, POST /sales/single-for-credit, in
+/// Wolverine's aggregate handler workflow. It fetches the listing, then the customer's store credit, each for exclusive
+/// writing, so a second sale of either waits for this one to be saved and then decides on what it recorded. It saves
+/// once, so the sale and the credit spent are recorded together or not at all.
 /// </summary>
 public static class SellSingleForCreditHandler
 {
-    public static async Task<SingleForCredit> LoadAsync(
-        SellSingleForCredit command, IDocumentSession session, CancellationToken cancellation) =>
-        new(await session.Events.FetchForWriting<Listing>(command.ListingId, cancellation),
-            await session.Events.FetchForWriting<StoreCredit>(Customer.IdFor(command.Phone), cancellation));
+    public static Guid CustomerIdOf(SellSingleForCredit command) => CreditSale.CustomerIdOf(command.Phone);
 
-    public static ProblemDetails Validate(SingleForCredit sale) =>
-        CreditSale.Refuse(sale.Listing.Aggregate switch
-        {
-            null => "That listing was never stocked.",
-            { OnHand: < 1 } => "None are left on that listing.",
-            var listing => CreditSale.ShortfallOf(sale.Credit, listing.Price),
-        });
+    public static ProblemDetails Validate(Listing listing, StoreCredit? credit) =>
+        CreditSale.Refuse(listing.OnHand < 1
+            ? SellSingleHandler.NoneLeft
+            : CreditSale.ShortfallOf(credit, listing.Price));
 
     [WolverinePost("/sales/single-for-credit"), EmptyResponse]
-    public static void Handle(SellSingleForCredit command, SingleForCredit sale, TimeProvider clock)
+    public static void Handle(
+        SellSingleForCredit command,
+        [WriteAggregate(LoadStyle = ConcurrencyStyle.Exclusive,
+            OnMissing = OnMissing.ProblemDetailsWith400, MissingMessage = SellSingleHandler.NeverStocked)]
+        IEventStream<Listing> listing,
+        [WriteAggregate(Required = false, LoadStyle = ConcurrencyStyle.Exclusive, FromMethod = nameof(CustomerIdOf))]
+        IEventStream<StoreCredit> credit,
+        TimeProvider clock)
     {
-        var listing = sale.Listing.Aggregate!;
+        var sold = listing.Aggregate!;
         var now = clock.GetUtcNow();
-        sale.Listing.AppendOne(new SingleSold(listing.Id, listing.Game, listing.Price, now));
-        sale.Credit.AppendOne(new StoreCreditSpent(sale.Credit.Id, listing.Price, now));
+        listing.AppendOne(new SingleSold(sold.Id, sold.Game, sold.Price, now));
+        credit.AppendOne(new StoreCreditSpent(credit.Id, sold.Price, now));
     }
 }
 
@@ -79,25 +80,28 @@ public static class SellSingleForCreditHandler
 /// </summary>
 public static class SellSealedForCreditHandler
 {
-    public static async Task<SealedForCredit> LoadAsync(
-        SellSealedForCredit command, IDocumentSession session, CancellationToken cancellation) =>
-        new(await session.Events.FetchForWriting<SealedListing>(command.SealedListingId, cancellation),
-            await session.Events.FetchForWriting<StoreCredit>(Customer.IdFor(command.Phone), cancellation));
+    public const string NeverStocked = "That sealed listing was never stocked.";
 
-    public static ProblemDetails Validate(SealedForCredit sale) =>
-        CreditSale.Refuse(sale.Listing.Aggregate switch
-        {
-            null => "That sealed listing was never stocked.",
-            { OnHand: < 1 } => "None are left on that sealed listing.",
-            var listing => CreditSale.ShortfallOf(sale.Credit, listing.Price),
-        });
+    public static Guid CustomerIdOf(SellSealedForCredit command) => CreditSale.CustomerIdOf(command.Phone);
+
+    public static ProblemDetails Validate(SealedListing listing, StoreCredit? credit) =>
+        CreditSale.Refuse(listing.OnHand < 1
+            ? "None are left on that sealed listing."
+            : CreditSale.ShortfallOf(credit, listing.Price));
 
     [WolverinePost("/sales/sealed-for-credit"), EmptyResponse]
-    public static void Handle(SellSealedForCredit command, SealedForCredit sale, TimeProvider clock)
+    public static void Handle(
+        SellSealedForCredit command,
+        [WriteAggregate(LoadStyle = ConcurrencyStyle.Exclusive,
+            OnMissing = OnMissing.ProblemDetailsWith400, MissingMessage = NeverStocked)]
+        IEventStream<SealedListing> listing,
+        [WriteAggregate(Required = false, LoadStyle = ConcurrencyStyle.Exclusive, FromMethod = nameof(CustomerIdOf))]
+        IEventStream<StoreCredit> credit,
+        TimeProvider clock)
     {
-        var listing = sale.Listing.Aggregate!;
+        var sold = listing.Aggregate!;
         var now = clock.GetUtcNow();
-        sale.Listing.AppendOne(new SealedSold(listing.Id, listing.Game, listing.Kind, listing.Price, now));
-        sale.Credit.AppendOne(new StoreCreditSpent(sale.Credit.Id, listing.Price, now));
+        listing.AppendOne(new SealedSold(sold.Id, sold.Game, sold.Kind, sold.Price, now));
+        credit.AppendOne(new StoreCreditSpent(credit.Id, sold.Price, now));
     }
 }

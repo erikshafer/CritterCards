@@ -1,4 +1,5 @@
 using CritterCards.TradeIns;
+using JasperFx.Events;
 
 namespace CritterCards.Singles;
 
@@ -9,17 +10,23 @@ namespace CritterCards.Singles;
 /// </summary>
 public sealed record Listing(Guid Id, string Game, decimal Price, int OnHand)
 {
-    public static Listing Create(SinglesStocked stocked) =>
-        new(stocked.ListingId, stocked.Game, stocked.Price, stocked.Count);
+    /// <summary>
+    /// The listing after one more of its events. Marten folds a listing's stream with it, event by event, starting
+    /// from an empty listing, so the event that opens a listing sets its id, game and price, and no later one does.
+    /// </summary>
+    public Listing Evolve(IEvent e) => e.Data switch
+    {
+        SinglesStocked stocked =>
+            OpenedBy(stocked.ListingId, stocked.Game, stocked.Price) with { OnHand = OnHand + stocked.Count },
+        SinglesTradedIn tradedIn =>
+            OpenedBy(tradedIn.ListingId, tradedIn.Game, tradedIn.Price) with { OnHand = OnHand + tradedIn.Count },
+        SingleSold => this with { OnHand = OnHand - 1 },
+        _ => this,
+    };
 
-    public static Listing Create(SinglesTradedIn tradedIn) =>
-        new(tradedIn.ListingId, tradedIn.Game, tradedIn.Price, tradedIn.Count);
-
-    public Listing Apply(SinglesStocked stocked) => this with { OnHand = OnHand + stocked.Count };
-
-    public Listing Apply(SinglesTradedIn tradedIn) => this with { OnHand = OnHand + tradedIn.Count };
-
-    public Listing Apply(SingleSold sold) => this with { OnHand = OnHand - 1 };
+    /// <summary>This listing, opened with an id, a game and a price if no event has opened it yet.</summary>
+    private Listing OpenedBy(Guid id, string game, decimal price) =>
+        Game is null ? this with { Id = id, Game = game, Price = price } : this;
 
     /// <summary>
     /// A listing's id, derived from its game, card, set, finish and condition, so the same five
