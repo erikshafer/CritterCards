@@ -14,6 +14,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 2. Stock singles and sell a single on Wolverine, each with an HTTP endpoint, in the aggregate handler workflow wherever it fits, and their specs green. A sale that loses the race for a listing's last copy, or for a customer's store credit, is refused with its reason, for sell a single and for chapter 3's two sales for store credit.
 3. Stock sealed product and sell sealed product the same, with their specs green.
 4. In-store events researched and modelled on the canvas as chapter 4, ruled on cards, and declared in code with their specs pending.
+5. See the shelf, see sealed on the shelf and see today's sales each answer a GET endpoint on Wolverine, with their specs in Bobcat's step vocabulary and green.
 
 ## Ledger
 
@@ -53,11 +54,11 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Slice | Spec class | Stage |
 |---|---|---|
 | Stock singles | `StockSinglesSpecs` | Green |
-| See the shelf | `ShelfListingSpecs` | Green |
+| See the shelf | `ShelfListingSpecs` | Handed off |
 | Sell a single | `SellSingleSpecs` | Green |
-| See today's sales | `TodaysSalesSpecs` | Green |
+| See today's sales | `TodaysSalesSpecs` | Handed off |
 | Stock sealed product | `StockSealedSpecs` | Green |
-| See sealed on the shelf | `SealedShelfSpecs` | Green |
+| See sealed on the shelf | `SealedShelfSpecs` | Handed off |
 | Sell sealed product | `SellSealedSpecs` | Green |
 | Trade in for cash | `TradeInForCashSpecs` | Green |
 | Trade in for store credit | `TradeInForCreditSpecs` | Green |
