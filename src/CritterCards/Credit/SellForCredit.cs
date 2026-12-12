@@ -80,20 +80,18 @@ public static class SellSingleForCreditHandler
 /// </summary>
 public static class SellSealedForCreditHandler
 {
-    public const string NeverStocked = "That sealed listing was never stocked.";
-
     public static Guid CustomerIdOf(SellSealedForCredit command) => CreditSale.CustomerIdOf(command.Phone);
 
     public static ProblemDetails Validate(SealedListing listing, StoreCredit? credit) =>
         CreditSale.Refuse(listing.OnHand < 1
-            ? "None are left on that sealed listing."
+            ? SellSealedHandler.NoneLeft
             : CreditSale.ShortfallOf(credit, listing.Price));
 
     [WolverinePost("/sales/sealed-for-credit"), EmptyResponse]
     public static void Handle(
         SellSealedForCredit command,
         [WriteAggregate(LoadStyle = ConcurrencyStyle.Exclusive,
-            OnMissing = OnMissing.ProblemDetailsWith400, MissingMessage = NeverStocked)]
+            OnMissing = OnMissing.ProblemDetailsWith400, MissingMessage = SellSealedHandler.NeverStocked)]
         IEventStream<SealedListing> listing,
         [WriteAggregate(Required = false, LoadStyle = ConcurrencyStyle.Exclusive, FromMethod = nameof(CustomerIdOf))]
         IEventStream<StoreCredit> credit,

@@ -56,9 +56,9 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | See the shelf | `ShelfListingSpecs` | Green |
 | Sell a single | `SellSingleSpecs` | Green |
 | See today's sales | `TodaysSalesSpecs` | Green |
-| Stock sealed product | `StockSealedSpecs` | Handed off |
+| Stock sealed product | `StockSealedSpecs` | Green |
 | See sealed on the shelf | `SealedShelfSpecs` | Green |
-| Sell sealed product | `SellSealedSpecs` | Handed off |
+| Sell sealed product | `SellSealedSpecs` | Green |
 | Trade in for cash | `TradeInForCashSpecs` | Green |
 | Trade in for store credit | `TradeInForCreditSpecs` | Green |
 | See store credit | `StoreCreditSpecs` | Green |
