@@ -10,11 +10,15 @@ A reference project for the JasperFx Critter Stack: a trading-card shop's in-sto
 - Counter sales of singles and sealed product.
 - Trade-ins: the shop buys cards from customers, for cash or store credit.
 - The shop sells several fictional games. Every slice that touches a card says which game. The games are named in the modelling session, as the first scenarios need them.
-- Anything else is out of scope unless a ruling adds it. A parked item is listed in the cut list with its trigger. Preorders and in-store events are parked there.
+- From v2: in-store events, such as tournaments, run at the shop.
+- Backend only: the shop is reached through its HTTP endpoints, with no till or other UI until the repo is feature complete.
+- Anything else is out of scope unless a ruling adds it. A parked item is listed in the cut list with its trigger. Preorders are parked there.
 
 ## Exit
 
-CritterCards exits when counter sales and trade-ins run end to end, with every slice's specs green. The cap is three boxes, ruled when box 1 closed: box 2 finishes chapter 1 and does sealed product, and box 3 does trade-ins.
+CritterCards exited when counter sales and trade-ins ran end to end, with every slice's specs green. That was reached when box 3, the last of its three boxes, closed on 2026-12-10.
+
+V2 exits when every slice runs on Wolverine, each command with an HTTP endpoint, and in-store events run end to end, with every slice's specs green. Its cap is three boxes, numbered on from v1's: box 4 moves chapters 1 and 2 onto Wolverine and models in-store events as chapter 4, box 5 builds them, and box 6 is held in reserve.
 
 ## Stages
 
