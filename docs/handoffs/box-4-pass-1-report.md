@@ -286,7 +286,7 @@ $ echo $?
 
 ### Spent against projected
 
-- **Wall-clock:** about 9 minutes of work, 02:35:38 to about 02:44 UTC, under the projected 20 to 35. Placing, the state page and the hashes took under a minute; checks 1 to 7 under a minute; the five skills with the code previews about 2 minutes; the CI run about 1½.
+- **Wall-clock:** about 7 minutes of work, 02:35:38 to about 02:42 UTC, under the projected 20 to 35. Placing, the state page and the hashes took under a minute; checks 1 to 7 under a minute; the five skills with the code previews about 2 minutes; the CI run about 1½.
 - **Compute:** as projected, and lighter: Erik's PC, Docker Desktop running PostgreSQL and the reaper for two spec runs of about 10 seconds each, one build that restored from the local cache in under a second, three state-page runs, one NuGet check, and five code previews of the app; GitHub Actions ran at `2634b17`, with one more at this report's commit.
 - **Erik's attention:** as projected: no question; one look-over verdict and one yes naming pull request 33 are still to come.
 - **Context and tokens:** moderate, as projected. The handoff was read once and the appendices placed by command; the five skills were the largest part.
