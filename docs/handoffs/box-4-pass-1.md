@@ -69,15 +69,26 @@ Commit the twelve files, in one or more commits, staging by path.
 - Where a check gives the lines a command must print, compare them with `diff --strip-trailing-cr`, so Windows line endings are not a difference.
 - Checks 1 to 7 are commands, run at the repo root after the files are committed. Checks 8 to 10 are for the look-over.
 
-1. `git diff --name-only BASE...HEAD` prints exactly these 13 paths, and nothing else: @@PATHS@@.
+1. `git diff --name-only BASE...HEAD` prints exactly these 13 paths, and nothing else: `Directory.Packages.props`, `docs/handoffs/box-4-pass-1-report.md`, `docs/state.md`, `src/CritterCards/Credit/SellForCredit.cs`, `src/CritterCards/Singles/Listing.cs`, `src/CritterCards/Singles/SellSingle.cs`, `src/CritterCards/Singles/StockSingles.cs`, `tests/CritterCards.Specs/AnotherClerk.cs`, `tests/CritterCards.Specs/CritterCards.Specs.csproj`, `tests/CritterCards.Specs/SellForCreditSpecs.cs`, `tests/CritterCards.Specs/SellSingleSpecs.cs`, `tests/CritterCards.Specs/ShopSpec.cs`, `tests/CritterCards.Specs/StockSinglesSpecs.cs`.
 2. The command below prints exactly the hashes below it. `-t` makes Git Bash print two spaces before each path, as Linux does. A mismatch means a file is not its appendix, or the state page is not what the commands write. It is a stop, not a fix by hand.
 
 ```sh
-sha256sum -t @@HASHFILES@@
+sha256sum -t Directory.Packages.props tests/CritterCards.Specs/CritterCards.Specs.csproj src/CritterCards/Singles/Listing.cs src/CritterCards/Singles/StockSingles.cs src/CritterCards/Singles/SellSingle.cs src/CritterCards/Credit/SellForCredit.cs tests/CritterCards.Specs/ShopSpec.cs tests/CritterCards.Specs/AnotherClerk.cs tests/CritterCards.Specs/StockSinglesSpecs.cs tests/CritterCards.Specs/SellSingleSpecs.cs tests/CritterCards.Specs/SellForCreditSpecs.cs docs/state.md
 ```
 
 ```text
-@@HASHES@@
+c826fe92e6c4882b20965bdab178798f1505fd4da50e8d965fb111cc2e8ecdfa  Directory.Packages.props
+d666669fc3ffe0e7daff550a267f7b7fbbd457f40ecfb49b3557556b1675307a  tests/CritterCards.Specs/CritterCards.Specs.csproj
+1720da9bfbfac9a63c1f66764565cef245d03de9c0efc8049827be67690c5a10  src/CritterCards/Singles/Listing.cs
+885641f50375121940b2a6918786acb55a74d66c5f60b92a6cc65dc869dc30be  src/CritterCards/Singles/StockSingles.cs
+bab517fc42649cf2c3f518ee911504b1e6aef63bc30bd8c9451f9022b078c742  src/CritterCards/Singles/SellSingle.cs
+68e21a1aae547ddff2831e0f657de03d481ff30b374ab095e599f5c1bb83483f  src/CritterCards/Credit/SellForCredit.cs
+d088e9627ac185c010543e0f3397135361138147e5e3e50b668667f44f291dfa  tests/CritterCards.Specs/ShopSpec.cs
+682d5d3e824ee7e119e765df47111f9b30cbc0197a2555864fdf2a39c2996d8f  tests/CritterCards.Specs/AnotherClerk.cs
+5cf6a309b1a2242a489fe883e0285afe5cc927c8ab16c63715ecc6f29247c98d  tests/CritterCards.Specs/StockSinglesSpecs.cs
+6ed30e8ee7c9a5cb94ce660cd27206647d54fb15ee29586d16f6b7bad1938eb3  tests/CritterCards.Specs/SellSingleSpecs.cs
+6ed815a42fe74456f9db457da7857ab97b71c75224a5068a97e6fdf0dd2350b6  tests/CritterCards.Specs/SellForCreditSpecs.cs
+252c5cbbbf8c4de87362109b554769e19de18d626f3dd7de434a825e302b9eed  docs/state.md
 ```
 
 3. `git diff -U0 BASE...HEAD -- docs/state.md | grep '^[-+]|'` prints exactly these six lines, in this order: the state page changed in the rows of the three slices, and nowhere else. The rows are not next to each other on the page, so `git diff` prints each row's old line and then its new one, row by row.
@@ -96,13 +107,113 @@ sha256sum -t @@HASHFILES@@
 6. `dotnet test --solution CritterCards.slnx --output Detailed | grep -E '^(passed|skipped|failed) ' | sed 's/ (.*//' | sort` prints the 71 lines below. All pass. A name shows more than once where specs of different slices share it.
 
 ```text
-@@TESTS@@
+passed Adds_to_a_listing
+passed Adds_to_a_listing
+passed Adds_to_a_sealed_listing
+passed Answers_over_http
+passed Answers_over_http
+passed Answers_over_http
+passed Answers_over_http
+passed Answers_over_http
+passed Answers_over_http_for_a_single
+passed Answers_over_http_for_sealed_product
+passed Buys_a_stack_for_cash
+passed Buys_a_stack_for_store_credit
+passed Counts_down_on_a_sale
+passed Counts_down_on_a_sale
+passed Counts_sealed_product_too
+passed Counts_todays_sales_only
+passed Counts_traded_in_copies
+passed Drops_a_listing_at_zero
+passed Drops_a_sealed_listing_at_zero
+passed Finds_a_customer_however_their_phone_is_written
+passed Keeps_a_listing_with_one_left
+passed Keeps_a_sealed_listing_with_one_left
+passed Lists_each_listing_under_its_game
+passed Lists_each_sealed_listing_under_its_game
+passed Opens_a_listing
+passed Opens_a_sealed_listing
+passed Refuses_a_count_under_one
+passed Refuses_a_count_under_one
+passed Refuses_a_count_under_one
+passed Refuses_a_count_under_one
+passed Refuses_a_game_the_shop_does_not_sell
+passed Refuses_a_game_the_shop_does_not_sell
+passed Refuses_a_game_the_shop_does_not_sell
+passed Refuses_a_game_the_shop_does_not_sell
+passed Refuses_a_listing_never_stocked
+passed Refuses_a_listing_never_stocked
+passed Refuses_a_price_of_zero_or_less
+passed Refuses_a_price_of_zero_or_less
+passed Refuses_a_price_of_zero_or_less
+passed Refuses_a_price_of_zero_or_less
+passed Refuses_a_price_that_is_not_its_listings
+passed Refuses_a_price_that_is_not_its_listings
+passed Refuses_a_restock_at_another_price
+passed Refuses_a_restock_at_another_price
+passed Refuses_a_sealed_listing_never_stocked
+passed Refuses_a_single_over_http_with_its_reason
+passed Refuses_a_trade_in_with_no_customers_phone
+passed Refuses_an_empty_stack
+passed Refuses_an_empty_stack
+passed Refuses_over_http_with_its_reason
+passed Refuses_over_http_with_its_reason
+passed Refuses_sealed_product_over_http_with_its_reason
+passed Refuses_sealed_product_when_none_are_left
+passed Refuses_sealed_product_when_the_credit_is_short
+passed Refuses_the_sale_that_loses_the_race_for_the_customers_credit
+passed Refuses_the_sale_that_loses_the_race_for_the_last_copy
+passed Refuses_the_sale_that_loses_the_race_for_the_last_copy
+passed Refuses_when_none_are_left
+passed Refuses_when_none_are_left
+passed Refuses_when_none_are_left
+passed Refuses_when_the_credit_is_short
+passed Rounds_each_card_down_to_the_cent
+passed Rounds_each_card_down_to_the_cent
+passed Sells_a_single_for_store_credit
+passed Sells_one_at_the_listings_price
+passed Sells_one_at_the_listings_price
+passed Sells_sealed_product_for_store_credit
+passed Shows_a_customers_balance
+passed Shows_a_listing_a_trade_in_opened
+passed Shows_none_for_a_customer_with_none
+passed Shows_none_sold_on_a_quiet_day
 ```
 
 7. `dotnet run scripts/nuget-check.cs` exits 0 and prints the lines below. A line that differs only in a version NuGet gained since the freeze, stable or prerelease, is a finding when the check exits 0 and every floor is met. Name it under Context in the report, not as a numbered deviation. It is not a stop.
 
 ```text
-@@NUGET@@
+Pins against NuGet (newest of every version NuGet holds, listed or not)
+  CritterWatch 2.0.0: newest 2.0.0, newest stable 2.0.0; pin is newest
+  Wolverine.CritterWatch 2.0.0: newest 2.0.0, newest stable 2.0.0; pin is newest
+  WolverineFx 7.0.1: newest 7.0.1, newest stable 7.0.1; pin is newest
+  WolverineFx.Bobcat 7.0.1: newest 7.0.1, newest stable 7.0.1; pin is newest
+  WolverineFx.Bobcat.Http 7.0.1: newest 7.0.1, newest stable 7.0.1; pin is newest
+  WolverineFx.Http.Marten 7.0.1: newest 7.0.1, newest stable 7.0.1; pin is newest
+  WolverineFx.RuntimeCompilation 7.0.1: newest 7.0.1, newest stable 7.0.1; pin is newest
+  Microsoft.Bcl.Cryptography 11.0.1: newest 11.0.1, newest stable 11.0.1; pin is newest
+  Marten 10.0.1: newest 10.0.1, newest stable 10.0.1; pin is newest
+  Bobcat 1.3.7: newest 1.3.7, newest stable 1.3.7; pin is newest
+  Bobcat.Generators 1.3.7: newest 1.3.7, newest stable 1.3.7; pin is newest
+  Bobcat.TUnit 1.3.7: newest 1.3.7, newest stable 1.3.7; pin is newest
+  Alba 9.0.0: newest 9.0.0, newest stable 9.0.0; pin is newest
+  TUnit 1.91.2: newest 1.91.2, newest stable 1.91.2; pin is newest
+  Testcontainers.PostgreSql 4.17.0: newest 4.17.0, newest stable 4.17.0; pin is newest
+
+Floors the pinned packages declare on each other
+  CritterWatch 2.0.0 needs Marten >= 10.0.1: pinned 10.0.1, met
+  CritterWatch 2.0.0 needs Wolverine.CritterWatch >= 2.0.0: pinned 2.0.0, met
+  CritterWatch 2.0.0 needs WolverineFx >= 7.0.1: pinned 7.0.1, met
+  CritterWatch 2.0.0 needs WolverineFx.Http.Marten >= 7.0.1: pinned 7.0.1, met
+  Wolverine.CritterWatch 2.0.0 needs WolverineFx >= 7.0.1: pinned 7.0.1, met
+  WolverineFx.Bobcat 7.0.1 needs Bobcat >= 1.3.5: pinned 1.3.7, met
+  WolverineFx.Bobcat 7.0.1 needs WolverineFx >= 7.0.1: pinned 7.0.1, met
+  WolverineFx.Bobcat.Http 7.0.1 needs Alba >= 9.0.0: pinned 9.0.0, met
+  WolverineFx.Bobcat.Http 7.0.1 needs WolverineFx.Bobcat >= 7.0.1: pinned 7.0.1, met
+  WolverineFx.RuntimeCompilation 7.0.1 needs WolverineFx >= 7.0.1: pinned 7.0.1, met
+  Bobcat.TUnit 1.3.7 needs Bobcat >= 1.3.7: pinned 1.3.7, met
+
+Every floor is met.
 ```
 
 8. The CI workflow ran on the pull request, and its check passed. The report names the run at the last commit pushed before its Summary was written, since a report cannot name the run that its own commit starts. The look-over names the run at the pull request's head.
@@ -123,10 +234,9 @@ You are placing code and records for an owner who ruled every choice in them on 
 - The ruling on the race: a sale that loses it is refused with its reason as a 400, not shown the event store's own exception; this pass makes the fix, and its handoff picks the Wolverine mechanism, checked with the skills.
 - TUnit moves from 1.91.1 to 1.91.2 in this pass.
 - Earlier rulings that still shape the code: the endpoints answer an accepted command with a 204 and no body; a refused command is a 400 with problem details over HTTP and records nothing as a message; the specs' host, `ShopHost`, runs Wolverine as a mediator only.
-- Two cards put to Erik while this handoff was drafted, in `docs/rulings.md` as the options Claude recommended where the ruling depends on them:
-  - chapter 3's two sales for store credit take the newer idioms in this pass, and trade in for store credit and see store credit stay as they are, with the cut list's row on the idioms;
-  - the decider ruling's gloss, "in preference to hand-written code". Whatever Erik picks changes no file of this pass.
-  If Erik picks another option on the first card, this handoff is revised before it is frozen.
+- Two cards put to Erik while this handoff was drafted:
+  - Chapter 3's two sales for store credit take the newer idioms in this pass, and trade in for store credit and see store credit stay as they are, with the cut list's row on the idioms. It is in `docs/rulings.md` as the option Claude recommended. If Erik picks another, this handoff is revised before it is frozen.
+  - Whether the decider ruling keeps its gloss, "in preference to hand-written code". Whatever Erik picks changes the ruling's words only, and no file of this pass.
 - The rulings this handoff proposes, which its freeze rules: the exclusive fetch, how the two slices are built, the specs' base and races, the new pin, and the stages, as below.
 
 The pull request that adds this handoff also set Stock singles, Sell a single and Sell for store credit to Handed off. Those three rows read Handed off when this pass starts.
@@ -136,7 +246,7 @@ The pull request that adds this handoff also set Stock singles, Sell a single an
 2. `Validate` refuses, in this order: a game the shop does not sell, a price of zero or less, a count under one, and a restock at another price than the listing's. It returns problem details with the reason, and Wolverine stops there.
 3. `Handle` returns one `SinglesStocked`, which Wolverine appends to the listing's stream before it saves.
 
-Two clerks stocking the same listing at once still meet the version check, and the loser sees a 409; no ruling covers a stocking race, and no spec does.
+Stock singles keeps an optimistic fetch: two clerks stocking the same listing at once meet the version check, as before. No ruling covers that race, and no spec does.
 
 **How sell a single is built.** `SellSingleHandler` is a Wolverine handler in the aggregate handler workflow, a message handler and the endpoint `POST /sales/single`.
 1. Wolverine fetches the listing by the command's `ListingId` with an exclusive fetch (`LoadStyle = ConcurrencyStyle.Exclusive`). A listing never stocked is refused with "That listing was never stocked." (`OnMissing.ProblemDetailsWith400`).
@@ -150,7 +260,7 @@ Two clerks stocking the same listing at once still meet the version check, and t
 
 `CreditSale` keeps `ShortfallOf` and `Refuse`, now over the `StoreCredit` document, and gains `CustomerIdOf`. The two records that bundled a sale's streams, `SingleForCredit` and `SealedForCredit`, are gone. `ConcurrencyStyle` is named by an alias in the file, since `JasperFx.Events`, which `IEventStream` needs, has a type of the same name.
 
-**How the race is fixed.** An exclusive fetch locks the stream until the sale's save. A second sale of the same stream waits on the lock, then fetches what the first sale recorded, and its own `Validate` refuses it with its reason. Every sale fetches its listing first and the customer's store credit second, so two sales never wait on each other. The mechanism was picked with the skills, as the race ruling asks:
+**How the race is fixed.** An exclusive fetch locks the stream until the sale's save. A second sale of the same stream waits on the lock, then fetches what the first sale recorded, and its own `Validate` refuses it with its reason. Every sale fetches its listing first and the customer's store credit second, so two sales can never each wait on the other. The mechanism was picked with the skills, as the race ruling asks:
 - `marten-aggregate-handler-workflow` and `critterstack-troubleshooting-concurrency` name three ways. Mapping the event store's exception to a 409 keeps the race a failure, not a refusal with its reason. A retry policy on the version check is for messages; the skills give none for an HTTP endpoint. An exclusive fetch makes the loser decide again on fresh state, on both surfaces.
 - `FetchManyForWriting` has no exclusive form, so the two streams of a sale for store credit are fetched one by one, in a fixed order.
 
@@ -181,7 +291,7 @@ The specs added: two HTTP specs for stock singles; two HTTP specs and the race f
 - The canvas is not touched here. When the slices go Green, the retrospective's thread brings chapters 1 and 3 in line, with the specs as named here.
 - The open items on `docs/state.md` stay open.
 
-**Checked before the freeze**, on 2026-12-12 UTC on Erik's PC, on SDK 11.0.101 with Docker 29.10.1. In a scratch clone of the branch that adds this handoff, these exact files were placed with the command above and the state-page commands run as above. They gave every output above: the build had no warnings, and `dotnet test` reported 71 specs, all passing. `ShopSpec` is a new base the specs share, so the full suite ran @@RUNS@@ times in a row, 71 passing each time.
+**Checked before the freeze**, on 2026-12-12 UTC on Erik's PC, on SDK 11.0.101 with Docker 29.10.1. In a scratch clone of the branch that adds this handoff, these exact files were placed with the command above and the state-page commands run as above. They gave every output above: the build had no warnings, and `dotnet test` reported 71 specs, all passing. `ShopSpec` is a new base the specs share, so the full suite then ran 20 more times in a row in that clone, 71 passing each time, with no Bobcat step failing in any run; before that it had run 20 times in a row on the scratch copy these files were drafted in, with the same result.
 
 Each of seven changes made by hand, then undone, failed the specs that should catch it, so the specs can fail:
 - Sell a single's listing fetched optimistically failed its race spec: a 409 where a 400 was expected.
@@ -197,7 +307,7 @@ Each of seven changes made by hand, then undone, failed the specs that should ca
 - `WolverineSpec.WhenReceived` cannot act on a host run as a mediator only, since it sends the message. Bobcat has no act that invokes in process; `WhenTracked` with `InvokeAsync`, the shape the Bobcat skill's own example of a hand-written act uses, works.
 - A static `Evolve(T?, IEvent)` on a self-aggregating record, as `marten-projections-single-stream` shows it, does not build on Marten 10.0.1: the source generator needs the instance form.
 - The loser of an optimistic race is a 409 on WolverineFx 7.0.1 with no mapping configured, not the 500 the cut list's row said.
-- `UseIdentityMapForAggregates`, one of the idioms the cut list named, does not apply: `Listing` is built live by each fetch, and an exclusive fetch reads the stream under its lock.
+- `UseIdentityMapForAggregates`, one of the idioms the cut list named, is not taken here: `Listing` is not stored but built live by each fetch, and the setting is the whole store's. It stays on the idioms row, with chapter 3's store credit view.
 - The specs' output still carries Marten's line that the async daemon is disabled, from `SpecStore`'s own store. It is not a warning of the build.
 
 **Skills run while drafting.** The JasperFx AI skills on Erik's PC, run by the thread that wrote this handoff. None was copied or committed.
