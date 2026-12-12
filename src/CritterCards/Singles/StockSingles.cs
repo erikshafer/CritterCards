@@ -1,4 +1,6 @@
-using Marten;
+using Microsoft.AspNetCore.Mvc;
+using Wolverine.Http;
+using Wolverine.Marten;
 
 namespace CritterCards.Singles;
 
@@ -22,36 +24,38 @@ public sealed record SinglesStocked(
     decimal Price,
     int Count);
 
+/// <summary>
+/// Handles StockSingles as a Wolverine message and as an HTTP endpoint, POST /stock/singles, in Wolverine's aggregate
+/// handler workflow. Wolverine fetches the listing for writing, by the id its game, card, set, finish and condition
+/// give, runs Validate, then Handle, appends the event Handle returns, and saves. A listing not yet stocked is
+/// fetched as none, and the event opens it.
+/// </summary>
 public static class StockSinglesHandler
 {
-    public static async Task Handle(
-        StockSingles command, IDocumentSession session, CancellationToken cancellation = default)
+    /// <summary>The listing's id, derived from the command: Wolverine fetches the listing by it.</summary>
+    public static Guid ListingIdOf(StockSingles command) =>
+        Listing.IdFor(command.Game, command.Card, command.Set, command.Finish, command.Condition);
+
+    /// <summary>Refuses with problem details, a 400 over HTTP with the reason as its detail, or lets the stock go on.</summary>
+    public static ProblemDetails Validate(StockSingles command, Listing? listing)
     {
-        if (!Games.All.Contains(command.Game))
-            throw new Refused($"The shop does not sell {command.Game}.");
-        if (command.Price <= 0m)
-            throw new Refused("A price must be more than zero.");
-        if (command.Count < 1)
-            throw new Refused("A count must be at least one.");
+        var reason = command switch
+        {
+            _ when !Games.All.Contains(command.Game) => $"The shop does not sell {command.Game}.",
+            { Price: <= 0m } => "A price must be more than zero.",
+            { Count: < 1 } => "A count must be at least one.",
+            _ when listing is not null && listing.Price != command.Price =>
+                $"This listing is priced at {listing.Price}; a restock must be too.",
+            _ => null,
+        };
 
-        var listingId = Listing.IdFor(
-            command.Game, command.Card, command.Set, command.Finish, command.Condition);
-        var stream = await session.Events.FetchForWriting<Listing>(listingId, cancellation);
-
-        if (stream.Aggregate is { } listing && listing.Price != command.Price)
-            throw new Refused($"This listing is priced at {listing.Price}; a restock must be too.");
-
-        var stocked = new SinglesStocked(
-            listingId,
-            command.Game,
-            command.Card,
-            command.Set,
-            command.Finish,
-            command.Condition,
-            command.Price,
-            command.Count);
-
-        stream.AppendOne(stocked);
-        await session.SaveChangesAsync(cancellation);
+        return reason is not null ? new ProblemDetails { Detail = reason, Status = 400 } : WolverineContinue.NoProblems;
     }
+
+    [WolverinePost("/stock/singles"), EmptyResponse]
+    public static SinglesStocked Handle(
+        StockSingles command,
+        [WriteAggregate(Required = false, FromMethod = nameof(ListingIdOf))] Listing? listing) =>
+        new(ListingIdOf(command), command.Game, command.Card, command.Set, command.Finish, command.Condition,
+            command.Price, command.Count);
 }

@@ -4,74 +4,90 @@ using CritterCards.Singles;
 
 namespace CritterCards.Specs;
 
+/// <summary>
+/// Sell a single runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through Wolverine,
+/// as a message, and the last three post it to the HTTP endpoint. Over the bus a refused sale records nothing; over
+/// HTTP it is a 400 with its reason, the sale that loses the race for a listing's last copy included.
+/// </summary>
 [BobcatFeature("Sell a single"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(SellSingle), Chapter = "Shelf to counter sale")]
 [NotInParallel(SpecStore.NotInParallelKey)]
-public class SellSingleSpecs
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class SellSingleSpecs(ShopHost shop) : ShopSpec(shop)
 {
     private static readonly Guid MossbackBadger = Listing.IdFor(
         Games.Thicket, "Mossback Badger", "Wildwood", Finish.NonFoil, Condition.NearMint);
 
-    private static readonly DateTimeOffset Now = new(2026, 12, 8, 15, 30, 0, TimeSpan.Zero);
+    private static SinglesStocked Stocked(int count) =>
+        new(MossbackBadger, Games.Thicket, "Mossback Badger", "Wildwood", Finish.NonFoil, Condition.NearMint, 2.50m, count);
 
-    private static SinglesStocked Stocked(decimal price, int count) =>
-        new(MossbackBadger, Games.Thicket, "Mossback Badger", "Wildwood", Finish.NonFoil, Condition.NearMint, price, count);
-
-    private static async Task Handle(SellSingle command)
-    {
-        await using var session = SpecStore.Store.LightweightSession();
-        await SellSingleHandler.Handle(command, session, new FixedClock(Now));
-    }
-
-    /// <summary>A clock stopped at one time, so a spec can say when a sale happened.</summary>
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
-    }
-
-    [Before(Test)]
-    public Task EmptyTheStore() => SpecStore.Empty();
+    private static SingleSold Sold() => new(MossbackBadger, Games.Thicket, 2.50m, ShopHost.Now);
 
     [Test]
     public async Task Sells_one_at_the_listings_price()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 3
-        await SpecStore.Given(MossbackBadger, Stocked(2.50m, 3));
+        await GivenEvents<Listing>(MossbackBadger, Stocked(3));
 
-        // When SellSingle for that listing
-        await Handle(new SellSingle(MossbackBadger));
+        await WhenInvoked(new SellSingle(MossbackBadger));
 
-        // Then SingleSold for that listing, game Thicket, at $2.50
-        await Assert.That(await SpecStore.EventsOf(MossbackBadger)).IsEquivalentTo(
-            new object[] { Stocked(2.50m, 3), new SingleSold(MossbackBadger, Games.Thicket, 2.50m, Now) });
+        ThenEvents(Sold());
     }
 
     [Test]
     public async Task Refuses_when_none_are_left()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 1
-        // And SingleSold for that listing
-        await SpecStore.Given(MossbackBadger, Stocked(2.50m, 1), new SingleSold(MossbackBadger, Games.Thicket, 2.50m, Now));
+        await GivenEvents<Listing>(MossbackBadger, Stocked(1), Sold());
 
-        // When SellSingle for that listing
-        var sale = Handle(new SellSingle(MossbackBadger));
+        await WhenInvoked(new SellSingle(MossbackBadger));
 
-        // Then the command is refused and no event is appended
-        await Assert.That(async () => await sale).Throws<Refused>();
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(2);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_listing_never_stocked()
     {
-        // Given no listing was ever stocked
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(MossbackBadger);
 
-        // When SellSingle for a listing id nothing has used
-        var sale = Handle(new SellSingle(Guid.NewGuid()));
+        await WhenInvoked(new SellSingle(MossbackBadger));
 
-        // Then the command is refused and no event is appended
-        await Assert.That(async () => await sale).Throws<Refused>();
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Answers_over_http()
+    {
+        await GivenEvents<Listing>(MossbackBadger, Stocked(3));
+
+        await WhenPosted(new SellSingle(MossbackBadger), "/sales/single");
+
+        ThenResponseIs(204);
+        ThenEvents(Sold());
+    }
+
+    [Test]
+    public async Task Refuses_over_http_with_its_reason()
+    {
+        await GivenNoEventsFor<Listing>(MossbackBadger);
+
+        await WhenPosted(new SellSingle(MossbackBadger), "/sales/single");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("That listing was never stocked.");
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_the_sale_that_loses_the_race_for_the_last_copy()
+    {
+        await GivenEvents<Listing>(MossbackBadger, Stocked(1));
+
+        await using (await AnotherClerk.Records<Listing>(MossbackBadger, Sold()))
+            await WhenPosted(new SellSingle(MossbackBadger), "/sales/single");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("None are left on that listing.");
+        ThenNoEvents();
     }
 }

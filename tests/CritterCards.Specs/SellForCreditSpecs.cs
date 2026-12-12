@@ -1,23 +1,22 @@
-using Alba;
 using Bobcat;
 using Bobcat.TUnit;
 using CritterCards.Credit;
 using CritterCards.Sealed;
 using CritterCards.Singles;
-using Wolverine.Tracking;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// Slice 11 takes two commands, SellSingleForCredit and SellSealedForCredit; the slice is bound by the first. Each spec
-/// sends its command through Wolverine, as a message, and the last two post to the HTTP endpoints with Alba. Over the
-/// bus a refused sale records nothing; over HTTP it is a 400 with its reason.
+/// Slice 11 takes two commands, SellSingleForCredit and SellSealedForCredit; the slice is bound by the first. It runs
+/// on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through Wolverine, as a message, and the
+/// last four post it to the HTTP endpoints. Over the bus a refused sale records nothing; over HTTP it is a 400 with its
+/// reason, the sale that loses a race included.
 /// </summary>
 [BobcatFeature("Sell for store credit"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(SellSingleForCredit), Chapter = "Trade-ins")]
 [NotInParallel(SpecStore.NotInParallelKey)]
 [ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
-public class SellForCreditSpecs(ShopHost shop)
+public class SellForCreditSpecs(ShopHost shop) : ShopSpec(shop)
 {
     private const string Phone = "555-0142";
 
@@ -44,190 +43,167 @@ public class SellForCreditSpecs(ShopHost shop)
 
     private static StoreCreditSpent Spent(decimal amount) => new(TheCustomer, amount, ShopHost.Now);
 
-    /// <summary>Sends a command through Wolverine and waits until it is handled.</summary>
-    private Task Send(object command) => shop.Host.InvokeMessageAndWaitAsync(command);
-
-    [Before(Test)]
-    public Task EmptyTheStore() => SpecStore.Empty();
-
     [Test]
     public async Task Sells_a_single_for_store_credit()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 3
-        await SpecStore.Given(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await WhenInvoked(new SellSingleForCredit(MossbackBadger, Phone));
 
-        // When SellSingleForCredit for that listing, for 555-0142
-        await Send(new SellSingleForCredit(MossbackBadger, Phone));
-
-        // Then SingleSold for that listing, game Thicket, at $2.50
-        await Assert.That(await SpecStore.EventsOf(MossbackBadger)).IsEquivalentTo(
-            new object[] { MossbackBadgerStocked(3), MossbackBadgerSold() });
-
-        // And StoreCreditSpent by that customer: $2.50
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(5.20m), Spent(2.50m) });
+        ThenEventsOn<Listing>(MossbackBadger, MossbackBadgerSold());
+        ThenEventsOn<StoreCredit>(TheCustomer, Spent(2.50m));
     }
 
     [Test]
     public async Task Sells_sealed_product_for_store_credit()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 3
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await WhenInvoked(new SellSealedForCredit(WildwoodPack, Phone));
 
-        // When SellSealedForCredit for that sealed listing, for 555-0142
-        await Send(new SellSealedForCredit(WildwoodPack, Phone));
-
-        // Then SealedSold for that sealed listing, game Thicket, booster pack, at $4.50
-        await Assert.That(await SpecStore.EventsOf(WildwoodPack)).IsEquivalentTo(
-            new object[] { WildwoodPackStocked(3), WildwoodPackSold() });
-
-        // And StoreCreditSpent by that customer: $4.50
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(5.20m), Spent(4.50m) });
+        ThenEventsOn<SealedListing>(WildwoodPack, WildwoodPackSold());
+        ThenEventsOn<StoreCredit>(TheCustomer, Spent(4.50m));
     }
 
     [Test]
     public async Task Refuses_when_the_credit_is_short()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 3
-        await SpecStore.Given(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(1.62m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $1.62
-        await SpecStore.Given(TheCustomer, Issued(1.62m));
+        await WhenInvoked(new SellSingleForCredit(MossbackBadger, Phone));
 
-        // When SellSingleForCredit for that listing, for 555-0142
-        await Send(new SellSingleForCredit(MossbackBadger, Phone));
-
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(2);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_when_none_are_left()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 1
-        // And SingleSold for that listing
-        await SpecStore.Given(MossbackBadger, MossbackBadgerStocked(1), MossbackBadgerSold());
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(1), MossbackBadgerSold());
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await WhenInvoked(new SellSingleForCredit(MossbackBadger, Phone));
 
-        // When SellSingleForCredit for that listing, for 555-0142
-        await Send(new SellSingleForCredit(MossbackBadger, Phone));
-
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(3);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_listing_never_stocked()
     {
-        // Given StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await GivenNoEventsFor<Listing>(MossbackBadger);
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // When SellSingleForCredit for a listing id nothing has used, for 555-0142
-        await Send(new SellSingleForCredit(Guid.NewGuid(), Phone));
+        await WhenInvoked(new SellSingleForCredit(MossbackBadger, Phone));
 
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(1);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_sealed_product_when_the_credit_is_short()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 3
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(1.62m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $1.62
-        await SpecStore.Given(TheCustomer, Issued(1.62m));
+        await WhenInvoked(new SellSealedForCredit(WildwoodPack, Phone));
 
-        // When SellSealedForCredit for that sealed listing, for 555-0142
-        await Send(new SellSealedForCredit(WildwoodPack, Phone));
-
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(2);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_sealed_product_when_none_are_left()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 1
-        // And SealedSold for that sealed listing
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(1), WildwoodPackSold());
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(1), WildwoodPackSold());
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await WhenInvoked(new SellSealedForCredit(WildwoodPack, Phone));
 
-        // When SellSealedForCredit for that sealed listing, for 555-0142
-        await Send(new SellSealedForCredit(WildwoodPack, Phone));
-
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(3);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Answers_over_http_for_a_single()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 3
-        await SpecStore.Given(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await WhenPosted(new SellSingleForCredit(MossbackBadger, Phone), "/sales/single-for-credit");
 
-        // When POST /sales/single-for-credit for that listing, for 555-0142
-        // Then the answer is 204 No Content
-        await shop.Host.Scenario(x =>
-        {
-            x.Post.Json(new SellSingleForCredit(MossbackBadger, Phone)).ToUrl("/sales/single-for-credit");
-            x.StatusCodeShouldBe(204);
-        });
+        ThenResponseIs(204);
+        ThenEventsOn<Listing>(MossbackBadger, MossbackBadgerSold());
+        ThenEventsOn<StoreCredit>(TheCustomer, Spent(2.50m));
+    }
 
-        // And StoreCreditSpent by that customer: $2.50
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(5.20m), Spent(2.50m) });
+    [Test]
+    public async Task Refuses_a_single_over_http_with_its_reason()
+    {
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(3));
+        await GivenNoEventsFor<StoreCredit>(TheCustomer);
 
-        // When POST /sales/single-for-credit for that listing, for 555-0199, a customer with no store credit
-        // Then the answer is 400, a problem whose detail gives the reason, and no event is appended
-        await shop.Host.Scenario(x =>
-        {
-            x.Post.Json(new SellSingleForCredit(MossbackBadger, "555-0199")).ToUrl("/sales/single-for-credit");
-            x.StatusCodeShouldBe(400);
-            x.ContentShouldContain("The customer's store credit does not cover the price, 2.50.");
-        });
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(4);
+        await WhenPosted(new SellSingleForCredit(MossbackBadger, Phone), "/sales/single-for-credit");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("The customer's store credit does not cover the price, 2.50.");
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Answers_over_http_for_sealed_product()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $4.50, count 3
-        await SpecStore.Given(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
 
-        // And StoreCreditIssued to the customer with phone 555-0142: $5.20
-        await SpecStore.Given(TheCustomer, Issued(5.20m));
+        await WhenPosted(new SellSealedForCredit(WildwoodPack, Phone), "/sales/sealed-for-credit");
 
-        // When POST /sales/sealed-for-credit for that sealed listing, for 555-0142
-        // Then the answer is 204 No Content
-        await shop.Host.Scenario(x =>
-        {
-            x.Post.Json(new SellSealedForCredit(WildwoodPack, Phone)).ToUrl("/sales/sealed-for-credit");
-            x.StatusCodeShouldBe(204);
-        });
+        ThenResponseIs(204);
+        ThenEventsOn<SealedListing>(WildwoodPack, WildwoodPackSold());
+        ThenEventsOn<StoreCredit>(TheCustomer, Spent(4.50m));
+    }
 
-        // And StoreCreditSpent by that customer: $4.50
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(5.20m), Spent(4.50m) });
+    [Test]
+    public async Task Refuses_sealed_product_over_http_with_its_reason()
+    {
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m), Spent(4.50m));
 
-        // When POST /sales/sealed-for-credit for that sealed listing, for 555-0142 again, with $0.70 left
-        // Then the answer is 400, a problem whose detail gives the reason, and no event is appended
-        await shop.Host.Scenario(x =>
-        {
-            x.Post.Json(new SellSealedForCredit(WildwoodPack, Phone)).ToUrl("/sales/sealed-for-credit");
-            x.StatusCodeShouldBe(400);
-            x.ContentShouldContain("The customer's store credit does not cover the price, 4.50.");
-        });
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(4);
+        await WhenPosted(new SellSealedForCredit(WildwoodPack, Phone), "/sales/sealed-for-credit");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("The customer's store credit does not cover the price, 4.50.");
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_the_sale_that_loses_the_race_for_the_last_copy()
+    {
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(1));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
+
+        await using (await AnotherClerk.Records<Listing>(MossbackBadger, MossbackBadgerSold()))
+            await WhenPosted(new SellSingleForCredit(MossbackBadger, Phone), "/sales/single-for-credit");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("None are left on that listing.");
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_the_sale_that_loses_the_race_for_the_customers_credit()
+    {
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPackStocked(3));
+        await GivenEventsOn<StoreCredit>(TheCustomer, Issued(5.20m));
+
+        await using (await AnotherClerk.Records<StoreCredit>(TheCustomer, Spent(2.50m)))
+            await WhenPosted(new SellSealedForCredit(WildwoodPack, Phone), "/sales/sealed-for-credit");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("The customer's store credit does not cover the price, 4.50.");
+        ThenNoEvents();
     }
 }
