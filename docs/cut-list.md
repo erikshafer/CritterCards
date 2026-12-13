@@ -22,3 +22,10 @@
 | The shelf's order among listings of one card. `GET /shelf` orders by game, then card, so two listings of the same card in another set, finish or condition come back in an order PostgreSQL does not promise, and by the database's collation, not .NET's | 2026-12-12 | The shelf is first paged, or a till first lists the shelf |
 | Two clerks stocking the same listing or sealed listing at once. Stock singles and stock sealed product fetch without a lock, so the loser meets the version check and gets a 409, not a refusal with its reason; no ruling covers it and no spec does | 2026-12-12 | A till first calls a stock endpoint |
 | A command whose aggregate id is all zeros. Wolverine refuses it with a 400 whose detail is its own, "The identity of the Listing to write to is missing from the request", not the slice's reason; no spec covers it | 2026-12-12 | A till first sends a command |
+| Cancelling a tournament by hand, withdrawing from one before its start with a refund, a waitlist, and late registration after the start | 2026-12-12 | A scenario first needs a player to leave before the start, or a tournament called off by the clerk |
+| Prizes taken from the sealed shelf, and prize support folded into a buy-in, such as packs for each match won | 2026-12-12 | The first buy-in tournament that pays a prize, such as a prerelease |
+| Paying a tournament's entry from store credit | 2026-12-12 | A scenario first needs an entry paid from store credit |
+| A top-8 cut, and round timers | 2026-12-12 | A tournament first needs a playoff or a round clock |
+| Tables of more than two players, such as Commander pods, and drafts of more than one pod | 2026-12-12 | The shop first runs a multiplayer or multi-pod event |
+| More than one seat on one phone, such as a parent registering two children | 2026-12-12 | A scenario first needs two players on one phone |
+| Correcting a match's result after the next round is paired | 2026-12-12 | A scenario first needs a result changed late |

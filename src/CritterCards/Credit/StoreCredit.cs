@@ -20,6 +20,17 @@ public sealed record StoreCreditSpent(
     DateTimeOffset SpentAt);
 
 /// <summary>
+/// A tournament's prize, paid in store credit and appended to the player's credit stream, under their customer id: the
+/// match points it pays for, and the credit, their share of the prize pool rounded down to the cent.
+/// </summary>
+public sealed record PrizeAwarded(
+    Guid CustomerId,
+    Guid TournamentId,
+    int MatchPoints,
+    decimal Credit,
+    DateTimeOffset AwardedAt);
+
+/// <summary>
 /// Slice 10: one customer's store credit balance, built from StoreCreditIssued and StoreCreditSpent: credit issued
 /// less credit spent. A clerk looks it up by the customer's phone.
 /// </summary>

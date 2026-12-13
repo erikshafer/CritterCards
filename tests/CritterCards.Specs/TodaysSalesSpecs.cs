@@ -107,4 +107,41 @@ public class TodaysSalesSpecs(ShopHost shop) : ShopSpec(shop)
 
         ThenMatches(sales, new TodaysSales(Today, 1, 1, 112.50m));
     }
+
+    /// <summary>Slice 4's change for tournaments, pending until it is built: today's sales counts cash entry fees.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Counts_entry_fees()
+    {
+        // Given SingleSold at $2.50 today
+        // And PlayerRegistered with a $10.00 cash fee paid, today
+        // And the sales are counted
+        // When GET /sales/today
+        // Then today's sales show 1 single, 1 entry and a total of $12.50
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
+
+    /// <summary>Slice 4's change for tournaments, pending until it is built: fees refunded come off today's sales.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Takes_off_fees_refunded()
+    {
+        // Given PlayerRegistered with a $10.00 cash fee paid, three times, today
+        // And TournamentDidNotFire, refunding $30.00 in cash fees, today
+        // And the sales are counted
+        // When GET /sales/today
+        // Then today's sales show 0 entries and a total of $0.00
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
+
+    /// <summary>Slice 4's change for tournaments, pending until it is built: a buy-in counts once, as sealed product sold.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Counts_a_buy_in_once()
+    {
+        // Given SealedStocked: Thicket, set Wildwood, booster pack, $5.00, count 5
+        // And PlayerRegistered for a tournament with a buy-in of 3 of those booster packs paid, today
+        // And SealedSold 3 times on that sealed listing at $5.00, today
+        // And the sales are counted
+        // When GET /sales/today
+        // Then today's sales show 3 sealed products, 0 entries and a total of $15.00
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
 }

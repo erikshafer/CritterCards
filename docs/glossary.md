@@ -6,6 +6,7 @@
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
 - **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host, but not in the specs' host. Today's sales' specs run their own until it has caught up.
 - **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
+- **Automation.** A step the shop takes by itself, with no clerk, at a time or on an event. Drawn on the canvas as a gray shape. Close registration is one, run by a scheduled message.
 - **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
 - **Booster box.** A sealed box of booster packs, also called a display. One kind of sealed product.
 - **Booster pack.** A sealed pack of a few cards, chosen at random from a set. One kind of sealed product.
@@ -13,6 +14,8 @@
 - **Base commit.** The commit on `main` that adds a pass's handoff, named by its hash. A pass's checks compare against it, never against a local `main`, which may be behind.
 - **Box.** A timebox counted in sessions. It has a session count, a good state named for each item, and one deliverable. It is cut, never extended.
 - **Bulk.** Common cards bought or sold by the count, at a price per card or per thousand, rather than one by one at a listing's price. Buying bulk is parked on the cut list.
+- **Buy-in.** An entry paid in sealed product: a count of one sealed listing, such as three booster packs for a draft, or one prerelease kit, sold at registration as at the counter. A buy-in tournament pays no prize yet.
+- **Bye.** A round with no opponent, given to one player when the count of players in a round is odd: the lowest-ranked player who has not had one. It counts as a match won 2-0, and a bye is not an opponent in the tiebreakers.
 - **Canvas.** The board the Event Model is drawn on.
 - **Cap.** The most boxes a version of CritterCards may spend. V1's was three, ruled when box 1 closed; v2's is three more, boxes 4 to 6.
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
@@ -25,21 +28,24 @@
 - **Container.** A program that Docker runs apart from the rest of the machine, started from an image.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Counter sale.** A sale to a customer in the shop.
-- **Credit stream.** One customer's StoreCreditIssued and StoreCreditSpent, kept in the event store under their customer id.
+- **Credit stream.** One customer's StoreCreditIssued, PrizeAwarded and StoreCreditSpent, kept in the event store under their customer id.
 - **Critter Stack.** JasperFx's family of .NET tools: Marten, Wolverine, Alba, Bobcat and CritterWatch, among others.
 - **CritterStackDefaults.** The Critter Stack's settings for the shop's host that differ between Development and Production, such as how Wolverine's code is generated and whether the event store's tables are created at start. The host does not set them; they are parked on the cut list with the Release build.
 - **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
-- **Customer id.** The id a customer's store credit is kept under. It is a name-based UUID derived from the digits of the customer's phone number, in a namespace of its own, so the same phone always gives the same id however it is written, and the events hold only the id.
+- **Customer id.** The id a customer's store credit is kept under, and a player is known by in a tournament's events. It is a name-based UUID derived from the digits of the customer's phone number, in a namespace of its own, so the same phone always gives the same id however it is written, and the events hold only the id.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
 - **Debug build.** A build made for running and testing on a developer's machine, the default for `dotnet build` and `dotnet test`. The specs and CI build in Debug.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
+- **Did not fire.** What a tournament does when fewer players registered than its minimum to fire: the scheduled close records TournamentDidNotFire in place of RegistrationClosed, and refunds cash fees. A buy-in's player keeps the product.
 - **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs. On Erik's PC it runs in Docker Desktop, which may be off when a pass starts.
 - **Document.** A record Marten keeps in PostgreSQL as JSON, such as a `ShelfListing`. A view is kept as documents.
+- **Drop.** A player leaving a tournament between rounds. There is no refund; the player is left out of later pairings, still ranked on the results they played, and paid on the match points they earned.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
 - **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop sends no messages on, so the host does not set them; they are parked on the cut list with the Release build.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
 - **Endpoint.** An HTTP route the shop's host answers, such as `POST /trade-ins/cash`. Wolverine.HTTP builds it from a handler.
+- **Entry.** What a player pays to enter a tournament: a cash fee, or a buy-in. A fee of $0.00 is a free tournament.
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
@@ -51,10 +57,11 @@
 - **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.3.7 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
 - **Feature complete.** Every slice that v2's exit names is Green. A till or other UI waits for it.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
-- **Finish.** Whether a single is foil or non-foil.
+- **Finish.** Whether a single is foil or non-foil. Also, to finish a tournament: slice 20, once its last round is reported, which pays its prizes.
 - **Floor.** The lowest version of another package that a package declares it needs.
 - **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
 - **Game.** One of the fictional card games the shop sells. The games are named in the modelling session.
+- **Game-win %.** The share of the games a player played that they won, a bye counting as two games won. The second tiebreaker.
 - **Good state.** A point where the work can stop and still be worth having. A box names its good states before the work starts.
 - **Green.** The fourth stage of a slice: its specs pass.
 - **Handed off.** The third stage of a slice: it is in a frozen handoff.
@@ -65,10 +72,10 @@
 - **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
-- **In-store event.** Something the shop runs on its floor for customers, such as a tournament. V2 models them as chapter 4.
+- **In-store event.** Something the shop runs on its floor for customers. V2 models them as chapter 4, which covers tournaments; code calls one a Tournament, since an event is already a fact in the event store.
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
 - **JasperFx AI skills.** JasperFx's paid skills for Marten, Wolverine and Alba, which Erik holds as a JasperFx core team member. They stay on his PC: never uploaded or committed.
-- **Kind.** What a sealed product is: a booster pack, a booster box or a starter deck.
+- **Kind.** What a sealed product is: a booster pack, a booster box, a starter deck or a prerelease kit.
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
@@ -76,8 +83,12 @@
 - **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges: a pass's pull request or a handoff's, after its merge verdict, on Erik's yes that names the pull request.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
 - **Marten.** The Critter Stack's event store and document database, on PostgreSQL.
+- **Match.** Two players meeting at one table in one round, best of three games.
+- **Match points.** What a player earns in a tournament's matches: 3 for a win, a bye included, and 1 for a draw. Players are ranked by them, and a cash-fee tournament's prizes are shared in proportion to them.
+- **Match slip.** The slip a table fills in after its match: the games each player won, a best-of-three score of 2-0, 2-1 or 1-0 for a win, or 1-1 or 0-0 for a draw.
 - **Mediator only.** Wolverine run only to handle messages in process: it keeps no inbox or outbox and starts no agents, so it runs no async daemon. The specs' host runs as one, so that it does not race the daemon today's sales' specs run.
 - **Message.** A command or event that Wolverine carries to its handler. Chapter 3's specs send their commands as one.
+- **Minimum to fire.** The fewest players a tournament needs to go ahead, at least 2 and no more than its seats. Under it, the tournament did not fire.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
@@ -86,23 +97,31 @@
 - **NuGet.** .NET's package registry, nuget.org, where every pinned package's versions are checked.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
 - **On hand.** How many copies of a listing the shop holds: every count stocked or traded in, less one for each sale.
+- **Opponents' game-win %.** The average of a player's opponents' game-win %. The third tiebreaker.
+- **Opponents' match-win %.** The average of a player's opponents' match-win shares, the match points each earned over the most they could have, each floored at 33%. A bye is not an opponent. The first tiebreaker.
 - **Oracle.** What says whether work is right. The charter names it.
+- **Pairing.** Who meets whom in a round: worked out Swiss, from the tournament's own events, and recorded as RoundPaired.
 - **Pass.** One implementing thread's work on one handoff.
 - **Pending spec.** A spec in the Declared stage: an acceptance spec whose body holds its Given, When and Then as comments, and throws until its slice is built.
 - **Pin.** An exact version, written in one place.
 - **Pinned list.** Things that came up mid-box, one line each on the state page. It has nothing to do with version pins.
 - **Preorder.** A customer reserving a product before its release date. Parked on the cut list.
-- **Prerelease.** A version with a label after a hyphen, such as 7.0.0-rc.1, published ahead of its release. A stable version has no label.
+- **Prerelease.** A version with a label after a hyphen, such as 7.0.0-rc.1, published ahead of its release. A stable version has no label. Also a tournament held before a set's release, entered with a prerelease kit.
+- **Prerelease kit.** A kit of sealed product made for a prerelease, sold as its buy-in. One kind of sealed product.
+- **Prize pool.** Every cash fee a tournament's players paid. A cash-fee tournament shares all of it in store credit when it finishes, in proportion to match points, each prize rounded down to the cent; what rounding leaves stays with the shop.
 - **Problem details.** The standard body of an HTTP error: a status, a title, and a detail that gives the reason. A refused command over HTTP is a 400 with one.
 - **Projection.** The code that builds a view from events and keeps it in the event store as documents. The shelf's is `ShelfProjection`.
+- **Record.** A player's matches won, lost and drawn in a tournament, such as 2-1-0. Not the record that a step's spend counts.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
 - **Release build.** A build made for shipping. Running the shop's host in one is parked on the cut list.
 - **Remote Control.** A Claude session that runs on Erik's own PC, with his tools and files, rather than in the cloud.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
 - **Retrospective.** A short look back at a box or a slice, held in a thread, in chat only.
+- **Round.** One pass of pairings in a tournament, every player still in it at a table or on the bye. A tournament has enough rounds to leave one player unbeaten: up to 4 players, 2; up to 8, 3; up to 16, 4.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
+- **Scheduled message.** A Wolverine message sent to be handled at a set time, not at once. Scheduling a tournament schedules CloseRegistration for its start.
 - **Script.** One file in `scripts/` for mechanical work the coordinator repeats: C#, a `.cs` file run with `dotnet run` on the SDK that `global.json` pins, by default, and Python only on a named reason, given in the script's first comment line.
 - **SDK.** The .NET SDK that builds and runs the repo, pinned in `global.json` with roll-forward disabled, so that no other version of it is used.
 - **Sealed listing.** One game, set and kind of sealed product on the shelf, with a price and a count on hand. It has no finish or condition.
@@ -122,15 +141,21 @@
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stack.** The singles a customer brings to the counter to trade in.
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
+- **Standings.** The view of one tournament's players, ranked by match points, then by the tiebreakers, then by earlier registration, each with their record and whether they dropped, and this round's tables.
 - **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Step vocabulary.** Bobcat's Given, When and Then methods, such as `GivenEvents`, `WhenPosted` and `ThenEvents`, that a spec is written in, and that Bobcat renders as its specification.
-- **Store credit.** Value the shop owes a customer, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
-- **Store credit balance.** The store credit issued to one customer, less what they have spent. The view Store credit shows it.
-- **Stream.** The events of one listing, one sealed listing, one trade-in or one customer's store credit, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id or customer id.
+- **Store credit.** Value the shop owes a customer, for a trade-in or a tournament's prize, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
+- **Store credit balance.** The store credit issued to one customer, plus the prizes awarded to them once chapter 4's change is built, less what they have spent. The view Store credit shows it.
+- **Stream.** The events of one listing, one sealed listing, one trade-in, one customer's store credit or one tournament, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id, customer id or tournament id.
+- **Swiss.** The way the shop pairs a tournament's rounds: round 1 at random, later rounds by match points, no rematches, and a bye for an odd player. Every player plays every round, with no one knocked out.
+- **Table.** Where two players meet for a match in a round, numbered from 1.
 - **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
+- **Tiebreaker.** What ranks players tied on match points: opponents' match-win %, then game-win %, then opponents' game-win %, then earlier registration. It ranks; it does not change a prize.
 - **Till.** The shop's counter register, with its cash drawer.
-- **Today's sales.** The view of how many singles and how many sealed products were sold on the shop's day the clock is on, and their total in US dollars.
+- **Today's sales.** The view of how many singles and how many sealed products were sold on the shop's day the clock is on, and their total in US dollars. Once chapter 4's change is built, it counts cash entries too, less fees refunded when a tournament does not fire.
+- **Tournament.** An in-store event of the games the shop sells: players register with an entry, play Swiss rounds, and a cash-fee tournament shares its prize pool in store credit. Its format, such as a draft, is part of its name, not modelled.
+- **Tournament id.** The id a tournament's stream is kept under. Whoever sends ScheduleTournament mints it, a new UUID for each tournament, and every tournament command carries it.
 - **Trade-in.** A stack of singles the shop buys from a customer, for cash or store credit. The stack is bought together or refused together: a line that would be refused refuses the whole trade-in, and nothing is recorded.
 - **Trade-in id.** The id a trade-in is kept under. Whoever sends the trade-in's command mints it, a new UUID for each trade-in, and the command carries it. A trade-in for cash keeps the cash it paid on a stream under it.
 - **Trade-in line.** One line of a trade-in: copies of one single, given as Stock singles takes them: game, card, set, finish, condition, the shop's price and a count.
@@ -139,6 +164,7 @@
 - **Trigger.** The named event that reopens a parked item or moves a pin.
 - **TUnit.** The test runner the specs run on.
 - **Unclaimed property.** Value held for someone who has not claimed it, such as store credit left unspent, which some states' laws make a business hand over after a time. Parked on the cut list.
+- **Upcoming tournaments.** The view of every tournament still open for registration, by its start, with its entry and seats left.
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
 - **V1.** CritterCards' first version: chapters 1 to 3, built in boxes 1 to 3, closed at exit on 2026-12-10.
