@@ -40,6 +40,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | 3 | 5 | 2026-12-10 | The box 3 retrospective and the closing pull request, as CritterCards' close |
 | 4 | 1 | 2026-12-11 | The v2 plan and box 4's first pull request: good state 1 |
 | 4 | 2 | 2026-12-11 | The three Wolverine passes, for chapter 1, chapter 2 and the views, their handoffs and merges: good states 2, 3 and 5 |
+| 4 | 3 | 2026-12-12 | The Wolverine move retrospective and the in-store events modelling session, with in-store events declared: good state 4 |
 
 ## Open items
 
@@ -51,7 +52,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 
 ## Slice stages
 
-Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, and changes See the shelf so that it counts copies traded in. Each row gives the stage of the slice's latest change.
+Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, and changes See the shelf so that it counts copies traded in. Chapter 4 tells in-store events', a tournament from the calendar to its prizes, in nine new slices, and changes See store credit so that it counts prizes and See today's sales so that it counts cash entry fees; those two stay Green until their build handoff is frozen, with their new specs pending on the method. Each row gives the stage of the slice's latest change.
 
 | Slice | Spec class | Stage |
 |---|---|---|
@@ -66,6 +67,15 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Trade in for store credit | `TradeInForCreditSpecs` | Green |
 | See store credit | `StoreCreditSpecs` | Green |
 | Sell for store credit | `SellForCreditSpecs` | Green |
+| Schedule a tournament | `ScheduleTournamentSpecs` | Declared |
+| See upcoming tournaments | `UpcomingTournamentsSpecs` | Declared |
+| Register for a tournament | `RegisterForTournamentSpecs` | Declared |
+| Close registration | `CloseRegistrationSpecs` | Declared |
+| Pair a round | `PairRoundSpecs` | Declared |
+| Report a match | `ReportMatchSpecs` | Declared |
+| Drop a player | `DropPlayerSpecs` | Declared |
+| See the pairings and standings | `StandingsSpecs` | Declared |
+| Finish a tournament | `FinishTournamentSpecs` | Declared |
 
 ## Pinned list
 

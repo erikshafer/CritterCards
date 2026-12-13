@@ -83,4 +83,24 @@ public class StoreCreditSpecs(ShopHost shop)
         });
         await Assert.That(await answer.ReadAsJsonAsync<StoreCredit>()).IsEqualTo(new StoreCredit(TheCustomer, 5.20m));
     }
+
+    /// <summary>Slice 10's change for tournaments, pending until it is built: store credit counts prizes.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Counts_prizes()
+    {
+        // Given StoreCreditIssued to the customer with phone 555-0142: $5.20
+        // And PrizeAwarded to that customer: $10.00
+        // Then store credit for 555-0142 shows $15.20
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
+
+    /// <summary>Slice 10's change for tournaments, pending until it is built: prize credit is spent like any other.</summary>
+    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+    public void Spends_prize_credit_like_any_other()
+    {
+        // Given PrizeAwarded to the customer with phone 555-0142: $10.00
+        // And StoreCreditSpent by that customer: $2.50
+        // Then store credit for 555-0142 shows $7.50
+        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+    }
 }
