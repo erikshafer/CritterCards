@@ -15,7 +15,7 @@ It was held in the light form: Claude's takes, with no cards and no questions on
 - The `Draw` seam made round 1 exact. The shop shuffles; the specs' host seats players in reverse order of registration, so round 1's specs name their tables, and a handler that skipped the draw fails them.
 - The checks held three times over. The handoff writer, the PR 46 look-over and the PR 47 look-over each ran the suite 20 more times and got the same 185 specs (170 passing, 15 pending) every time. The PR 46 look-over also ran pairing for 17 to 513 players, with drops: at most 28 ms a round and no rematch.
 - A skill's review changed the code before the freeze, for the better: the guards of report a match and drop a player now check for the one stage they require instead of listing the stages they refuse, so a new stage cannot slip through.
-- The build took about 7 minutes to its pull request, against 8 to 12 projected, with one deviation, the same as pass 1's: check output was saved to files outside the repo.
+- The build took about 3 minutes to its pull request (17:04:19 to 17:07:36 UTC) and about 5 and a half in all, to its report's commit at 17:09:37, against 8 to 12 projected for the whole pass; the report's own "about 7 minutes" miscounts its times. It had one deviation, the same as pass 1's: check output was saved to files outside the repo.
 - Pass 1's stale `ShopHost.cs` comment was fixed, as its retrospective asked.
 
 ## What it taught
