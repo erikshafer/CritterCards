@@ -3,11 +3,11 @@
 - **Covers:** box 5, pass 1: chapter 4's calendar and registration. Schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with today's sales counting entry fees.
 - **Held:** 2026-12-14, in the cloud thread "Look back on box 5, pass 1".
 - **Pull requests:** 43 (the handoff) and 44 (the pass).
-- **Written:** 2026-12-14, from the thread, the same night. It holds Claude's takes; nothing in it is a ruling.
-- **Rulings:** none.
+- **Written:** 2026-12-14, from the thread, the same night. It holds Claude's takes, and the two rulings on box 4's close that Erik gave in the thread.
+- **Rulings:** "Box 5 pass 1 retrospective, 2026-12-14": box 4's close, and box 4's fourth session and box 5's first on the ledger.
 - **Posts:** none yet.
 
-It was held in the light form Erik asked for at box 4, pass 4's retrospective: Claude's takes, with no cards and no questions. The thread brought the canvas in line with the five slices as built: their titles now read Green, and the four specs the handoff added are written on it.
+It was held in the light form Erik asked for at box 4, pass 4's retrospective: Claude's takes, with no cards and no questions on the pass. The thread brought the canvas in line with the five slices as built: their titles now read Green, and the four specs the handoff added are written on it.
 
 ## What went well
 
@@ -45,3 +45,7 @@ It was held in the light form Erik asked for at box 4, pass 4's retrospective: C
 ## Skills used
 
 Writing the handoff ran ten reviews over the drafted code; the pass ran six over the placed code. None changed a file. The skills were `wolverine-messaging-scheduled-messages`, `critterstack-sdd-bobcat-authoring`, `wolverine-testing-integration-marten`, `wolverine-messaging-resiliency-policies`, `marten-aggregate-handler-workflow`, `critterstack-troubleshooting-concurrency`, `marten-projections-multi-stream`, `marten-projections-single-stream` and `wolverine-http-marten-integration`. Their logs are in the handoff and the report.
+
+## Put to Erik
+
+After the takes, Erik wrote: "I think we're good to close Box 4 now; what are your suggestions on the sessions it should count?" His first words rule the close. On a card, he picked the count Claude recommended: one session, 4·4, for pass 4's handoff, pass 4, their merges, its retrospective and retrospectives in the repo, so box 4 spent four of its seven sessions; and 5·1 for box 5's plan and pass 1, the same night. The other options were two box 4 sessions, splitting 2026-12-13's morning from its evening, and counting the whole night in box 4.
