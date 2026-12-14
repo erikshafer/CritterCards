@@ -7,7 +7,8 @@ namespace CritterCards.Specs;
 /// <summary>
 /// The tournaments the specs of chapter 4 run, their players, and the rounds they play. Friday Thicket starts at
 /// 7:00 PM on Friday 18 December 2026 at the shop, which is 01:00 UTC on 19 December, with a $10.00 cash fee.
-/// Wildwood Draft starts at the same time, with a buy-in of 3 Wildwood booster packs, $5.00 each.
+/// Wildwood Draft starts at the same time, with a buy-in of 3 Wildwood booster packs, $5.00 each. The night itself is
+/// Friday Thicket's eight players and three rounds.
 /// </summary>
 public static class FridayNight
 {
@@ -62,17 +63,20 @@ public static class FridayNight
         [.. Enumerable.Range(0, count).Select(player => Registered(player, tournamentId, entry))];
 
     /// <summary>The places of the players in <see cref="Players"/>, by name, for the night's rounds.</summary>
-    public const int Robin = 0, Sam = 1, Alex = 2, Jordan = 3, Casey = 4, Morgan = 5;
+    public const int Robin = 0, Sam = 1, Alex = 2, Jordan = 3, Casey = 4, Morgan = 5, Riley = 6, Quinn = 7;
 
     /// <summary>The customer id of the player at a place in <see cref="Players"/>.</summary>
     public static Guid Id(int player) => Customer.IdFor(Players[player].Phone);
 
     /// <summary>
-    /// Friday Thicket under way: scheduled with a minimum to fire of two, the first players in <see cref="Players"/>
-    /// registered, and registration closed at the start.
+    /// Friday Thicket under way: scheduled with a minimum to fire of two and its entry, $10.00 unless one is given, the
+    /// first players in <see cref="Players"/> registered, and registration closed at the start.
     /// </summary>
-    public static object[] Underway(int players) =>
-        [Scheduled(minimum: 2), .. RegisteredFirst(players), new RegistrationClosed(FridayThicketId, players, StartsAt)];
+    public static object[] Underway(int players, Entry? entry = null) =>
+    [
+        Scheduled(minimum: 2, entry: entry), .. RegisteredFirst(players, entry: entry),
+        new RegistrationClosed(FridayThicketId, players, StartsAt),
+    ];
 
     /// <summary>A round of Friday Thicket paired, table 1 first, each table by the places of its two players.</summary>
     public static RoundPaired Paired(int round, params (int First, int Second)[] tables) =>
@@ -98,15 +102,45 @@ public static class FridayNight
 
     /// <summary>
     /// Friday Thicket with four players, both its rounds paired and reported: round 1 Robin beat Sam 2-0 and Alex
-    /// beat Jordan 2-1, and round 2 Robin beat Alex 2-0 and Jordan beat Sam 2-0.
+    /// beat Jordan 2-1, and round 2 Robin beat Alex 2-0 and Jordan beat Sam 2-0. The entry is $10.00 unless one is given.
     /// </summary>
-    public static object[] BothRoundsPlayed() =>
+    public static object[] BothRoundsPlayed(Entry? entry = null) =>
     [
-        .. Underway(4),
+        .. Underway(4, entry),
         Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 2, 1),
         Paired(2, (Robin, Alex), (Jordan, Sam)), Reported(2, 1, 2, 0), Reported(2, 2, 2, 0),
     ];
 
-    /// <summary>Friday Thicket finished, with the four players' $40.00 as its prize pool.</summary>
-    public static TournamentFinished Finished() => new(FridayThicketId, 40.00m, ShopHost.Now);
+    /// <summary>
+    /// Friday Thicket with eight players, its two rounds paired and reported: round 1 Robin beat Sam, Alex beat Jordan,
+    /// Casey beat Morgan and Riley beat Quinn, and round 2 Robin beat Alex, Casey beat Riley, Sam beat Jordan and Morgan
+    /// beat Quinn.
+    /// </summary>
+    public static object[] TwoOfThreeRoundsPlayed() =>
+    [
+        .. Underway(8),
+        Paired(1, (Robin, Sam), (Alex, Jordan), (Casey, Morgan), (Riley, Quinn)),
+        Reported(1, 1, 2, 0), Reported(1, 2, 2, 1), Reported(1, 3, 2, 0), Reported(1, 4, 2, 1),
+        Paired(2, (Robin, Alex), (Casey, Riley), (Sam, Jordan), (Morgan, Quinn)),
+        Reported(2, 1, 2, 0), Reported(2, 2, 2, 1), Reported(2, 3, 2, 0), Reported(2, 4, 2, 1),
+    ];
+
+    /// <summary>
+    /// The night: Friday Thicket with eight players at $10.00, all three rounds paired and reported, round 3 Robin beat
+    /// Casey, Alex beat Sam, Riley beat Morgan and Jordan beat Quinn. Robin ends 3-0; Casey, Alex and Riley 2-1; Sam,
+    /// Morgan and Jordan 1-2; and Quinn 0-3: 36 match points in all, and $80.00 in fees.
+    /// </summary>
+    public static object[] TheNight() =>
+    [
+        .. TwoOfThreeRoundsPlayed(),
+        Paired(3, (Robin, Casey), (Alex, Sam), (Riley, Morgan), (Jordan, Quinn)),
+        Reported(3, 1, 2, 1), Reported(3, 2, 2, 0), Reported(3, 3, 2, 1), Reported(3, 4, 2, 0),
+    ];
+
+    /// <summary>Friday Thicket finished, with its prize pool, the four players' $40.00 unless another is given.</summary>
+    public static TournamentFinished Finished(decimal prizePool = 40.00m) => new(FridayThicketId, prizePool, ShopHost.Now);
+
+    /// <summary>The prize of the player at a place in Friday Thicket, for their match points, on their credit stream.</summary>
+    public static PrizeAwarded Prize(int player, int matchPoints, decimal credit) =>
+        new(Id(player), FridayThicketId, matchPoints, credit, ShopHost.Now);
 }

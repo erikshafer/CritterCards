@@ -45,6 +45,40 @@ public class StandingsSpecs(ShopHost shop) : ShopSpec(shop)
     }
 
     [Test]
+    public async Task Shows_the_latest_rounds_tables()
+    {
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(4),
+            Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 2, 1),
+            Paired(2, (Robin, Alex), (Jordan, Sam)), Reported(2, 1, 2, 0),
+        ]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenMatches(standings?.Round, 2);
+        ThenMatches(standings?.Tables.ToArray(), new[]
+        {
+            new StandingsTable(1, "Robin", "Alex", 2, 0),
+            new StandingsTable(2, "Jordan", "Sam", null, null),
+        });
+    }
+
+    [Test]
+    public async Task Shows_each_share_to_four_places()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, [.. Underway(2), Paired(1, (Robin, Sam)), Reported(1, 1, 2, 1)]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenMatches(standings?.Players.ToArray(), new[]
+        {
+            new PlayerStanding(Id(Robin), "Robin", 3, 1, 0, 0, 0.33m, 0.6667m, 0.3333m, false),
+            new PlayerStanding(Id(Sam), "Sam", 0, 0, 1, 0, 1m, 0.3333m, 0.6667m, false),
+        });
+    }
+
+    [Test]
     public async Task Ranks_players_by_match_points()
     {
         await GivenEvents<Tournament>(FridayThicketId,
@@ -95,6 +129,29 @@ public class StandingsSpecs(ShopHost shop) : ShopSpec(shop)
             new PlayerStanding(Id(Alex), "Alex", 3, 1, 1, 0, 0.665m, 0.4m, 0.525m, false),
             new PlayerStanding(Id(Morgan), "Morgan", 0, 0, 2, 0, 0.75m, 0.25m, 0.7m, false),
             new PlayerStanding(Id(Robin), "Robin", 0, 0, 2, 0, 0.75m, 0m, 0.75m, false),
+        });
+    }
+
+    [Test]
+    public async Task Breaks_ties_by_opponents_game_win()
+    {
+        // Sam and Robin have 4 match points each, from a win and a 0-0 draw with each other, and are level on
+        // opponents' match-win share and on game-win share; Sam's opponents won more of their games, so Sam ranks first,
+        // though Robin registered earlier.
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(5),
+            PairedWithBye(1, Alex, (Jordan, Casey), (Sam, Robin)), Reported(1, 1, 2, 1), Reported(1, 2, 0, 0),
+            PairedWithBye(2, Casey, (Jordan, Robin), (Alex, Sam)), Reported(2, 1, 1, 2), Reported(2, 2, 1, 2),
+        ]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenTheStandingsRank(standings, "Sam 4", "Robin 4", "Alex 3", "Jordan 3", "Casey 3");
+        ThenMatches(standings?.Players.Take(2).ToArray(), new[]
+        {
+            new PlayerStanding(Id(Sam), "Sam", 4, 1, 0, 1, 0.5833m, 0.6667m, 0.6333m, false),
+            new PlayerStanding(Id(Robin), "Robin", 4, 1, 0, 1, 0.5833m, 0.6667m, 0.5833m, false),
         });
     }
 

@@ -32,8 +32,8 @@ public sealed record PrizeAwarded(
     DateTimeOffset AwardedAt);
 
 /// <summary>
-/// Slice 10: one customer's store credit balance, built from StoreCreditIssued and StoreCreditSpent: credit issued
-/// less credit spent. A clerk looks it up by the customer's phone.
+/// Slice 10: one customer's store credit balance, built from StoreCreditIssued, PrizeAwarded and StoreCreditSpent:
+/// credit issued and prizes awarded, less credit spent. A clerk looks it up by the customer's phone.
 /// </summary>
 public sealed record StoreCredit(
     Guid CustomerId,
@@ -41,24 +41,26 @@ public sealed record StoreCredit(
 
 /// <summary>
 /// Keeps each customer's StoreCredit, updated inline, in the same save as the event that changes it. A sale for store
-/// credit and a trade-in for store credit each fetch it for writing, so a sale checks the balance a clerk sees, and
-/// each save checks the credit stream's version.
+/// credit, a trade-in for store credit and a tournament's finish each fetch it for writing, so a sale checks the
+/// balance a clerk sees, and each save checks the credit stream's version.
 /// </summary>
 public sealed class StoreCreditProjection : SingleStreamProjection<StoreCredit, Guid>
 {
     /// <summary>
     /// The events it folds, named for Marten, which cannot see them inside Evolve. A customer's credit stream holds
-    /// no others yet: a prize is folded when tournaments are built.
+    /// no others. An event left off this list is left out of the stored balance when a handler saves through a fetch
+    /// for writing, so each of the three has specs that fail without it.
     /// </summary>
     public StoreCreditProjection()
     {
         IncludeType<StoreCreditIssued>();
+        IncludeType<PrizeAwarded>();
         IncludeType<StoreCreditSpent>();
     }
 
     /// <summary>
-    /// The customer's credit after one more of their events, starting from none: credit issued adds to the balance,
-    /// and credit spent takes from it.
+    /// The customer's credit after one more of their events, starting from none: credit issued and a prize awarded
+    /// add to the balance, and credit spent takes from it.
     /// </summary>
     public override StoreCredit? Evolve(StoreCredit? snapshot, Guid id, IEvent e)
     {
@@ -66,6 +68,7 @@ public sealed class StoreCreditProjection : SingleStreamProjection<StoreCredit, 
         return e.Data switch
         {
             StoreCreditIssued issued => credit with { Balance = credit.Balance + issued.Credit },
+            PrizeAwarded prize => credit with { Balance = credit.Balance + prize.Credit },
             StoreCreditSpent spent => credit with { Balance = credit.Balance - spent.Amount },
             _ => snapshot,
         };

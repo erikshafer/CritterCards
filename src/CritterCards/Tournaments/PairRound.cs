@@ -7,7 +7,7 @@ namespace CritterCards.Tournaments;
 
 /// <summary>
 /// Slice 16: the clerk pairs the tournament's next round, Swiss, worked out from the tournament's own events: round 1
-/// at random, later rounds by match points, no rematches, and a bye for an odd player.
+/// at random, later rounds by match points, no rematch while any other pairing is left, and a bye for an odd player.
 /// </summary>
 public sealed record PairRound(
     Guid TournamentId,
