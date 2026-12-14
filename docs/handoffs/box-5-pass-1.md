@@ -89,7 +89,7 @@ sha256sum -t Directory.Packages.props src/CritterCards/Program.cs src/CritterCar
 
 ```text
 23eaf65a3984a9d801d2303d14b3d1e17a0bc6e4d67c1e020f636b5c572b3d8d  Directory.Packages.props
-6e388e22c58312f0a47afef506f59f3fb7741384d15646210a856c4efc691e47  src/CritterCards/Program.cs
+64583aa9498296230d9d72245f5d19a1340948b040fdd52209672fa972c9e324  src/CritterCards/Program.cs
 56841335bec122ad84fa2a45c0da787872b6cf2470bad675494a09456af99827  src/CritterCards/EventStore.cs
 b043b0d30427e89bab3412b8c8bd3e545a6c5a5d423405a408bebc728c6f2dbf  src/CritterCards/Tournaments/Tournament.cs
 c7a86fdcd21029387fe8720896110cc21a81c76d306ef0fca12e3f6d9f539c5d  src/CritterCards/Tournaments/ScheduleTournament.cs
@@ -385,7 +385,9 @@ The pull request that adds this handoff also set the five slices to Handed off, 
 
 **How a scheduled close is kept.** `Program.cs` sets `AlwaysMakeScheduledMessagesDurable`. WolverineFx 7 has it on by default, so the line changes nothing at run time: it says in the host's setup what the shop relies on, that a scheduled close survives a restart. `wolverine-messaging-scheduled-messages` says a default local queue holds a schedule in memory even with a message store; that is true of Wolverine before 7.0, and a finding against the skill.
 
-**How a lock that times out is retried.** `Program.cs` sets a retry policy for every message handler: on `StreamLockedException` a message is tried again after 1, 5 and 15 seconds, and then goes to the dead letter queue. A retried command decides afresh on what was saved, so a retry is always safe. Measured while drafting: with another session holding the tournament's lock for 34 seconds and a registration appended in it, the close waited, timed out after about 31 seconds without the policy, and with it was tried again, took the lock when it was released, and recorded `RegistrationClosed` with the late registration counted. Marten 10's `StreamLockedException` is JasperFx's, `JasperFx.Events.StreamLockedException`, which the policy names. Over HTTP the policy does not apply: Wolverine 7.1's concurrency middleware answers, as `codegen-preview` of `POST /tournaments` shows. A spec for the retry would hold a lock for over 30 seconds, so there is none; the measurement is the evidence. What a message does on a lock timeout went to Erik on a card while this handoff was drafted, with this measurement; option 1, this policy, was the option Claude recommended. `critterstack-troubleshooting-concurrency` keeps a cooldown to a few hundred milliseconds and anything longer for `ScheduleRetry`; that is a finding the card's answer can take up.
+**How a lock that times out is retried.** `Program.cs` sets a retry policy for every message handler: on `StreamLockedException` a message is tried again after half a second, 2.5 seconds and 10 seconds, and then goes to the dead letter queue. A retried command decides afresh on what was saved, so a retry is always safe. Measured while drafting: with another session holding the tournament's lock for 34 seconds and a registration appended in it, the close waited, timed out after about 31 seconds without the policy, and with it was tried again, took the lock when it was released, and recorded `RegistrationClosed` with the late registration counted. Marten 10's `StreamLockedException` is JasperFx's, `JasperFx.Events.StreamLockedException`, which the policy names. Over HTTP the policy does not apply: Wolverine 7.1's concurrency middleware answers, as `codegen-preview` of `POST /tournaments` shows. A spec for the retry would hold a lock for over 30 seconds, so there is none; the measurement is the evidence. What a message does on a lock timeout went to Erik on a card while this handoff was drafted, with this measurement, which was made with waits of 1, 5 and 15 seconds; option 1, a retry and then the dead letter queue, was the option Claude recommended. Erik answered that 1, 5 and 15 seconds were a good basis, and proposed half a second, 2.5 seconds and 10 seconds instead, which Claude agreed with: a first retry after half a second takes the same path as the one measured, since it too waits on the lock until it is released.
+- Checked against the Wolverine and Marten docs through Context7 before that answer, for anything that contradicts this policy. Nothing did. The docs' own examples retry `ConcurrencyException` after 50 to 500 milliseconds, and `critterstack-troubleshooting-concurrency` keeps a cooldown to a few hundred milliseconds, anything longer going to `ScheduleRetry`. Their failures are optimistic and immediate, but a lock timeout has already spent about 31 seconds waiting on the lock, so the cooldown is short against it; the four attempts take a little over two minutes in all before the dead letter queue. `ScheduleRetry` would free the local queue between attempts, but Wolverine's docs say only `Retry` and `RetryWithCooldown` apply inside `InvokeAsync`, which the specs use.
+- On Marten 10, `JasperFx.Events.StreamLockedException` derives from `JasperFx.ConcurrencyException`, as Marten's docs say and as reflection over JasperFx.Events 3.24.2 shows; `critterstack-troubleshooting-concurrency` says it does not, a finding against the skill. The policy names `StreamLockedException`, not `ConcurrencyException`, so a command that failed on an expected version, which a retry could never fix, is not retried.
 
 **How the tournament is decided.**
 - `Tournament` is a record folded by one instance `Evolve`, starting from a tournament not yet scheduled. It keeps what `TournamentScheduled` set, the customer ids of the players in the order they registered, the cash fees they paid, and its stage: open, registration closed, or did not fire.
@@ -437,7 +439,7 @@ The code Wolverine generates for `CloseRegistration` and `POST /tournaments` was
 | 2026-12-14 04:52:34 | `wolverine-messaging-resiliency-policies` | What the close does on a lock timeout | Nothing | `RetryWithCooldown` applies inside `InvokeAsync`, the other actions only to queued messages; a message is moved to the dead letter queue once its retries are spent |
 | 2026-12-14 05:05 (about) | `wolverine-messaging-resiliency-policies` | `Program.cs`, while the policy would not compile | Nothing | `OnException<T>()` is an extension method in `Wolverine.ErrorHandling`, which needs its `using` |
 | 2026-12-14 05:12:22 | `marten-aggregate-handler-workflow` | The three tournament handlers | Nothing | `codegen-preview` over reasoning; a void `Handle` with `IEventStream<T>` for direct appends; `MartenOps.StartStream` for a new aggregate, where this handoff keeps `[WriteAggregate(Required = false)]` so an id already used is refused with its reason |
-| 2026-12-14 05:12:47 | `critterstack-troubleshooting-concurrency` | The retry policy and the exclusive fetches | Nothing | Marten 10's `StreamLockedException` is JasperFx's; Wolverine.HTTP answers it itself; keep a cooldown to a few hundred milliseconds and use `ScheduleRetry` for longer waits, a finding the card's answer can take up |
+| 2026-12-14 05:12:47 | `critterstack-troubleshooting-concurrency` | The retry policy and the exclusive fetches | Nothing | Marten 10's `StreamLockedException` is JasperFx's; Wolverine.HTTP answers it itself; keep a cooldown to a few hundred milliseconds and use `ScheduleRetry` for longer waits, taken up on the card as above; it says `StreamLockedException` does not derive from `ConcurrencyException`, which on Marten 10 it does |
 | 2026-12-14 05:13:03 | `marten-projections-multi-stream` | `TodaysSales.cs` | Nothing | Keep `Apply` methods when every event folds differently; `Evolve` needs no `IncludeType`, which matches the measurement that a projection with none passes |
 | 2026-12-14 05:21:05 | `marten-projections-single-stream` | `Tournament.cs` and `UpcomingTournament.cs` | Nothing | `Evolve` returns null to delete; bind each case's event, never the envelope; prefer `FetchLatest` to `AggregateStreamAsync`, which the query session's event store does not offer |
 | 2026-12-14 05:21:12 | `wolverine-http-marten-integration` | `POST /tournaments`, `POST /tournaments/registrations` and `GET /tournaments` | Nothing | `StreamMany` streams the calendar; `Validate` names the state a command requires; `CreationResponse` with `MartenOps.StartStream` for a new aggregate, where the shop's endpoints answer 204, as box 4 ruled |
@@ -531,7 +533,8 @@ using Wolverine.Marten;
 // HTTP endpoints, and runs Marten's async daemon. The connection string is ConnectionStrings:Marten. A message
 // scheduled for later, such as the close of a tournament's registration at its start, is kept in Wolverine's message
 // store in PostgreSQL, so it survives a restart. A message whose handler cannot take a stream's lock in time is tried
-// again after 1, 5 and 15 seconds, deciding afresh on what was saved, and then moved to the dead letter queue.
+// again after half a second, 2.5 seconds and 10 seconds, deciding afresh on what was saved, and then moved to the
+// dead letter queue.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.TryAddSingleton(TimeProvider.System);
@@ -552,7 +555,7 @@ builder.Host.UseWolverine(options =>
 {
     options.Policies.AutoApplyTransactions();
     options.Policies.AlwaysMakeScheduledMessagesDurable();
-    options.Policies.OnException<StreamLockedException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
+    options.Policies.OnException<StreamLockedException>().RetryWithCooldown(500.Milliseconds(), 2500.Milliseconds(), 10.Seconds());
 });
 builder.Services.AddWolverineHttp();
 
