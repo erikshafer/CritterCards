@@ -1,4 +1,5 @@
 using CritterCards;
+using CritterCards.Tournaments;
 using JasperFx;
 using JasperFx.Core;
 using JasperFx.Events;
@@ -14,10 +15,11 @@ using Wolverine.Marten;
 // scheduled for later, such as the close of a tournament's registration at its start, is kept in Wolverine's message
 // store in PostgreSQL, so it survives a restart. A message whose handler cannot take a stream's lock in time is tried
 // again after half a second, 2.5 seconds and 10 seconds, deciding afresh on what was saved, and then moved to the
-// dead letter queue.
+// dead letter queue. Round 1 of a tournament seats its players by a draw at random.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.TryAddSingleton(new Draw());
 
 builder.Services
     .AddMarten(services =>

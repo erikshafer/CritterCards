@@ -5,9 +5,9 @@ using CritterCards.Tournaments;
 namespace CritterCards.Specs;
 
 /// <summary>
-/// The tournaments the specs of chapter 4 run, and their players. Friday Thicket starts at 7:00 PM on Friday
-/// 18 December 2026 at the shop, which is 01:00 UTC on 19 December, with a $10.00 cash fee. Wildwood Draft starts at
-/// the same time, with a buy-in of 3 Wildwood booster packs, $5.00 each.
+/// The tournaments the specs of chapter 4 run, their players, and the rounds they play. Friday Thicket starts at
+/// 7:00 PM on Friday 18 December 2026 at the shop, which is 01:00 UTC on 19 December, with a $10.00 cash fee.
+/// Wildwood Draft starts at the same time, with a buy-in of 3 Wildwood booster packs, $5.00 each.
 /// </summary>
 public static class FridayNight
 {
@@ -60,4 +60,53 @@ public static class FridayNight
     /// <summary>The first players in <see cref="Players"/>, each registered for a tournament with its entry.</summary>
     public static PlayerRegistered[] RegisteredFirst(int count, Guid? tournamentId = null, Entry? entry = null) =>
         [.. Enumerable.Range(0, count).Select(player => Registered(player, tournamentId, entry))];
+
+    /// <summary>The places of the players in <see cref="Players"/>, by name, for the night's rounds.</summary>
+    public const int Robin = 0, Sam = 1, Alex = 2, Jordan = 3, Casey = 4, Morgan = 5;
+
+    /// <summary>The customer id of the player at a place in <see cref="Players"/>.</summary>
+    public static Guid Id(int player) => Customer.IdFor(Players[player].Phone);
+
+    /// <summary>
+    /// Friday Thicket under way: scheduled with a minimum to fire of two, the first players in <see cref="Players"/>
+    /// registered, and registration closed at the start.
+    /// </summary>
+    public static object[] Underway(int players) =>
+        [Scheduled(minimum: 2), .. RegisteredFirst(players), new RegistrationClosed(FridayThicketId, players, StartsAt)];
+
+    /// <summary>A round of Friday Thicket paired, table 1 first, each table by the places of its two players.</summary>
+    public static RoundPaired Paired(int round, params (int First, int Second)[] tables) =>
+        PairedWithBye(round, null, tables);
+
+    /// <summary>A round of Friday Thicket paired, with the player at a place given the bye.</summary>
+    public static RoundPaired PairedWithBye(int round, int? bye, params (int First, int Second)[] tables) =>
+        new(FridayThicketId, round,
+            [.. tables.Select((table, at) => new Table(at + 1, Id(table.First), Id(table.Second)))],
+            bye is { } player ? Id(player) : null, ShopHost.Now);
+
+    /// <summary>A match of Friday Thicket reported, with the games each player won, the table's first player first.</summary>
+    public static MatchReported Reported(int round, int table, int firstPlayerGames, int secondPlayerGames) =>
+        new(FridayThicketId, round, table, firstPlayerGames, secondPlayerGames, ShopHost.Now);
+
+    /// <summary>A match of Friday Thicket reported again, with the games each player won.</summary>
+    public static MatchCorrected Corrected(int round, int table, int firstPlayerGames, int secondPlayerGames) =>
+        new(FridayThicketId, round, table, firstPlayerGames, secondPlayerGames, ShopHost.Now);
+
+    /// <summary>The player at a place dropped from Friday Thicket after a round.</summary>
+    public static PlayerDropped Dropped(int player, int afterRound) =>
+        new(FridayThicketId, Id(player), afterRound, ShopHost.Now);
+
+    /// <summary>
+    /// Friday Thicket with four players, both its rounds paired and reported: round 1 Robin beat Sam 2-0 and Alex
+    /// beat Jordan 2-1, and round 2 Robin beat Alex 2-0 and Jordan beat Sam 2-0.
+    /// </summary>
+    public static object[] BothRoundsPlayed() =>
+    [
+        .. Underway(4),
+        Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 2, 1),
+        Paired(2, (Robin, Alex), (Jordan, Sam)), Reported(2, 1, 2, 0), Reported(2, 2, 2, 0),
+    ];
+
+    /// <summary>Friday Thicket finished, with the four players' $40.00 as its prize pool.</summary>
+    public static TournamentFinished Finished() => new(FridayThicketId, 40.00m, ShopHost.Now);
 }
