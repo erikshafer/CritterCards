@@ -4,7 +4,9 @@
 
 ## Box
 
-Box 4, the first of v2's three, is open. It has seven sessions and one deliverable: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, and in-store events modelled as chapter 4 and declared. Its sixth good state, chapter 3's trade-ins on the newer idioms, is cut first.
+Box 4, the first of v2's three, has met all six of its good states, the last with pull request 41. It has seven sessions and one deliverable: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, and in-store events modelled as chapter 4 and declared. Its close is not yet ruled: the ledger holds its first three sessions, and the sessions it spent after them wait for Erik's count.
+
+Box 5 builds in-store events, in the three passes below. Its first pass is merged, with pull request 44: schedule a tournament, see upcoming tournaments, register for a tournament and close registration are Green, and see today's sales counts entry fees. Box 5's sessions and good states are not yet ruled.
 
 CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales and trade-ins run end to end, with every slice's specs green. V2's goal, exit and cap are in `docs/charter.md`. Its backlog is `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
 
@@ -16,6 +18,14 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 4. In-store events researched and modelled on the canvas as chapter 4, ruled on cards, and declared in code with their specs pending.
 5. See the shelf, see sealed on the shelf and see today's sales each answer a GET endpoint on Wolverine, with their specs in Bobcat's step vocabulary and green.
 6. Chapter 3's trade-ins and store credit view on the newer idioms: trade in for cash and trade in for store credit in the aggregate handler workflow wherever it fits, store credit folded by one `Evolve`, and their three spec classes in Bobcat's step vocabulary, green.
+
+## Plan: box 5's three passes
+
+Ruled on a card while box 5, pass 1's handoff was drafted: "Three passes, your lean." They follow a tournament's own story.
+
+1. The calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with today's sales counting entry fees: the 40 specs declared and four more. Green, with pull requests 43 and 44.
+2. The night itself: pair a round, report a match, drop a player and see the pairings and standings, 40 specs.
+3. Finish a tournament, with store credit counting prizes, 15 specs.
 
 ## Ledger
 

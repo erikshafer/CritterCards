@@ -35,5 +35,6 @@ Erik's words are quoted only as he wrote them. Everything else is Claude's summa
 | [`box-3.md`](box-3.md) | Box 3, as CritterCards' close | 2026-12-10 |
 | [`wolverine-move.md`](wolverine-move.md) | Box 4, passes 1 to 3 | 2026-12-12 |
 | [`box-4-pass-4.md`](box-4-pass-4.md) | Box 4, pass 4 | 2026-12-13 |
+| [`box-5-pass-1.md`](box-5-pass-1.md) | Box 5, pass 1 | 2026-12-14 |
 
-Every file but `box-4-pass-4.md` was written after the fact, on 2026-12-13, from its thread.
+Every file but `box-4-pass-4.md` and `box-5-pass-1.md` was written after the fact, on 2026-12-13, from its thread.
