@@ -12,7 +12,10 @@ namespace CritterCards;
 /// are kept by inline projections, so each is up to date as soon as a save returns, and so is each customer's store
 /// credit. The sales of each day are kept by an async projection, which Marten's async daemon runs after the save.
 /// Marten writes JSON in camel case, as the shop's endpoints answer, so a view streamed straight from the store
-/// has the same shape as every other answer.
+/// has the same shape as every other answer. An aggregate a handler fetches for writing is kept in the session's
+/// identity map, so the inline projection that keeps it reuses it at the save instead of loading it again. Marten 10
+/// does that by default; the store says so here because it is safe only while no handler changes an aggregate it
+/// fetched, and every handler only appends events.
 /// </summary>
 public static class EventStore
 {
@@ -24,6 +27,7 @@ public static class EventStore
         options.Connection(connectionString);
         options.DatabaseSchemaName = Schema;
         options.UseSystemTextJsonForSerialization(casing: Casing.CamelCase);
+        options.Events.UseIdentityMapForAggregates = true;
 
         options.Schema.For<ShelfListing>().Identity(listing => listing.ListingId);
         options.Projections.Add<ShelfProjection>(ProjectionLifecycle.Inline);

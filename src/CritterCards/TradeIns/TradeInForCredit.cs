@@ -1,4 +1,5 @@
 using CritterCards.Credit;
+using JasperFx.Events;
 using Marten;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine.Http;
@@ -16,12 +17,18 @@ public sealed record TradeInForCredit(
     IReadOnlyList<TradeInLine> Lines);
 
 /// <summary>
-/// Handles TradeInForCredit as a Wolverine message and as an HTTP endpoint, POST /trade-ins/credit. Wolverine runs
-/// Load, then Validate, then Handle, and saves once after Handle, so the stack and the credit issued for it are
-/// recorded together or not at all.
+/// Handles TradeInForCredit as a Wolverine message and as an HTTP endpoint, POST /trade-ins/credit, in Wolverine's
+/// aggregate handler workflow. Wolverine fetches the customer's store credit for writing, by the id their phone gives,
+/// then runs Load, which fetches the stack's listings, then Validate, then Handle, and saves once after Handle, so the
+/// stack and the credit issued for it are recorded together or not at all. Neither fetch takes a lock: a trade-in
+/// that another clerk's sale or trade-in beats to the customer's credit or to a listing fails at the save, a 409 over
+/// HTTP, and records nothing.
 /// </summary>
 public static class TradeInForCreditHandler
 {
+    /// <summary>The customer whose phone a trade-in is for: the id of their store credit stream.</summary>
+    public static Guid CustomerIdOf(TradeInForCredit command) => Customer.IdFor(command.Phone);
+
     public static Task<StackListings> LoadAsync(
         TradeInForCredit command, IDocumentSession session, CancellationToken cancellation) =>
         TradeIn.Fetch(command.Lines, session, cancellation);
@@ -33,15 +40,19 @@ public static class TradeInForCreditHandler
             ? new ProblemDetails { Detail = reason, Status = 400 }
             : WolverineContinue.NoProblems;
 
+    /// <summary>
+    /// Buys the stack and issues its credit. The customer's credit stream is started by their first trade-in for store
+    /// credit and appended to by the rest.
+    /// </summary>
     [WolverinePost("/trade-ins/credit"), EmptyResponse]
-    public static IMartenOp Handle(TradeInForCredit command, StackListings listings, TimeProvider clock)
+    public static void Handle(
+        TradeInForCredit command,
+        StackListings listings,
+        [WriteAggregate(Required = false, FromMethod = nameof(CustomerIdOf))] IEventStream<StoreCredit> credit,
+        TimeProvider clock)
     {
         TradeIn.Buy(command.TradeInId, command.Lines, listings);
-        var customerId = Customer.IdFor(command.Phone);
-        var issued = new StoreCreditIssued(
-            customerId, command.TradeInId, TradeIn.Pays(command.Lines, Shop.CreditTradeInRate), clock.GetUtcNow());
-
-        // The customer's credit stream: started by their first trade-in for store credit, appended to by the rest.
-        return MartenOps.Append(customerId, issued);
+        credit.AppendOne(new StoreCreditIssued(
+            credit.Id, command.TradeInId, TradeIn.Pays(command.Lines, Shop.CreditTradeInRate), clock.GetUtcNow()));
     }
 }
