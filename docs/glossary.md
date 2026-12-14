@@ -34,6 +34,7 @@
 - **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
 - **Customer id.** The id a customer's store credit is kept under, and a player is known by in a tournament's events. It is a name-based UUID derived from the digits of the customer's phone number, in a namespace of its own, so the same phone always gives the same id however it is written, and the events hold only the id.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
+- **Deadlock.** Two saves each waiting for a lock the other holds. PostgreSQL breaks it after about a second by failing one of them.
 - **Debug build.** A build made for running and testing on a developer's machine, the default for `dotnet build` and `dotnet test`. The specs and CI build in Debug.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
 - **Deviation.** One departure from a handoff, or one choice the handoff left open, numbered in the report.
@@ -70,6 +71,7 @@
 - **Holding period.** A time some cities and states make a shop keep goods it bought from the public before it resells them. Parked on the cut list, with the other rules on buying from customers.
 - **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba, as a mediator only.
 - **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
+- **Identity map.** The session's memory of what it has loaded, by id. With `UseIdentityMapForAggregates`, an aggregate a handler fetches for writing is kept there, and the inline projection that keeps it starts from it at the save instead of loading it again. It is safe only while no handler changes an aggregate it fetched.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
 - **Implementing thread.** A separate session that works one handoff on its own branch.
 - **In-store event.** Something the shop runs on its floor for customers. V2 models them as chapter 4, which covers tournaments; code calls one a Tournament, since an event is already a fact in the event store.
