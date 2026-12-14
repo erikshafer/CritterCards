@@ -4,7 +4,7 @@
 
 ## Box
 
-Box 5, the second of v2's three, is open. It builds in-store events, chapter 4, in the three passes below. Its first two passes are merged. With pull request 44, schedule a tournament, see upcoming tournaments, register for a tournament and close registration are Green, and see today's sales counts entry fees. With pull request 47, pair a round, report a match, drop a player and see the pairings and standings are Green. Box 5's session count and good states are not yet ruled.
+Box 5, the second of v2's three, is open. It builds in-store events, chapter 4, in the three passes below, and all three are merged. With pull request 44, schedule a tournament, see upcoming tournaments, register for a tournament and close registration are Green, and see today's sales counts entry fees. With pull request 47, pair a round, report a match, drop a player and see the pairings and standings are Green. With pull request 50, finish a tournament is Green, and see store credit counts prizes. Whether box 5 closes, and its session count and good states, are not yet ruled.
 
 Box 4 is closed, ruled on 2026-12-14, with its deliverable and all six of its good states met, in four of its seven sessions: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, in-store events modelled as chapter 4 and declared, the views on GET endpoints, and chapter 3's trade-ins on the newer idioms.
 
@@ -16,7 +16,7 @@ Ruled on a card while box 5, pass 1's handoff was drafted: "Three passes, your l
 
 1. The calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with today's sales counting entry fees: the 40 specs declared and four more. Green, with pull requests 43 and 44.
 2. The night itself: pair a round, report a match, drop a player and see the pairings and standings: the 40 specs declared and seven more. Green, with pull requests 46 and 47.
-3. Finish a tournament, with store credit counting prizes, 15 specs.
+3. Finish a tournament, with store credit counting prizes: the 15 specs declared and four more, and a spec for each of the six gaps pass 2's look-overs found and for the third tiebreaker. Green, with pull requests 49 and 50.
 
 ## Ledger
 
@@ -55,7 +55,7 @@ Ruled on a card while box 5, pass 1's handoff was drafted: "Three passes, your l
 
 ## Slice stages
 
-Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, and changes See the shelf so that it counts copies traded in. Chapter 4 tells in-store events', a tournament from the calendar to its prizes, in nine new slices, and changes See store credit so that it counts prizes and See today's sales so that it counts cash entry fees; those two stay Green until their build handoff is frozen, with their new specs pending on the method. Each row gives the stage of the slice's latest change.
+Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Chapter 2 tells sealed product's, in three new slices, and changes See today's sales so that it counts sealed product sold too. Chapter 3 tells trade-ins', in four new slices, and changes See the shelf so that it counts copies traded in. Chapter 4 tells in-store events', a tournament from the calendar to its prizes, in nine new slices, and changes See store credit so that it counts prizes and See today's sales so that it counts cash entry fees. Each row gives the stage of the slice's latest change.
 
 | Slice | Spec class | Stage |
 |---|---|---|
