@@ -68,7 +68,7 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Sell sealed product | `SellSealedSpecs` | Green |
 | Trade in for cash | `TradeInForCashSpecs` | Green |
 | Trade in for store credit | `TradeInForCreditSpecs` | Green |
-| See store credit | `StoreCreditSpecs` | Green |
+| See store credit | `StoreCreditSpecs` | Handed off |
 | Sell for store credit | `SellForCreditSpecs` | Green |
 | Schedule a tournament | `ScheduleTournamentSpecs` | Green |
 | See upcoming tournaments | `UpcomingTournamentsSpecs` | Green |
@@ -78,7 +78,7 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Report a match | `ReportMatchSpecs` | Green |
 | Drop a player | `DropPlayerSpecs` | Green |
 | See the pairings and standings | `StandingsSpecs` | Green |
-| Finish a tournament | `FinishTournamentSpecs` | Declared |
+| Finish a tournament | `FinishTournamentSpecs` | Handed off |
 
 ## Pinned list
 
