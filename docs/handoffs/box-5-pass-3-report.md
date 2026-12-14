@@ -412,10 +412,10 @@ $ echo $?
 
 ### Spent against projected
 
-- **Wall-clock:** 3 minutes 17 seconds of work to the pull request, 21:26:15 to 21:29:32 UTC, under the projected 4 to 6, and about 7 minutes in all with CI and this report, under the projected 10 to 13. Placing, the state page and the hashes took about 2 seconds; checks 1 to 8 about 41 seconds (two spec runs of about 20 seconds each); the code previews, `codegen test` and four skills about a minute; the CI run about a minute and a half, during which this report was written.
+- **Wall-clock:** 3 minutes 17 seconds of work to the pull request, 21:26:15 to 21:29:32 UTC, under the projected 4 to 6, and about 6 minutes in all with CI and this report, 21:26:15 to about 21:32 UTC, under the projected 10 to 13. Placing, the state page and the hashes took about 2 seconds; checks 1 to 8 about 41 seconds (two spec runs of about 20 seconds each); the code previews, `codegen test` and four skills about a minute; the CI run about a minute and a half, during which this report was written.
 - **Compute:** as projected: Erik's PC, Docker Desktop running PostgreSQL and the reaper for two spec runs, one build with TUnit 1.93.0 restored from the local cache, two state-page runs, one NuGet check, two code previews and `codegen test`; GitHub Actions ran at `3a36934`, with one more at this report's commit.
 - **Erik's attention:** as projected: no question; one look-over verdict and one yes naming pull request 50 are still to come.
 - **Context and tokens:** moderate to high, as projected. The handoff's prose was read once and the appendices placed by command; the four skills were the largest part.
-- **The record:** twelve paths on one branch, as projected; three commits (`d74558c` plan, `3a36934` files and state page, then this report), counted from `git log --oneline BASE..HEAD` once this report's commit is made; one pull request.
+- **The record:** twelve paths on one branch, as projected; four commits (`d74558c` plan, `3a36934` files and state page, `c61266f` this report, then one that corrected its wall-clock and record lines, which first said about 7 minutes and three commits), counted from `git log --oneline BASE..HEAD` once this report's commit is made; one pull request.
 - **Scope:** as projected: exactly the handoff's twelve paths.
 - **Account usage:** as projected: one thread's run, and about a minute and a half of GitHub Actions time per push.
