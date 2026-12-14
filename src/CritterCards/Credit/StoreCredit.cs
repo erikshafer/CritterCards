@@ -1,3 +1,4 @@
+using JasperFx.Events;
 using Marten;
 using Marten.Events.Aggregation;
 using Wolverine.Http;
@@ -40,17 +41,35 @@ public sealed record StoreCredit(
 
 /// <summary>
 /// Keeps each customer's StoreCredit, updated inline, in the same save as the event that changes it. A sale for store
-/// credit fetches it for writing, so it checks the balance a clerk sees, and its save checks the credit stream's version.
+/// credit and a trade-in for store credit each fetch it for writing, so a sale checks the balance a clerk sees, and
+/// each save checks the credit stream's version.
 /// </summary>
 public sealed class StoreCreditProjection : SingleStreamProjection<StoreCredit, Guid>
 {
-    public static StoreCredit Create(StoreCreditIssued issued) => new(issued.CustomerId, issued.Credit);
+    /// <summary>
+    /// The events it folds, named for Marten, which cannot see them inside Evolve. A customer's credit stream holds
+    /// no others yet: a prize is folded when tournaments are built.
+    /// </summary>
+    public StoreCreditProjection()
+    {
+        IncludeType<StoreCreditIssued>();
+        IncludeType<StoreCreditSpent>();
+    }
 
-    public static StoreCredit Apply(StoreCreditIssued issued, StoreCredit credit) =>
-        credit with { Balance = credit.Balance + issued.Credit };
-
-    public static StoreCredit Apply(StoreCreditSpent spent, StoreCredit credit) =>
-        credit with { Balance = credit.Balance - spent.Amount };
+    /// <summary>
+    /// The customer's credit after one more of their events, starting from none: credit issued adds to the balance,
+    /// and credit spent takes from it.
+    /// </summary>
+    public override StoreCredit? Evolve(StoreCredit? snapshot, Guid id, IEvent e)
+    {
+        var credit = snapshot ?? new StoreCredit(id, 0m);
+        return e.Data switch
+        {
+            StoreCreditIssued issued => credit with { Balance = credit.Balance + issued.Credit },
+            StoreCreditSpent spent => credit with { Balance = credit.Balance - spent.Amount },
+            _ => snapshot,
+        };
+    }
 }
 
 /// <summary>Slice 10's view as a clerk asks for it, and as the endpoint GET /store-credit/{phone} answers it.</summary>

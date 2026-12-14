@@ -1,23 +1,23 @@
-using Alba;
 using Bobcat;
 using Bobcat.TUnit;
 using CritterCards.Credit;
 using CritterCards.Singles;
 using CritterCards.TradeIns;
-using Wolverine.Tracking;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// Trade in for store credit runs on the shop's host. Each spec sends its command through Wolverine, as a message, and
-/// the last one posts it to the HTTP endpoint with Alba. Over the bus a refused trade-in records nothing; over HTTP it
-/// is a 400 with its reason.
+/// Trade in for store credit runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through
+/// Wolverine, as a message, and the last three post it to the HTTP endpoint. Over the bus a refused trade-in records
+/// nothing; over HTTP it is a 400 with its reason. A trade-in that another clerk beats to the customer's credit is a
+/// 409 over HTTP and records nothing. A trade-in writes to its listings and to the customer's credit, and the order of
+/// events across those streams says nothing, so the specs name the events a trade-in records in any order.
 /// </summary>
 [BobcatFeature("Trade in for store credit"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(TradeInForCredit), Chapter = "Trade-ins")]
 [NotInParallel(SpecStore.NotInParallelKey)]
 [ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
-public class TradeInForCreditSpecs(ShopHost shop)
+public class TradeInForCreditSpecs(ShopHost shop) : ShopSpec(shop)
 {
     private const string Phone = "555-0142";
 
@@ -31,175 +31,154 @@ public class TradeInForCreditSpecs(ShopHost shop)
 
     private static readonly Guid TheTradeIn = new("8c3f1a6e-2b7d-4e9a-b5c0-7d1e4f2a9c35");
 
+    private static readonly Guid AnotherTradeIn = new("3e9b7c21-5a4f-4d08-9c6e-1f2a8b7d4e60");
+
     private static TradeInLine MossbackBadgerLine(decimal price, int count) =>
         new(Games.Thicket, "Mossback Badger", "Wildwood", Finish.NonFoil, Condition.NearMint, price, count);
 
     private static TradeInLine CinderWolfLine(decimal price, int count) =>
         new(Games.Emberhowl, "Cinder Wolf", "Ashfall", Finish.Foil, Condition.LightlyPlayed, price, count);
 
+    private static TradeInLine DriftmoorLine() =>
+        new("Driftmoor", "Gullwing Heron", "Saltmarsh", Finish.Foil, Condition.LightlyPlayed, 4.00m, 1);
+
     private static SinglesStocked MossbackBadgerStocked(decimal price, int count) =>
         new(MossbackBadger, Games.Thicket, "Mossback Badger", "Wildwood", Finish.NonFoil, Condition.NearMint, price, count);
+
+    private static SinglesTradedIn MossbackBadgerTradedIn(decimal price, int count) =>
+        new(MossbackBadger, Games.Thicket, "Mossback Badger", "Wildwood", Finish.NonFoil, Condition.NearMint, price, count, TheTradeIn);
 
     private static SinglesTradedIn CinderWolfTradedIn(decimal price, int count) =>
         new(CinderWolf, Games.Emberhowl, "Cinder Wolf", "Ashfall", Finish.Foil, Condition.LightlyPlayed, price, count, TheTradeIn);
 
     private static StoreCreditIssued Issued(decimal credit) => new(TheCustomer, TheTradeIn, credit, ShopHost.Now);
 
-    /// <summary>Sends TradeInForCredit through Wolverine and waits until it is handled.</summary>
-    private Task Send(string phone, params TradeInLine[] lines) =>
-        shop.Host.InvokeMessageAndWaitAsync(new TradeInForCredit(TheTradeIn, phone, lines));
-
-    [Before(Test)]
-    public Task EmptyTheStore() => SpecStore.Empty();
+    private static TradeInForCredit TradeIn(string phone, params TradeInLine[] lines) => new(TheTradeIn, phone, lines);
 
     [Test]
     public async Task Buys_a_stack_for_store_credit()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(CinderWolf);
+        await GivenNoEventsFor<StoreCredit>(TheCustomer);
 
-        // When TradeInForCredit for the customer with phone 555-0142,
-        //   with one line: Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $4.00, count 2
-        await Send(Phone, CinderWolfLine(4.00m, 2));
+        await WhenInvoked(TradeIn(Phone, CinderWolfLine(4.00m, 2)));
 
-        // Then SinglesTradedIn for the Cinder Wolf listing: $4.00, count 2, for that trade-in
-        await Assert.That(await SpecStore.EventsOf(CinderWolf)).IsEquivalentTo(new object[] { CinderWolfTradedIn(4.00m, 2) });
-
-        // And StoreCreditIssued to the customer with phone 555-0142, for that trade-in: $5.20
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(5.20m) });
+        ThenEventsInAnyOrder(CinderWolfTradedIn(4.00m, 2), Issued(5.20m));
     }
 
     [Test]
     public async Task Rounds_each_card_down_to_the_cent()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(MossbackBadger);
+        await GivenNoEventsFor<StoreCredit>(TheCustomer);
 
-        // When TradeInForCredit for the customer with phone 555-0142,
-        //   with one line: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 1
-        await Send(Phone, MossbackBadgerLine(2.50m, 1));
+        await WhenInvoked(TradeIn(Phone, MossbackBadgerLine(2.50m, 1)));
 
-        // Then StoreCreditIssued to that customer, for that trade-in: $1.62
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(1.62m) });
+        ThenEventsInAnyOrder(MossbackBadgerTradedIn(2.50m, 1), Issued(1.62m));
     }
 
     [Test]
     public async Task Refuses_a_trade_in_with_no_customers_phone()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(CinderWolf);
 
-        // When TradeInForCredit with no phone,
-        //   with one line: Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $4.00, count 2
-        await Send("", CinderWolfLine(4.00m, 2));
+        await WhenInvoked(TradeIn("", CinderWolfLine(4.00m, 2)));
 
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_an_empty_stack()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await WhenInvoked(TradeIn(Phone));
 
-        // When TradeInForCredit for the customer with phone 555-0142, with no lines
-        await Send(Phone);
-
-        // Then the command is refused and no event is appended
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_price_of_zero_or_less()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(MossbackBadger);
+        await GivenNoEventsFor<Listing>(CinderWolf);
 
-        // When TradeInForCredit for the customer with phone 555-0142, with two lines:
-        //   Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 2
-        //   Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $0.00, count 1
-        await Send(Phone, MossbackBadgerLine(2.50m, 2), CinderWolfLine(0.00m, 1));
+        await WhenInvoked(TradeIn(Phone, MossbackBadgerLine(2.50m, 2), CinderWolfLine(0.00m, 1)));
 
-        // Then the command is refused and no event is appended, for either line
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_count_under_one()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(MossbackBadger);
+        await GivenNoEventsFor<Listing>(CinderWolf);
 
-        // When TradeInForCredit for the customer with phone 555-0142, with two lines:
-        //   Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 2
-        //   Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $4.00, count 0
-        await Send(Phone, MossbackBadgerLine(2.50m, 2), CinderWolfLine(4.00m, 0));
+        await WhenInvoked(TradeIn(Phone, MossbackBadgerLine(2.50m, 2), CinderWolfLine(4.00m, 0)));
 
-        // Then the command is refused and no event is appended, for either line
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_game_the_shop_does_not_sell()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
-        await Assert.That(Games.All).DoesNotContain("Driftmoor");
+        await GivenNoEventsFor<Listing>(MossbackBadger);
 
-        // When TradeInForCredit for the customer with phone 555-0142, with two lines:
-        //   Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 2
-        //   a game the shop does not sell, a card, a set, foil, lightly played, $4.00, count 1
-        await Send(
-            Phone,
-            MossbackBadgerLine(2.50m, 2),
-            new TradeInLine("Driftmoor", "Gullwing Heron", "Saltmarsh", Finish.Foil, Condition.LightlyPlayed, 4.00m, 1));
+        await WhenInvoked(TradeIn(Phone, MossbackBadgerLine(2.50m, 2), DriftmoorLine()));
 
-        // Then the command is refused and no event is appended, for either line
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Refuses_a_price_that_is_not_its_listings()
     {
-        // Given SinglesStocked: Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $2.50, count 3
-        await SpecStore.Given(MossbackBadger, MossbackBadgerStocked(2.50m, 3));
+        await GivenEvents<Listing>(MossbackBadger, MossbackBadgerStocked(2.50m, 3));
+        await GivenNoEventsFor<Listing>(CinderWolf);
 
-        // When TradeInForCredit for the customer with phone 555-0142, with two lines:
-        //   Thicket, Mossback Badger, set Wildwood, non-foil, near mint, $3.00, count 2
-        //   Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $4.00, count 1
-        await Send(Phone, MossbackBadgerLine(3.00m, 2), CinderWolfLine(4.00m, 1));
+        await WhenInvoked(TradeIn(Phone, MossbackBadgerLine(3.00m, 2), CinderWolfLine(4.00m, 1)));
 
-        // Then the command is refused and no event is appended, for either line
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(1);
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
     public async Task Answers_over_http()
     {
-        // Given nothing
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(0);
+        await GivenNoEventsFor<Listing>(CinderWolf);
+        await GivenNoEventsFor<StoreCredit>(TheCustomer);
 
-        // When POST /trade-ins/credit for the customer with phone 555-0142,
-        //   with one line: Emberhowl, Cinder Wolf, set Ashfall, foil, lightly played, $4.00, count 2
-        // Then the answer is 204 No Content
-        await shop.Host.Scenario(x =>
-        {
-            x.Post.Json(new TradeInForCredit(TheTradeIn, Phone, [CinderWolfLine(4.00m, 2)])).ToUrl("/trade-ins/credit");
-            x.StatusCodeShouldBe(204);
-        });
+        await WhenPosted(TradeIn(Phone, CinderWolfLine(4.00m, 2)), "/trade-ins/credit");
 
-        // And StoreCreditIssued to that customer, for that trade-in: $5.20
-        await Assert.That(await SpecStore.EventsOf(TheCustomer)).IsEquivalentTo(new object[] { Issued(5.20m) });
+        ThenResponseIs(204);
+        ThenEventsInAnyOrder(CinderWolfTradedIn(4.00m, 2), Issued(5.20m));
+    }
 
-        // When POST /trade-ins/credit for another trade-in, with no phone, with the same line
-        // Then the answer is 400, a problem whose detail gives the reason, and no event is appended
-        await shop.Host.Scenario(x =>
-        {
-            x.Post.Json(new TradeInForCredit(Guid.NewGuid(), "", [CinderWolfLine(4.00m, 2)])).ToUrl("/trade-ins/credit");
-            x.StatusCodeShouldBe(400);
-            x.ContentShouldContain("A trade-in for store credit needs the customer's phone.");
-        });
-        await Assert.That(await SpecStore.EventCount()).IsEqualTo(2);
+    [Test]
+    public async Task Refuses_over_http_with_its_reason()
+    {
+        await GivenNoEventsFor<Listing>(CinderWolf);
+
+        await WhenPosted(TradeIn("", CinderWolfLine(4.00m, 2)), "/trade-ins/credit");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("A trade-in for store credit needs the customer's phone.");
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Loses_the_race_for_the_customers_credit_with_a_409()
+    {
+        await GivenNoEventsFor<Listing>(CinderWolf);
+        await GivenEvents<StoreCredit>(TheCustomer, new StoreCreditIssued(TheCustomer, AnotherTradeIn, 5.20m, ShopHost.Now));
+
+        await using (await AnotherClerk.Records<StoreCredit>(TheCustomer, new StoreCreditSpent(TheCustomer, 2.50m, ShopHost.Now)))
+            await WhenPosted(TradeIn(Phone, CinderWolfLine(4.00m, 2)), "/trade-ins/credit");
+
+        ThenResponseIs(409);
+        ThenNoEvents();
+        await ThenAggregate<StoreCredit>(TheCustomer, Specify<StoreCredit>().With(credit => credit.Balance, 2.70m));
     }
 }
