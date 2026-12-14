@@ -60,7 +60,7 @@
 - **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.3.7 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
 - **Feature complete.** Every slice that v2's exit names is Green. A till or other UI waits for it.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
-- **Finish.** Whether a single is foil or non-foil. Also, to finish a tournament: slice 20, once its last round is reported, which pays its prizes.
+- **Finish.** Whether a single is foil or non-foil. Also, to finish a tournament: slice 20, once its last round is reported, or once drops leave fewer than two players still in and every round paired is reported, which pays its prizes.
 - **Floor.** The lowest version of another package that a package declares it needs.
 - **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
 - **Game.** One of the fictional card games the shop sells. The games are named in the modelling session.
@@ -83,6 +83,7 @@
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
+- **Lock order.** The order in which a handler takes the streams it fetches exclusively, the same for every handler, so no two can each wait on the other: a tournament before a sealed listing or a player's store credit, a listing or sealed listing before a customer's store credit, and store credit streams among themselves by customer id.
 - **Lock timeout.** The wait for a stream's lock running out, after about 31 seconds on the shop's PostgreSQL, with `StreamLockedException`. A message handler is then tried again by the retry policy; an HTTP endpoint answers with Wolverine's concurrency middleware.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
 - **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges: a pass's pull request or a handoff's, after its merge verdict, on Erik's yes that names the pull request.
@@ -114,9 +115,11 @@
 - **Preorder.** A customer reserving a product before its release date. Parked on the cut list.
 - **Prerelease.** A version with a label after a hyphen, such as 7.0.0-rc.1, published ahead of its release. A stable version has no label. Also a tournament held before a set's release, entered with a prerelease kit.
 - **Prerelease kit.** A kit of sealed product made for a prerelease, sold as its buy-in. One kind of sealed product.
+- **Prize.** One player's share of a cash-fee tournament's prize pool, in proportion to their match points and rounded down to the cent, recorded as `PrizeAwarded` on their store credit stream when the tournament finishes. A player with no match points has none.
 - **Prize pool.** Every cash fee a tournament's players paid. A cash-fee tournament shares all of it in store credit when it finishes, in proportion to match points, each prize rounded down to the cent; what rounding leaves stays with the shop.
 - **Problem details.** The standard body of an HTTP error: a status, a title, and a detail that gives the reason. A refused command over HTTP is a 400 with one.
 - **Projection.** The code that builds a view from events and keeps it in the event store as documents. The shelf's is `ShelfProjection`.
+- **Race spec.** A spec in which another clerk's write to a stream, held open by the specs' `AnotherClerk`, is saved while the spec's own command waits for that stream, and which claims what the command does once it has waited.
 - **Record.** A player's matches won, lost and drawn in a tournament, such as 2-1-0. Not the record that a step's spend counts.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
@@ -154,7 +157,7 @@
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Step vocabulary.** Bobcat's Given, When and Then methods, such as `GivenEvents`, `WhenPosted` and `ThenEvents`, that a spec is written in, and that Bobcat renders as its specification.
 - **Store credit.** Value the shop owes a customer, for a trade-in or a tournament's prize, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
-- **Store credit balance.** The store credit issued to one customer, plus the prizes awarded to them once chapter 4's change is built, less what they have spent. The view Store credit shows it.
+- **Store credit balance.** The store credit issued to one customer, plus the prizes awarded to them, less what they have spent. The view Store credit shows it.
 - **Stream.** The events of one listing, one sealed listing, one trade-in, one customer's store credit or one tournament, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id, customer id or tournament id.
 - **Swiss.** The way the shop pairs a tournament's rounds: round 1 at random, later rounds by match points, no rematch while any other pairing is left, and a bye for an odd player. Every player plays every round, with no one knocked out.
 - **Table.** Where two players meet for a match in a round, numbered from 1.
