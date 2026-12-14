@@ -3,18 +3,18 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="CritterWatch" Version="2.0.0" />
-    <PackageVersion Include="Wolverine.CritterWatch" Version="2.0.0" />
-    <PackageVersion Include="WolverineFx" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.Bobcat" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.Bobcat.Http" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.Http.Marten" Version="7.0.1" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.0.1" />
+    <PackageVersion Include="CritterWatch" Version="2.0.1" />
+    <PackageVersion Include="Wolverine.CritterWatch" Version="2.0.1" />
+    <PackageVersion Include="WolverineFx" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Bobcat" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Bobcat.Http" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Http.Marten" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.1.1" />
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-    <PackageVersion Include="Marten" Version="10.0.1" />
-    <PackageVersion Include="Bobcat" Version="1.3.7" />
-    <PackageVersion Include="Bobcat.Generators" Version="1.3.7" />
-    <PackageVersion Include="Bobcat.TUnit" Version="1.3.7" />
+    <PackageVersion Include="Marten" Version="10.1.0" />
+    <PackageVersion Include="Bobcat" Version="1.3.8" />
+    <PackageVersion Include="Bobcat.Generators" Version="1.3.8" />
+    <PackageVersion Include="Bobcat.TUnit" Version="1.3.8" />
     <PackageVersion Include="Alba" Version="9.0.0" />
     <PackageVersion Include="TUnit" Version="1.92.1" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />

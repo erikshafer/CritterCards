@@ -1,130 +1,183 @@
 using Bobcat;
 using Bobcat.TUnit;
+using CritterCards.Credit;
+using CritterCards.Sealed;
 using CritterCards.Tournaments;
+using Marten;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// Register for a tournament, pending until it is built. A buy-in is sold as at the counter, so registering with one
-/// records on the tournament's stream and on the sealed listing's stream in one save.
+/// Register for a tournament runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through
+/// Wolverine, as a message, and the last three post it to the HTTP endpoint. A buy-in is sold as at the counter, so
+/// registering with one records on the tournament's stream and on the sealed listing's stream in one save. Robin's
+/// phone is 555-0142 and Sam's 555-0177.
 /// </summary>
-[BobcatFeature("Register for a tournament"), BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+[BobcatFeature("Register for a tournament"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(RegisterForTournament), Chapter = "In-store events")]
-public class RegisterForTournamentSpecs
+[NotInParallel(SpecStore.NotInParallelKey)]
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class RegisterForTournamentSpecs(ShopHost shop) : ShopSpec(shop)
 {
-    [Test]
-    public void Registers_a_player()
+    private static RegisterForTournament Robin(Guid? tournamentId = null) =>
+        new(tournamentId ?? FridayThicketId, "555-0142", "Robin");
+
+    /// <summary>The calendar, as the store keeps it, shows this many of the tournament's seats taken.</summary>
+    [Then("the calendar shows {seatsTaken} of {tournamentId}'s seats taken")]
+    internal async Task ThenTheCalendarShowsSeatsTaken(Guid tournamentId, int seatsTaken)
     {
-        // Given TournamentScheduled: Friday Thicket, 16 seats, a $10.00 cash fee
-        // When RegisterForTournament: Friday Thicket, phone 555-0142, Robin
-        // Then PlayerRegistered for Friday Thicket: the customer with phone 555-0142, Robin, a $10.00 cash fee paid
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await using var session = SpecStore.Store.QuerySession();
+        SpecAssert.Check("the seats taken on the calendar",
+            (await session.LoadAsync<UpcomingTournament>(tournamentId))?.SeatsTaken, seatsTaken);
+    }
+
+    private static PlayerRegistered RobinRegistered(Guid? tournamentId = null, Entry? entry = null) =>
+        new(tournamentId ?? FridayThicketId, Customer.IdFor("555-0142"), "Robin", entry ?? TenDollars, ShopHost.Now);
+
+    [Test]
+    public async Task Registers_a_player()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled(seats: 16, entry: TenDollars));
+
+        await WhenInvoked(Robin());
+
+        ThenEvents(RobinRegistered(entry: TenDollars));
+        await ThenTheCalendarShowsSeatsTaken(FridayThicketId, 1);
     }
 
     [Test]
-    public void Sells_the_buy_in()
+    public async Task Sells_the_buy_in()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $5.00, count 5
-        // And TournamentScheduled: Wildwood Draft, 8 seats, a buy-in of 3 of those booster packs
-        // When RegisterForTournament: Wildwood Draft, phone 555-0142, Robin
-        // Then PlayerRegistered for Wildwood Draft: that customer, Robin, a buy-in of 3 Wildwood booster packs paid
-        // And SealedSold 3 times on the Wildwood booster pack listing, each at $5.00
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPacksStocked(5));
+        await GivenEventsOn<Tournament>(WildwoodDraftId, WildwoodDraft(seats: 8));
+
+        await WhenInvoked(Robin(WildwoodDraftId));
+
+        ThenEventsInAnyOrder(
+            RobinRegistered(WildwoodDraftId, ThreePacks),
+            WildwoodPackSold(),
+            WildwoodPackSold(),
+            WildwoodPackSold());
+        await ThenAggregate<SealedListing>(WildwoodPack, Specify<SealedListing>().With(listing => listing.OnHand, 2));
     }
 
     [Test]
-    public void Refuses_when_no_seats_are_left()
+    public async Task Refuses_when_no_seats_are_left()
     {
-        // Given TournamentScheduled: Friday Thicket, 2 seats, a minimum of 2
-        // And PlayerRegistered for Friday Thicket twice
-        // When RegisterForTournament: Friday Thicket, phone 555-0142, Robin
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [Scheduled(seats: 2, minimum: 2), Registered(1), Registered(2)]);
+
+        await WhenInvoked(Robin());
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_when_too_few_of_the_buy_in_are_left()
+    public async Task Refuses_when_too_few_of_the_buy_in_are_left()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $5.00, count 2
-        // And TournamentScheduled: Wildwood Draft, a buy-in of 3 of those booster packs
-        // When RegisterForTournament: Wildwood Draft, phone 555-0142, Robin
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPacksStocked(2));
+        await GivenEventsOn<Tournament>(WildwoodDraftId, WildwoodDraft());
+
+        await WhenInvoked(Robin(WildwoodDraftId));
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_once_registration_has_closed()
+    public async Task Refuses_once_registration_has_closed()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // And RegistrationClosed for Friday Thicket
-        // When RegisterForTournament: Friday Thicket, phone 555-0142, Robin
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [Scheduled(), new RegistrationClosed(FridayThicketId, 0, StartsAt)]);
+
+        await WhenInvoked(Robin());
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_a_player_already_registered_however_their_phone_is_written()
+    public async Task Refuses_a_player_already_registered_however_their_phone_is_written()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // And PlayerRegistered for Friday Thicket: the customer with phone 555-0142, Robin
-        // When RegisterForTournament: Friday Thicket, phone (555) 0142, Robin
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled(), RobinRegistered());
+
+        await WhenInvoked(Robin() with { Phone = "(555) 0142" });
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_a_registration_with_no_phone()
+    public async Task Refuses_a_registration_with_no_phone()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // When RegisterForTournament: Friday Thicket, no phone, Robin
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled());
+
+        await WhenInvoked(Robin() with { Phone = "" });
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_a_registration_with_no_name()
+    public async Task Refuses_a_registration_with_no_name()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // When RegisterForTournament: Friday Thicket, phone 555-0142, no name
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled());
+
+        await WhenInvoked(Robin() with { PlayerName = "" });
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_a_tournament_never_scheduled()
+    public async Task Refuses_a_tournament_never_scheduled()
     {
-        // Given nothing
-        // When RegisterForTournament for a tournament never scheduled, phone 555-0142, Robin
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Robin());
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Gives_the_last_seat_to_one_of_two_clerks()
+    public async Task Gives_the_last_seat_to_one_of_two_clerks()
     {
-        // Given TournamentScheduled: Friday Thicket, 2 seats, a minimum of 2
-        // And PlayerRegistered for Friday Thicket once
-        // And another clerk registering phone 555-0177, Sam, for the last seat, holding the tournament until saved
-        // When RegisterForTournament: Friday Thicket, phone 555-0142, Robin, while the other clerk's is open
-        // Then it waits for the other clerk's, then is refused with its reason, and only Sam's PlayerRegistered is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled(seats: 2, minimum: 2), Registered(2));
+
+        await using (await AnotherClerk.Records<Tournament>(FridayThicketId, Registered(1)))
+            await WhenPosted(Robin(), "/tournaments/registrations");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("No seats are left in that tournament.");
+        ThenNoEvents();
+        await ThenAggregate<Tournament>(FridayThicketId,
+            Specify<Tournament>().With(tournament => tournament.Players,
+                Expect.Exactly(Customer.IdFor(Players[2].Phone), Customer.IdFor(Players[1].Phone))));
     }
 
     [Test]
-    public void Answers_over_http()
+    public async Task Answers_over_http()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // When POST /tournaments/registrations with RegisterForTournament: Friday Thicket, phone 555-0142, Robin
-        // Then the answer is 204 No Content, and PlayerRegistered is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled());
+
+        await WhenPosted(Robin(), "/tournaments/registrations");
+
+        ThenResponseIs(204);
+        ThenEvents(RobinRegistered());
     }
 
     [Test]
-    public void Refuses_over_http_with_its_reason()
+    public async Task Refuses_over_http_with_its_reason()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // When POST /tournaments/registrations with RegisterForTournament: Friday Thicket, no phone, Robin
-        // Then the answer is 400, with the reason as its detail, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled());
+
+        await WhenPosted(Robin() with { Phone = "" }, "/tournaments/registrations");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("A registration needs the player's phone.");
+        ThenNoEvents();
     }
 }

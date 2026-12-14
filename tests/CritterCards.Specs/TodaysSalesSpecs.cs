@@ -2,15 +2,20 @@ using Bobcat;
 using Bobcat.TUnit;
 using CritterCards.Sealed;
 using CritterCards.Singles;
+using CritterCards.Tournaments;
 using Marten;
+using Marten.Events.Daemon.Coordination;
+using Microsoft.Extensions.DependencyInjection;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
 /// See today's sales runs on the shop's host, in Bobcat's step vocabulary. Each spec arranges sales, counts them, and
 /// reads today's sales as a clerk does, from the endpoint GET /sales/today, on the host's clock: 10 AM on
-/// 10 December 2026 at the shop. Today's sales are kept by an async projection. The host runs no async daemon, so each
-/// spec counts the sales with a daemon of its own, run until it has caught up, as the only daemon on the store.
+/// 10 December 2026 at the shop. Today's sales are kept by an async projection. The host runs Marten's async daemon,
+/// so each spec counts the sales by stopping the host's daemon, then running a daemon of its own until it has caught
+/// up, so that only one daemon at a time writes the projection's progress.
 /// </summary>
 [BobcatFeature("See today's sales"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(TodaysSales), Chapter = "Shelf to counter sale")]
@@ -55,10 +60,14 @@ public class TodaysSalesSpecs(ShopHost shop) : ShopSpec(shop)
         ];
     }
 
-    /// <summary>The async daemon has counted every sale: a daemon of the spec's own, run until it has caught up.</summary>
+    /// <summary>
+    /// The async daemon has counted every sale: the host's daemon stopped, and a daemon of the spec's own run until it
+    /// has caught up.
+    /// </summary>
     [Given("the sales are counted")]
     internal async Task GivenTheSalesAreCounted()
     {
+        await Shop.Host.Services.GetRequiredService<IProjectionCoordinator>().PauseAsync();
         using var daemon = await SpecStore.Store.BuildProjectionDaemonAsync();
         await daemon.CatchUpAsync(CancellationToken.None);
     }
@@ -77,7 +86,7 @@ public class TodaysSalesSpecs(ShopHost shop) : ShopSpec(shop)
         var sales = await WhenReading<TodaysSales>("/sales/today");
 
         ThenResponseIs(200);
-        ThenMatches(sales, new TodaysSales(Today, 2, 0, 6.50m));
+        ThenMatches(sales, new TodaysSales(Today, 2, 0, 0, 6.50m));
     }
 
     [Test]
@@ -89,7 +98,7 @@ public class TodaysSalesSpecs(ShopHost shop) : ShopSpec(shop)
 
         var sales = await WhenReading<TodaysSales>("/sales/today");
 
-        ThenMatches(sales, new TodaysSales(Today, 0, 0, 0m));
+        ThenMatches(sales, new TodaysSales(Today, 0, 0, 0, 0m));
     }
 
     [Test]
@@ -105,43 +114,45 @@ public class TodaysSalesSpecs(ShopHost shop) : ShopSpec(shop)
 
         var sales = await WhenReading<TodaysSales>("/sales/today");
 
-        ThenMatches(sales, new TodaysSales(Today, 1, 1, 112.50m));
+        ThenMatches(sales, new TodaysSales(Today, 1, 1, 0, 112.50m));
     }
 
-    /// <summary>Slice 4's change for tournaments, pending until it is built: today's sales counts cash entry fees.</summary>
-    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
-    public void Counts_entry_fees()
+    [Test]
+    public async Task Counts_entry_fees()
     {
-        // Given SingleSold at $2.50 today
-        // And PlayerRegistered with a $10.00 cash fee paid, today
-        // And the sales are counted
-        // When GET /sales/today
-        // Then today's sales show 1 single, 1 entry and a total of $12.50
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Listing>(ListingOf(Games.Thicket, "Mossback Badger", "Wildwood"),
+            Sold(Games.Thicket, "Mossback Badger", "Wildwood", 2.50m, EarlyThisMorning));
+        await GivenEventsOn<Tournament>(FridayThicketId, Scheduled(entry: TenDollars), Registered(0, entry: TenDollars));
+        await GivenTheSalesAreCounted();
+
+        var sales = await WhenReading<TodaysSales>("/sales/today");
+
+        ThenMatches(sales, new TodaysSales(Today, 1, 0, 1, 12.50m));
     }
 
-    /// <summary>Slice 4's change for tournaments, pending until it is built: fees refunded come off today's sales.</summary>
-    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
-    public void Takes_off_fees_refunded()
+    [Test]
+    public async Task Takes_off_fees_refunded()
     {
-        // Given PlayerRegistered with a $10.00 cash fee paid, three times, today
-        // And TournamentDidNotFire, refunding $30.00 in cash fees, today
-        // And the sales are counted
-        // When GET /sales/today
-        // Then today's sales show 0 entries and a total of $0.00
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [Scheduled(minimum: 4, entry: TenDollars), .. RegisteredFirst(3, entry: TenDollars),
+                new TournamentDidNotFire(FridayThicketId, 3, 30.00m, ShopHost.Now)]);
+        await GivenTheSalesAreCounted();
+
+        var sales = await WhenReading<TodaysSales>("/sales/today");
+
+        ThenMatches(sales, new TodaysSales(Today, 0, 0, 0, 0m));
     }
 
-    /// <summary>Slice 4's change for tournaments, pending until it is built: a buy-in counts once, as sealed product sold.</summary>
-    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
-    public void Counts_a_buy_in_once()
+    [Test]
+    public async Task Counts_a_buy_in_once()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack, $5.00, count 5
-        // And PlayerRegistered for a tournament with a buy-in of 3 of those booster packs paid, today
-        // And SealedSold 3 times on that sealed listing at $5.00, today
-        // And the sales are counted
-        // When GET /sales/today
-        // Then today's sales show 3 sealed products, 0 entries and a total of $15.00
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(WildwoodPack,
+            WildwoodPacksStocked(5), WildwoodPackSold(), WildwoodPackSold(), WildwoodPackSold());
+        await GivenEventsOn<Tournament>(WildwoodDraftId, WildwoodDraft(), Registered(0, WildwoodDraftId, ThreePacks));
+        await GivenTheSalesAreCounted();
+
+        var sales = await WhenReading<TodaysSales>("/sales/today");
+
+        ThenMatches(sales, new TodaysSales(Today, 0, 3, 0, 15.00m));
     }
 }

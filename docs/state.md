@@ -59,7 +59,7 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Stock singles | `StockSinglesSpecs` | Green |
 | See the shelf | `ShelfListingSpecs` | Green |
 | Sell a single | `SellSingleSpecs` | Green |
-| See today's sales | `TodaysSalesSpecs` | Handed off |
+| See today's sales | `TodaysSalesSpecs` | Green |
 | Stock sealed product | `StockSealedSpecs` | Green |
 | See sealed on the shelf | `SealedShelfSpecs` | Green |
 | Sell sealed product | `SellSealedSpecs` | Green |
@@ -67,10 +67,10 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | Trade in for store credit | `TradeInForCreditSpecs` | Green |
 | See store credit | `StoreCreditSpecs` | Green |
 | Sell for store credit | `SellForCreditSpecs` | Green |
-| Schedule a tournament | `ScheduleTournamentSpecs` | Handed off |
-| See upcoming tournaments | `UpcomingTournamentsSpecs` | Handed off |
-| Register for a tournament | `RegisterForTournamentSpecs` | Handed off |
-| Close registration | `CloseRegistrationSpecs` | Handed off |
+| Schedule a tournament | `ScheduleTournamentSpecs` | Green |
+| See upcoming tournaments | `UpcomingTournamentsSpecs` | Green |
+| Register for a tournament | `RegisterForTournamentSpecs` | Green |
+| Close registration | `CloseRegistrationSpecs` | Green |
 | Pair a round | `PairRoundSpecs` | Declared |
 | Report a match | `ReportMatchSpecs` | Declared |
 | Drop a player | `DropPlayerSpecs` | Declared |

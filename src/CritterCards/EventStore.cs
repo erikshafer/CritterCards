@@ -1,6 +1,7 @@
 using CritterCards.Credit;
 using CritterCards.Sealed;
 using CritterCards.Singles;
+using CritterCards.Tournaments;
 using JasperFx.Events.Projections;
 using Marten;
 using Weasel.Core;
@@ -36,6 +37,8 @@ public static class EventStore
         options.Projections.Add<SalesByDayProjection>(ProjectionLifecycle.Async);
         options.Schema.For<StoreCredit>().Identity(credit => credit.CustomerId);
         options.Projections.Add<StoreCreditProjection>(ProjectionLifecycle.Inline);
+        options.Schema.For<UpcomingTournament>().Identity(tournament => tournament.TournamentId);
+        options.Projections.Add<UpcomingTournamentProjection>(ProjectionLifecycle.Inline);
     }
 
     public static DocumentStore For(string connectionString) =>
