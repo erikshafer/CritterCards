@@ -42,6 +42,7 @@
 - **Did not fire.** What a tournament does when fewer players registered than its minimum to fire: the scheduled close records TournamentDidNotFire in place of RegistrationClosed, and refunds cash fees. A buy-in's player keeps the product.
 - **Docker.** The container engine that Testcontainers starts PostgreSQL in for the specs. On Erik's PC it runs in Docker Desktop, which may be off when a pass starts.
 - **Document.** A record Marten keeps in PostgreSQL as JSON, such as a `ShelfListing`. A view is kept as documents.
+- **Draw.** A match neither player wins, 1-1 or 0-0 on the match slip, worth 1 match point to each. Also, the draw that seats round 1 of a tournament at random, `Draw` in code: the shop's host shuffles the players, and the specs' host seats them in reverse order of registration, so round 1's specs can name its tables.
 - **Drop.** A player leaving a tournament between rounds. There is no refund; the player is left out of later pairings, still ranked on the results they played, and paid on the match points they earned.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
 - **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop's host sets one of them, `AlwaysMakeScheduledMessagesDurable`, which keeps a scheduled message in the message store; the rest are parked on the cut list with the Release build.
@@ -120,10 +121,11 @@
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
 - **Release build.** A build made for shipping. Running the shop's host in one is parked on the cut list.
+- **Rematch.** Two players paired who have met before in the same tournament. Swiss pairing avoids one while any other pairing of the round is left, and pairs one only when none is, such as in a two-player tournament's second round.
 - **Remote Control.** A Claude session that runs on Erik's own PC, with his tools and files, rather than in the cloud.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
 - **Retrospective.** A short look back at a box, a pass or a slice, held in a thread, in chat, and written down as one file under `docs/retros/`.
-- **Round.** One pass of pairings in a tournament, every player still in it at a table or on the bye. A tournament has enough rounds to leave one player unbeaten: up to 4 players, 2; up to 8, 3; up to 16, 4.
+- **Round.** One pass of pairings in a tournament, every player still in it at a table or on the bye. A tournament has enough rounds to leave one player unbeaten: up to 4 players, 2; up to 8, 3; up to 16, 4; and one more each time the players double after that.
 - **Retry policy.** A Wolverine rule for a message handler that throws a given exception: try the message again, after the waits it names, and then give up and move it to the dead letter queue.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
@@ -147,14 +149,14 @@
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stack.** The singles a customer brings to the counter to trade in.
 - **Stage.** How far one slice has got: Modelled, Declared, Handed off or Green, in that order.
-- **Standings.** The view of one tournament's players, ranked by match points, then by the tiebreakers, then by earlier registration, each with their record and whether they dropped, and this round's tables.
+- **Standings.** The view of one tournament's players, ranked by match points, then by the tiebreakers, then by earlier registration, each with their record and whether they dropped, and the last round's tables, with their results and the bye. It is read from the tournament's events when asked for, by the same ranking the next round is paired by, and no document is stored.
 - **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Step vocabulary.** Bobcat's Given, When and Then methods, such as `GivenEvents`, `WhenPosted` and `ThenEvents`, that a spec is written in, and that Bobcat renders as its specification.
 - **Store credit.** Value the shop owes a customer, for a trade-in or a tournament's prize, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
 - **Store credit balance.** The store credit issued to one customer, plus the prizes awarded to them once chapter 4's change is built, less what they have spent. The view Store credit shows it.
 - **Stream.** The events of one listing, one sealed listing, one trade-in, one customer's store credit or one tournament, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id, customer id or tournament id.
-- **Swiss.** The way the shop pairs a tournament's rounds: round 1 at random, later rounds by match points, no rematches, and a bye for an odd player. Every player plays every round, with no one knocked out.
+- **Swiss.** The way the shop pairs a tournament's rounds: round 1 at random, later rounds by match points, no rematch while any other pairing is left, and a bye for an odd player. Every player plays every round, with no one knocked out.
 - **Table.** Where two players meet for a match in a round, numbered from 1.
 - **Testcontainers.** The library the specs use to start PostgreSQL in Docker for a spec run, and to remove it when the run ends.
 - **Tiebreaker.** What ranks players tied on match points: opponents' match-win %, then game-win %, then opponents' game-win %, then earlier registration. It ranks; it does not change a prize.

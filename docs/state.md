@@ -74,10 +74,10 @@ Chapter 1 tells a single's story, from shelf to counter sale, in four slices. Ch
 | See upcoming tournaments | `UpcomingTournamentsSpecs` | Green |
 | Register for a tournament | `RegisterForTournamentSpecs` | Green |
 | Close registration | `CloseRegistrationSpecs` | Green |
-| Pair a round | `PairRoundSpecs` | Declared |
-| Report a match | `ReportMatchSpecs` | Declared |
-| Drop a player | `DropPlayerSpecs` | Declared |
-| See the pairings and standings | `StandingsSpecs` | Declared |
+| Pair a round | `PairRoundSpecs` | Handed off |
+| Report a match | `ReportMatchSpecs` | Handed off |
+| Drop a player | `DropPlayerSpecs` | Handed off |
+| See the pairings and standings | `StandingsSpecs` | Handed off |
 | Finish a tournament | `FinishTournamentSpecs` | Declared |
 
 ## Pinned list
