@@ -149,9 +149,24 @@ public class PairRoundSpecs(ShopHost shop) : ShopSpec(shop)
     [Test]
     public async Task Refuses_a_round_already_paired()
     {
-        await GivenEvents<Tournament>(FridayThicketId, [.. Underway(4), Paired(1, (Robin, Sam), (Alex, Jordan))]);
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(4),
+            Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 2, 1),
+        ]);
 
         await WhenInvoked(Round(1));
+
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_a_round_ahead_of_the_next()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, Underway(4));
+
+        await WhenInvoked(Round(2));
 
         ThenCommandRefused();
         ThenNoEvents();

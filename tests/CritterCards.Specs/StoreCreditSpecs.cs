@@ -7,7 +7,8 @@ namespace CritterCards.Specs;
 /// <summary>
 /// See store credit runs on the shop's host, in Bobcat's step vocabulary. Each spec arranges a customer's credit events
 /// and reads their store credit as a clerk does, by phone, from the endpoint GET /store-credit/{phone}. Store credit is
-/// kept by an inline projection, so it is up to date as soon as the events are saved.
+/// kept by an inline projection, so it is up to date as soon as the events are saved. It counts credit issued for a
+/// trade-in and prizes awarded in a tournament, less credit spent.
 /// </summary>
 [BobcatFeature("See store credit"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(StoreCredit), Chapter = "Trade-ins")]
@@ -24,6 +25,9 @@ public class StoreCreditSpecs(ShopHost shop) : ShopSpec(shop)
     private static StoreCreditIssued Issued(Guid tradeIn, decimal credit) => new(TheCustomer, tradeIn, credit, ShopHost.Now);
 
     private static StoreCreditSpent Spent(decimal amount) => new(TheCustomer, amount, ShopHost.Now);
+
+    private static PrizeAwarded Prize(decimal credit) =>
+        new(TheCustomer, FridayNight.FridayThicketId, 3, credit, ShopHost.Now);
 
     [Test]
     public async Task Shows_a_customers_balance()
@@ -66,23 +70,23 @@ public class StoreCreditSpecs(ShopHost shop) : ShopSpec(shop)
         ThenMatches(credit, new StoreCredit(TheCustomer, 5.20m));
     }
 
-    /// <summary>Slice 10's change for tournaments, pending until it is built: store credit counts prizes.</summary>
-    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
-    public void Counts_prizes()
+    [Test]
+    public async Task Counts_prizes()
     {
-        // Given StoreCreditIssued to the customer with phone 555-0142: $5.20
-        // And PrizeAwarded to that customer: $10.00
-        // Then store credit for 555-0142 shows $15.20
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<StoreCredit>(TheCustomer, Issued(ATradeIn, 5.20m), Prize(10.00m));
+
+        var credit = await WhenReading<StoreCredit>("/store-credit/555-0142");
+
+        ThenMatches(credit, new StoreCredit(TheCustomer, 15.20m));
     }
 
-    /// <summary>Slice 10's change for tournaments, pending until it is built: prize credit is spent like any other.</summary>
-    [Test, BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
-    public void Spends_prize_credit_like_any_other()
+    [Test]
+    public async Task Spends_prize_credit_like_any_other()
     {
-        // Given PrizeAwarded to the customer with phone 555-0142: $10.00
-        // And StoreCreditSpent by that customer: $2.50
-        // Then store credit for 555-0142 shows $7.50
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<StoreCredit>(TheCustomer, Prize(10.00m), Spent(2.50m));
+
+        var credit = await WhenReading<StoreCredit>("/store-credit/555-0142");
+
+        ThenMatches(credit, new StoreCredit(TheCustomer, 7.50m));
     }
 }
