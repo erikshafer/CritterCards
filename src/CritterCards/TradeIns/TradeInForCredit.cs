@@ -18,11 +18,12 @@ public sealed record TradeInForCredit(
 
 /// <summary>
 /// Handles TradeInForCredit as a Wolverine message and as an HTTP endpoint, POST /trade-ins/credit, in Wolverine's
-/// aggregate handler workflow. Wolverine fetches the customer's store credit for writing, by the id their phone gives,
-/// then runs Load, which fetches the stack's listings, then Validate, then Handle, and saves once after Handle, so the
-/// stack and the credit issued for it are recorded together or not at all. Neither fetch takes a lock: a trade-in
-/// that another clerk's sale or trade-in beats to the customer's credit or to a listing fails at the save, a 409 over
-/// HTTP, and records nothing.
+/// aggregate handler workflow. Wolverine runs Load, which fetches the stack's listings, then Validate, then Handle, and
+/// fetches the customer's store credit for writing, by the id their phone gives: before Load over HTTP, and after
+/// Validate, just before Handle, as a message. It saves once after Handle, so the stack and the credit issued for it are
+/// recorded together or not at all. Neither fetch takes a lock: a trade-in that another clerk's sale or trade-in beats
+/// to the customer's credit or to a listing fails at the save and records nothing: a 409 over HTTP, and a
+/// ConcurrencyException as a message.
 /// </summary>
 public static class TradeInForCreditHandler
 {

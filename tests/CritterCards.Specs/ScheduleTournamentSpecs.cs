@@ -1,162 +1,221 @@
 using Bobcat;
 using Bobcat.TUnit;
+using CritterCards.Sealed;
 using CritterCards.Tournaments;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// Schedule a tournament, pending until it is built. The tournament in these specs is Friday Thicket, starting at
-/// 7:00 PM on Friday 18 December 2026 at the shop, which is 01:00 UTC on 19 December. That a scheduled message is
-/// checked on the specs' host, which runs Wolverine as a mediator only, is the build's to settle.
+/// Schedule a tournament runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through
+/// Wolverine, as a message, and the last two post it to the HTTP endpoint. The tournament in these specs is Friday
+/// Thicket, starting at 7:00 PM on Friday 18 December 2026 at the shop, which is 01:00 UTC on 19 December; the host's
+/// clock is on 10 December. A tournament scheduled also schedules CloseRegistration for its start. A refused one
+/// records nothing and schedules nothing.
 /// </summary>
-[BobcatFeature("Schedule a tournament"), BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+[BobcatFeature("Schedule a tournament"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(ScheduleTournament), Chapter = "In-store events")]
-public class ScheduleTournamentSpecs
+[NotInParallel(SpecStore.NotInParallelKey)]
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class ScheduleTournamentSpecs(ShopHost shop) : ShopSpec(shop)
 {
-    [Test]
-    public void Schedules_a_tournament()
+    private static readonly Guid AshfallPack = SealedListing.IdFor(Games.Emberhowl, "Ashfall", Kind.BoosterPack);
+
+    /// <summary>The act was refused: nothing recorded, and no close scheduled.</summary>
+    [Then("the tournament is refused, and nothing is recorded or scheduled")]
+    internal void ThenRefusedAndNothingScheduled()
     {
-        // Given nothing
-        // When ScheduleTournament: Thicket, Friday Thicket, starting 18 December 2026 at 7:00 PM, 16 seats,
-        //   a minimum of 4 to fire, a $10.00 cash fee
-        // Then TournamentScheduled: Thicket, Friday Thicket, starting 18 December 2026 at 7:00 PM, 16 seats,
-        //   a minimum of 4, a $10.00 cash fee
-        // And CloseRegistration for that tournament is scheduled for 7:00 PM on 18 December 2026
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        ThenCommandRefused();
+        ThenNoEvents();
+        ThenNoMessageScheduled<CloseRegistration>();
+    }
+
+    /// <summary>
+    /// The close the act scheduled is due at the tournament's start. Bobcat's own step for a scheduled message's time
+    /// counts its delay from the wall clock, not from the host's clock, so this one reads the time the act gave it.
+    /// </summary>
+    [Then("CloseRegistration is scheduled for the tournament's start")]
+    internal void ThenTheCloseIsScheduledForTheStart()
+    {
+        var close = LastAct?.Session?.Scheduled.Envelopes().SingleOrDefault(envelope => envelope.Message is CloseRegistration);
+        SpecAssert.Check("when CloseRegistration is due", close?.ScheduledTime, StartsAt);
     }
 
     [Test]
-    public void Schedules_one_with_a_buy_in()
+    public async Task Schedules_a_tournament()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack
-        // When ScheduleTournament: Thicket, Wildwood Draft, 8 seats, a minimum of 4, a buy-in of 3 of those booster packs
-        // Then TournamentScheduled: Wildwood Draft, 8 seats, a buy-in of 3 Wildwood booster packs
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(seats: 16, minimum: 4, entry: TenDollars));
+
+        ThenEvents(Scheduled(seats: 16, minimum: 4, entry: TenDollars));
+        ThenMessageScheduled(new CloseRegistration(FridayThicketId));
+        ThenTheCloseIsScheduledForTheStart();
     }
 
     [Test]
-    public void Allows_a_free_tournament()
+    public async Task Schedules_one_with_a_buy_in()
     {
-        // Given nothing
-        // When ScheduleTournament: Friday Thicket, a $0.00 cash fee
-        // Then TournamentScheduled: Friday Thicket, a $0.00 cash fee
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPacksStocked(5));
+
+        await WhenInvoked(Schedule(seats: 8, minimum: 4, entry: ThreePacks));
+
+        ThenEvents(Scheduled(seats: 8, minimum: 4, entry: ThreePacks));
     }
 
     [Test]
-    public void Refuses_a_game_the_shop_does_not_sell()
+    public async Task Allows_a_free_tournament()
     {
-        // Given nothing
-        // When ScheduleTournament for the game Driftmoor
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(entry: Entry.CashFee(0.00m)));
+
+        ThenEvents(Scheduled(entry: Entry.CashFee(0.00m)));
     }
 
     [Test]
-    public void Refuses_a_tournament_with_no_name()
+    public async Task Refuses_a_game_the_shop_does_not_sell()
     {
-        // Given nothing
-        // When ScheduleTournament with no name
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule() with { Game = "Driftmoor" });
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_an_entry_fee_under_zero()
+    public async Task Refuses_a_tournament_with_no_name()
     {
-        // Given nothing
-        // When ScheduleTournament with a cash fee of -$1.00
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule() with { Name = "" });
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_buy_in_of_a_sealed_listing_never_stocked()
+    public async Task Refuses_an_entry_that_is_neither_a_fee_nor_a_buy_in()
     {
-        // Given nothing
-        // When ScheduleTournament with a buy-in of 3 Wildwood booster packs, a sealed listing never stocked
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(entry: new Entry(null, null)));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_buy_in_of_another_game()
+    public async Task Refuses_an_entry_fee_under_zero()
     {
-        // Given SealedStocked: Emberhowl, set Ashfall, booster pack
-        // When ScheduleTournament: Thicket, with a buy-in of 3 of those Emberhowl booster packs
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(entry: Entry.CashFee(-1.00m)));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_buy_in_count_under_one()
+    public async Task Refuses_a_buy_in_of_a_sealed_listing_never_stocked()
     {
-        // Given SealedStocked: Thicket, set Wildwood, booster pack
-        // When ScheduleTournament with a buy-in of 0 of those booster packs
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<SealedListing>(WildwoodPack);
+
+        await WhenInvoked(Schedule(entry: ThreePacks));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_fewer_than_two_seats()
+    public async Task Refuses_a_buy_in_of_another_game()
     {
-        // Given nothing
-        // When ScheduleTournament with 1 seat, and a minimum of 1
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(AshfallPack,
+            new SealedStocked(AshfallPack, Games.Emberhowl, "Ashfall", Kind.BoosterPack, 4.50m, 9));
+
+        await WhenInvoked(Schedule(entry: Entry.BuyInOf(AshfallPack, 3)));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_minimum_under_two()
+    public async Task Refuses_a_buy_in_count_under_one()
     {
-        // Given nothing
-        // When ScheduleTournament with 16 seats, and a minimum of 1
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPacksStocked(5));
+
+        await WhenInvoked(Schedule(entry: Entry.BuyInOf(WildwoodPack, 0)));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_minimum_above_the_seats()
+    public async Task Refuses_fewer_than_two_seats()
     {
-        // Given nothing
-        // When ScheduleTournament with 8 seats, and a minimum of 9
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(seats: 1, minimum: 1));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_start_that_has_passed()
+    public async Task Refuses_a_minimum_under_two()
     {
-        // Given nothing, on the clock at 10 AM on 10 December 2026 at the shop
-        // When ScheduleTournament starting at 7:00 PM on 9 December 2026
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(seats: 16, minimum: 1));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_a_tournament_id_already_used()
+    public async Task Refuses_a_minimum_above_the_seats()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // When ScheduleTournament: Emberhowl Sunday, with Friday Thicket's tournament id
-        // Then the command is refused, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule(seats: 8, minimum: 9));
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Answers_over_http()
+    public async Task Refuses_a_start_that_has_passed()
     {
-        // Given nothing
-        // When POST /tournaments with ScheduleTournament: Friday Thicket
-        // Then the answer is 204 No Content, and TournamentScheduled is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Schedule() with { StartsAt = new DateTimeOffset(2026, 12, 10, 1, 0, 0, TimeSpan.Zero) });
+
+        ThenRefusedAndNothingScheduled();
     }
 
     [Test]
-    public void Refuses_over_http_with_its_reason()
+    public async Task Refuses_a_tournament_id_already_used()
     {
-        // Given nothing
-        // When POST /tournaments with ScheduleTournament with no name
-        // Then the answer is 400, with the reason as its detail, and nothing is recorded or scheduled
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Scheduled());
+
+        await WhenInvoked(Schedule() with { Game = Games.Emberhowl, Name = "Emberhowl Sunday" });
+
+        ThenRefusedAndNothingScheduled();
+    }
+
+    [Test]
+    public async Task Answers_over_http()
+    {
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenPosted(Schedule(), "/tournaments");
+
+        ThenResponseIs(204);
+        ThenEvents(Scheduled());
+        ThenMessageScheduled(new CloseRegistration(FridayThicketId));
+    }
+
+    [Test]
+    public async Task Refuses_over_http_with_its_reason()
+    {
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenPosted(Schedule() with { Name = "" }, "/tournaments");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("A tournament needs a name.");
+        ThenNoEvents();
+        ThenNoMessageScheduled<CloseRegistration>();
     }
 }

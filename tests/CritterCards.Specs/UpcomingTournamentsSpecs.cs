@@ -1,54 +1,95 @@
 using Bobcat;
 using Bobcat.TUnit;
 using CritterCards.Tournaments;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// See upcoming tournaments, pending until it is built. Each spec reads the calendar as a clerk does, from GET
-/// /tournaments, which answers 200. The view is kept inline, so its specs read it over its endpoint with WhenReading,
-/// not with ThenReadModel, which on the specs' host waits on today's sales' async projection.
+/// See upcoming tournaments runs on the shop's host, in Bobcat's step vocabulary. Each spec arranges tournaments'
+/// events and reads the calendar as a clerk does, from the endpoint GET /tournaments, which answers 200. The view is
+/// kept by an inline projection, so it is up to date as soon as the events are saved; its specs read it over its
+/// endpoint, not with ThenReadModel, which on the specs' host waits on today's sales' async projection.
 /// </summary>
-[BobcatFeature("See upcoming tournaments"), BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+[BobcatFeature("See upcoming tournaments"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(UpcomingTournament), Chapter = "In-store events")]
-public class UpcomingTournamentsSpecs
+[NotInParallel(SpecStore.NotInParallelKey)]
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class UpcomingTournamentsSpecs(ShopHost shop) : ShopSpec(shop)
 {
+    private static readonly Guid EmberhowlSundayId = new("b3e1f7a2-9c4d-4e58-a6b0-7d2f1c8e5a94");
+
+    /// <summary>1:00 PM on Sunday 20 December 2026 at the shop.</summary>
+    private static readonly DateTimeOffset SundayAfternoon = new(2026, 12, 20, 19, 0, 0, TimeSpan.Zero);
+
+    private static TournamentScheduled EmberhowlSunday() =>
+        new(EmberhowlSundayId, Games.Emberhowl, "Emberhowl Sunday", SundayAfternoon, 12, 4, TenDollars, ShopHost.Now);
+
+    /// <summary>The calendar lists these tournaments, each by its name, in this order, and no others.</summary>
+    [Then("the calendar lists, in this order, {names}")]
+    internal void ThenTheCalendarListsInOrder(UpcomingTournament[]? calendar, params string[] names) =>
+        SpecAssert.Check(
+            "the tournaments, in order",
+            string.Join(", ", (calendar ?? []).Select(tournament => tournament.Name)),
+            string.Join(", ", names));
+
     [Test]
-    public void Lists_each_tournament_open_for_registration()
+    public async Task Lists_each_tournament_open_for_registration()
     {
-        // Given TournamentScheduled: Thicket, Friday Thicket, starting 18 December 2026 at 7:00 PM, 16 seats, a $10.00 cash fee
-        // And PlayerRegistered for Friday Thicket twice
-        // When GET /tournaments
-        // Then it lists Friday Thicket, 18 December at 7:00 PM, a $10.00 cash fee, 16 seats, 2 taken, 14 left
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            Scheduled(seats: 16, entry: TenDollars), Registered(0), Registered(1));
+
+        var calendar = await WhenReading<UpcomingTournament[]>("/tournaments");
+
+        ThenResponseIs(200);
+        ThenMatches(calendar, new[]
+        {
+            new UpcomingTournament(FridayThicketId, Games.Thicket, "Friday Thicket", StartsAt, TenDollars, 16, 2),
+        });
+        ThenMatches(calendar?.Single().SeatsLeft, 14);
     }
 
     [Test]
-    public void Lists_them_by_start()
+    public async Task Lists_them_by_start()
     {
-        // Given TournamentScheduled: Emberhowl Sunday, starting 20 December 2026
-        // And TournamentScheduled: Friday Thicket, starting 18 December 2026
-        // When GET /tournaments
-        // Then it lists Friday Thicket first, then Emberhowl Sunday
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(EmberhowlSundayId, EmberhowlSunday());
+        await GivenEventsOn<Tournament>(FridayThicketId, Scheduled());
+
+        var calendar = await WhenReading<UpcomingTournament[]>("/tournaments");
+
+        ThenTheCalendarListsInOrder(calendar, "Friday Thicket", "Emberhowl Sunday");
     }
 
     [Test]
-    public void Leaves_out_a_tournament_once_registration_closes()
+    public async Task Leaves_out_a_tournament_once_registration_closes()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // And RegistrationClosed for Friday Thicket
-        // When GET /tournaments
-        // Then it lists none
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            Scheduled(minimum: 2), Registered(0), Registered(1), new RegistrationClosed(FridayThicketId, 2, StartsAt));
+
+        var calendar = await WhenReading<UpcomingTournament[]>("/tournaments");
+
+        ThenMatches(calendar, Array.Empty<UpcomingTournament>());
     }
 
     [Test]
-    public void Lists_none_when_none_are_scheduled()
+    public async Task Leaves_out_a_tournament_called_off()
     {
-        // Given nothing
-        // When GET /tournaments
-        // Then it answers an empty list
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            Scheduled(minimum: 4), Registered(0), new TournamentDidNotFire(FridayThicketId, 1, 10.00m, StartsAt));
+
+        var calendar = await WhenReading<UpcomingTournament[]>("/tournaments");
+
+        ThenMatches(calendar, Array.Empty<UpcomingTournament>());
+    }
+
+    [Test]
+    public async Task Lists_none_when_none_are_scheduled()
+    {
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        var calendar = await WhenReading<UpcomingTournament[]>("/tournaments");
+
+        ThenResponseIs(200);
+        ThenMatches(calendar, Array.Empty<UpcomingTournament>());
     }
 }

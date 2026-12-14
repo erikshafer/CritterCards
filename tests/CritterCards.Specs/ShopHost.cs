@@ -10,9 +10,11 @@ namespace CritterCards.Specs;
 
 /// <summary>
 /// The shop's host as the specs run it: started once per spec run with Alba, on the PostgreSQL container SpecStore
-/// starts, with a clock stopped at Now. Wolverine runs as a mediator only, with no external transports: it keeps no
-/// inbox or outbox and starts no agents, so the host runs no async daemon. The specs of today's sales run their own,
-/// and two daemons on one store would race on its progress.
+/// starts, with a clock stopped at Now. Wolverine runs in solo mode, with no external transports. It keeps its message
+/// store in PostgreSQL, so a handler can schedule a message for later, as scheduling a tournament schedules the close
+/// of its registration. Solo mode also starts the agents a node runs, so the host runs Marten's async daemon for today's
+/// sales; the specs of today's sales catch it up rather than run a daemon of their own, since two on one store would
+/// race on its progress.
 /// </summary>
 public sealed class ShopHost : IAsyncInitializer, IAsyncDisposable
 {
@@ -33,7 +35,7 @@ public sealed class ShopHost : IAsyncInitializer, IAsyncDisposable
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(new FixedClock(Now));
                 services.DisableAllExternalWolverineTransports();
-                services.ConfigureWolverine(options => options.Durability.Mode = DurabilityMode.MediatorOnly);
+                services.RunWolverineInSoloMode();
             });
         });
     }

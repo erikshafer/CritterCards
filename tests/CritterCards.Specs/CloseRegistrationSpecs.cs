@@ -1,68 +1,112 @@
 using Bobcat;
 using Bobcat.TUnit;
+using CritterCards.Sealed;
 using CritterCards.Tournaments;
+using Marten;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// Close registration, pending until it is built. Nobody sends CloseRegistration but the shop itself, as a scheduled
-/// message at the start, so it has no HTTP spec; that it is scheduled is slice 12's spec. How these specs deliver it
-/// on the specs' host, which runs Wolverine as a mediator only, is the build's to settle.
+/// Close registration runs on the shop's host, in Bobcat's step vocabulary. Nobody sends CloseRegistration but the
+/// shop itself, as a message scheduled for the start, so it has no HTTP spec. Each spec but the last sends it through
+/// Wolverine as a message; the last schedules a tournament and runs the message it scheduled, as the start would.
 /// </summary>
-[BobcatFeature("Close registration"), BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+[BobcatFeature("Close registration"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(CloseRegistration), Chapter = "In-store events")]
-public class CloseRegistrationSpecs
+[NotInParallel(SpecStore.NotInParallelKey)]
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class CloseRegistrationSpecs(ShopHost shop) : ShopSpec(shop)
 {
-    [Test]
-    public void Closes_registration_at_the_start()
+    private static CloseRegistration Close(Guid? tournamentId = null) => new(tournamentId ?? FridayThicketId);
+
+    /// <summary>The calendar, as the store keeps it, no longer lists the tournament.</summary>
+    [Then("the calendar no longer lists {tournamentId}")]
+    internal async Task ThenTheCalendarNoLongerLists(Guid tournamentId)
     {
-        // Given TournamentScheduled: Friday Thicket, a minimum of 4 to fire
-        // And PlayerRegistered for Friday Thicket 5 times
-        // When CloseRegistration for Friday Thicket arrives
-        // Then RegistrationClosed for Friday Thicket: 5 players
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await using var session = SpecStore.Store.QuerySession();
+        SpecAssert.Check("the tournament on the calendar", await session.LoadAsync<UpcomingTournament>(tournamentId), null);
     }
 
     [Test]
-    public void Calls_off_a_tournament_short_of_its_minimum()
+    public async Task Closes_registration_at_the_start()
     {
-        // Given TournamentScheduled: Friday Thicket, a minimum of 4 to fire, a $10.00 cash fee
-        // And PlayerRegistered for Friday Thicket 3 times, each with a $10.00 cash fee paid
-        // When CloseRegistration for Friday Thicket arrives
-        // Then TournamentDidNotFire for Friday Thicket: 3 players, $30.00 in cash fees refunded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, [Scheduled(minimum: 4), .. RegisteredFirst(5)]);
+
+        await WhenInvoked(Close());
+
+        ThenEvents(new RegistrationClosed(FridayThicketId, 5, ShopHost.Now));
+        await ThenTheCalendarNoLongerLists(FridayThicketId);
     }
 
     [Test]
-    public void Refunds_nothing_for_a_buy_in()
+    public async Task Calls_off_a_tournament_short_of_its_minimum()
     {
-        // Given TournamentScheduled: Wildwood Draft, a minimum of 4 to fire, a buy-in of 3 Wildwood booster packs
-        // And PlayerRegistered for Wildwood Draft 3 times, each with that buy-in paid
-        // When CloseRegistration for Wildwood Draft arrives
-        // Then TournamentDidNotFire for Wildwood Draft: 3 players, $0.00 in cash fees refunded
-        // And nothing is recorded on the Wildwood booster pack listing: each player keeps the product
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [Scheduled(minimum: 4, entry: TenDollars), .. RegisteredFirst(3, entry: TenDollars)]);
+
+        await WhenInvoked(Close());
+
+        ThenEvents(new TournamentDidNotFire(FridayThicketId, 3, 30.00m, ShopHost.Now));
+        await ThenTheCalendarNoLongerLists(FridayThicketId);
     }
 
     [Test]
-    public void Does_nothing_the_second_time()
+    public async Task Refunds_nothing_for_a_buy_in()
     {
-        // Given TournamentScheduled: Friday Thicket
-        // And PlayerRegistered for Friday Thicket 5 times
-        // And RegistrationClosed for Friday Thicket: 5 players
-        // When CloseRegistration for Friday Thicket arrives again
-        // Then nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<SealedListing>(WildwoodPack, WildwoodPacksStocked(5));
+        await GivenEventsOn<Tournament>(WildwoodDraftId,
+            [WildwoodDraft(minimum: 4), .. RegisteredFirst(3, WildwoodDraftId, ThreePacks)]);
+
+        await WhenInvoked(Close(WildwoodDraftId));
+
+        ThenEvents(new TournamentDidNotFire(WildwoodDraftId, 3, 0.00m, ShopHost.Now));
+        await ThenAggregate<SealedListing>(WildwoodPack, Specify<SealedListing>().With(listing => listing.OnHand, 5));
     }
 
     [Test]
-    public void Does_nothing_after_a_tournament_did_not_fire()
+    public async Task Does_nothing_the_second_time()
     {
-        // Given TournamentScheduled: Friday Thicket, a minimum of 4 to fire
-        // And PlayerRegistered for Friday Thicket 3 times
-        // And TournamentDidNotFire for Friday Thicket
-        // When CloseRegistration for Friday Thicket arrives again
-        // Then nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [Scheduled(), .. RegisteredFirst(5), new RegistrationClosed(FridayThicketId, 5, StartsAt)]);
+
+        await WhenInvoked(Close());
+
+        ThenTheActSucceeded();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Does_nothing_after_a_tournament_did_not_fire()
+    {
+        await GivenEvents<Tournament>(FridayThicketId,
+            [Scheduled(minimum: 4), .. RegisteredFirst(3), new TournamentDidNotFire(FridayThicketId, 3, 30.00m, StartsAt)]);
+
+        await WhenInvoked(Close());
+
+        ThenTheActSucceeded();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Counts_a_registration_saved_as_registration_closes()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, [Scheduled(minimum: 4), .. RegisteredFirst(3)]);
+
+        await using (await AnotherClerk.Records<Tournament>(FridayThicketId, Registered(3)))
+            await WhenInvoked(Close());
+
+        ThenEvents(new RegistrationClosed(FridayThicketId, 4, ShopHost.Now));
+    }
+
+    [Test]
+    public async Task Closes_when_the_scheduled_close_arrives()
+    {
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+        await WhenInvoked(Schedule(minimum: 2));
+
+        await WhenScheduledMessagesAreExecuted();
+
+        ThenEvents(new TournamentDidNotFire(FridayThicketId, 0, 0.00m, ShopHost.Now));
     }
 }
