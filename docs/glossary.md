@@ -4,7 +4,7 @@
 - **Aggregate handler workflow.** Wolverine's way of writing a handler that changes one stream, also called the decider pattern: Wolverine loads the stream's aggregate, the handler decides from it and the command which events to append, or refuses, and Wolverine appends them and saves. Erik prefers it wherever a slice's shape fits.
 - **Alba.** The JasperFx library for testing an ASP.NET Core app through its HTTP endpoints. The specs start the shop's host with it, once per spec run, and post to its endpoints.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
-- **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host, but not in the specs' host. Today's sales' specs run their own until it has caught up.
+- **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host, and in the specs' host too. Today's sales' specs stop the host's daemon, then run their own until it has caught up.
 - **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
 - **Automation.** A step the shop takes by itself, with no clerk, at a time or on an event. Drawn on the canvas as a gray shape. Close registration is one, run by a scheduled message.
 - **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
@@ -34,6 +34,7 @@
 - **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
 - **Customer id.** The id a customer's store credit is kept under, and a player is known by in a tournament's events. It is a name-based UUID derived from the digits of the customer's phone number, in a namespace of its own, so the same phone always gives the same id however it is written, and the events hold only the id.
 - **Cut list.** The parked items, each with its trigger, kept in `docs/cut-list.md`.
+- **Dead letter queue.** Where Wolverine puts a message it has given up on, in its message store, so that it can be seen and tried again, as CritterWatch shows it. A message whose handler still cannot take a stream's lock after its retries goes there.
 - **Deadlock.** Two saves each waiting for a lock the other holds. PostgreSQL breaks it after about a second by failing one of them.
 - **Debug build.** A build made for running and testing on a developer's machine, the default for `dotnet build` and `dotnet test`. The specs and CI build in Debug.
 - **Declared.** The second stage of a slice: it is in code, with its specs pending.
@@ -43,7 +44,7 @@
 - **Document.** A record Marten keeps in PostgreSQL as JSON, such as a `ShelfListing`. A view is kept as documents.
 - **Drop.** A player leaving a tournament between rounds. There is no refund; the player is left out of later pairings, still ranked on the results they played, and paid on the match points they earned.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
-- **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop sends no messages on, so the host does not set them; they are parked on the cut list with the Release build.
+- **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop's host sets one of them, `AlwaysMakeScheduledMessagesDurable`, which keeps a scheduled message in the message store; the rest are parked on the cut list with the Release build.
 - **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
 - **Endpoint.** An HTTP route the shop's host answers, such as `POST /trade-ins/cash`. Wolverine.HTTP builds it from a handler.
 - **Entry.** What a player pays to enter a tournament: a cash fee, or a buy-in. A fee of $0.00 is a free tournament.
@@ -69,7 +70,7 @@
 - **Handler.** The code that takes one command and either refuses it or appends its events.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
 - **Holding period.** A time some cities and states make a shop keep goods it bought from the public before it resells them. Parked on the cut list, with the other rules on buying from customers.
-- **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba, as a mediator only.
+- **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba, in solo mode.
 - **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
 - **Identity map.** The session's memory of what it has loaded, by id. With `UseIdentityMapForAggregates`, an aggregate a handler fetches for writing is kept there, and the inline projection that keeps it starts from it at the save instead of loading it again. It is safe only while no handler changes an aggregate it fetched.
 - **Image.** What Docker starts a container from, named by a tag such as `postgres:19.0`. A tag written in the repo is a pin.
@@ -81,6 +82,7 @@
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
+- **Lock timeout.** The wait for a stream's lock running out, after about 31 seconds on the shop's PostgreSQL, with `StreamLockedException`. A message handler is then tried again by the retry policy; an HTTP endpoint answers with Wolverine's concurrency middleware.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
 - **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges: a pass's pull request or a handoff's, after its merge verdict, on Erik's yes that names the pull request.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
@@ -88,8 +90,9 @@
 - **Match.** Two players meeting at one table in one round, best of three games.
 - **Match points.** What a player earns in a tournament's matches: 3 for a win, a bye included, and 1 for a draw. Players are ranked by them, and a cash-fee tournament's prizes are shared in proportion to them.
 - **Match slip.** The slip a table fills in after its match: the games each player won, a best-of-three score of 2-0, 2-1 or 1-0 for a win, or 1-1 or 0-0 for a draw.
-- **Mediator only.** Wolverine run only to handle messages in process: it keeps no inbox or outbox and starts no agents, so it runs no async daemon. The specs' host runs as one, so that it does not race the daemon today's sales' specs run.
+- **Mediator only.** Wolverine run only to handle messages in process: it keeps no inbox or outbox and starts no agents, so it runs no async daemon, and it refuses to schedule a message. The specs' host ran as one until box 5, pass 1.
 - **Message.** A command or event that Wolverine carries to its handler. Chapter 3's specs send their commands as one.
+- **Message store.** The tables in PostgreSQL where Wolverine keeps the messages it has yet to handle or send, scheduled messages among them, and its dead letter queue.
 - **Minimum to fire.** The fewest players a tournament needs to go ahead, at least 2 and no more than its seats. Under it, the tournament did not fire.
 - **Model invocation.** Claude loading a skill by its own choice, because a request seems to match it. `disable-model-invocation: true` turns it off.
 - **Modelled.** The first stage of a slice: it is on the canvas.
@@ -121,6 +124,7 @@
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
 - **Retrospective.** A short look back at a box, a pass or a slice, held in a thread, in chat, and written down as one file under `docs/retros/`.
 - **Round.** One pass of pairings in a tournament, every player still in it at a table or on the bye. A tournament has enough rounds to leave one player unbeaten: up to 4 players, 2; up to 8, 3; up to 16, 4.
+- **Retry policy.** A Wolverine rule for a message handler that throws a given exception: try the message again, after the waits it names, and then give up and move it to the dead letter queue.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Scheduled message.** A Wolverine message sent to be handled at a set time, not at once. Scheduling a tournament schedules CloseRegistration for its start.
@@ -138,7 +142,7 @@
 - **Skill.** A folder of instructions, with a `SKILL.md`, that Claude can load to do one kind of task.
 - **Skills log.** A table of every skill a thread ran, one row for each run: the time in UTC, the skill, what it was run over, what it changed and what it found. A handoff keeps the log of the thread that wrote it, and a report the log of its pass.
 - **Slice.** One unit of the Event Model that is specified, built and checked by itself. Its exact shape is set in the modelling session.
-- **Solo mode.** Wolverine run as the only copy of the shop, so it takes no lock to decide which copy runs the async daemon.
+- **Solo mode.** Wolverine run as the only copy of the shop, so it takes no lock to decide which copy runs the async daemon. The specs' host runs in it.
 - **Spec.** A test, written before the code, that states what a slice must do.
 - **Spend.** What a step costs, in seven currencies: wall-clock time, compute, Erik's attention, context and tokens, the record (what gets written to the repo), scope, and account usage (what it draws from the Claude plan).
 - **Stack.** The singles a customer brings to the counter to trade in.
