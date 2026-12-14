@@ -1,108 +1,171 @@
 using Bobcat;
 using Bobcat.TUnit;
 using CritterCards.Tournaments;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// Report a match, pending until it is built. A match slip carries a best-of-three score, the table's first player
-/// first: 2-0, 2-1 or 1-0 for a win, 1-1 or 0-0 for a draw. In these specs, round 1's table 1 is Robin, first, and Sam.
+/// Report a match runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through Wolverine,
+/// as a message, and the last two post it to the HTTP endpoint. A match slip carries a best-of-three score, the table's
+/// first player first: 2-0, 2-1 or 1-0 for a win, 1-1 or 0-0 for a draw. In these specs, round 1's table 1 is Robin,
+/// first, and Sam.
 /// </summary>
-[BobcatFeature("Report a match"), BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+[BobcatFeature("Report a match"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(ReportMatch), Chapter = "In-store events")]
-public class ReportMatchSpecs
+[NotInParallel(SpecStore.NotInParallelKey)]
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class ReportMatchSpecs(ShopHost shop) : ShopSpec(shop)
 {
-    [Test]
-    public void Reports_a_win()
+    private static ReportMatch Report(int round, int table, int firstPlayerGames, int secondPlayerGames) =>
+        new(FridayThicketId, round, table, firstPlayerGames, secondPlayerGames);
+
+    private static object[] RoundOnePaired() => [.. Underway(4), Paired(1, (Robin, Sam), (Alex, Jordan))];
+
+    /// <summary>The tournament, as its events stand, has a result for these tables of a round, and no others.</summary>
+    [Then("round {round} of {tournamentId} has results for tables {tables}")]
+    internal async Task ThenTheRoundHasResultsFor(Guid tournamentId, int round, params int[] tables)
     {
-        // Given Friday Thicket with Robin, Sam, Alex and Jordan registered and registration closed
-        // And RoundPaired: round 1, table 1 Robin and Sam, table 2 Alex and Jordan
-        // When ReportMatch: Friday Thicket, round 1, table 1, 2-1
-        // Then MatchReported: round 1, table 1, 2-1, so Robin wins
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await using var session = SpecStore.Store.QuerySession();
+        var tournament = await session.Events.AggregateStreamAsync<Tournament>(tournamentId);
+        SpecAssert.Check(
+            "the tables with a result",
+            string.Join(", ", tournament?.Rounds[round - 1].Results.Keys.Order() ?? Enumerable.Empty<int>()),
+            string.Join(", ", tables));
     }
 
     [Test]
-    public void Reports_a_draw()
+    public async Task Reports_a_win()
     {
-        // Given Friday Thicket with round 1 paired, table 1 Robin and Sam
-        // When ReportMatch: Friday Thicket, round 1, table 1, 1-1
-        // Then MatchReported: round 1, table 1, 1-1, a draw
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenInvoked(Report(1, 1, 2, 1));
+
+        ThenEvents(Reported(1, 1, 2, 1));
     }
 
     [Test]
-    public void Corrects_a_result_before_the_next_round()
+    public async Task Reports_a_draw()
     {
-        // Given Friday Thicket with round 1 paired, table 1 Robin and Sam
-        // And MatchReported: round 1, table 1, 2-1, so Robin wins
-        // When ReportMatch: Friday Thicket, round 1, table 1, 1-2
-        // Then MatchCorrected: round 1, table 1, 1-2, so Sam wins
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenInvoked(Report(1, 1, 1, 1));
+
+        ThenEvents(Reported(1, 1, 1, 1));
     }
 
     [Test]
-    public void Refuses_a_round_not_paired()
+    public async Task Corrects_a_result_before_the_next_round()
     {
-        // Given Friday Thicket with 4 players registered and registration closed, no round paired
-        // When ReportMatch: Friday Thicket, round 1, table 1, 2-0
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, [.. RoundOnePaired(), Reported(1, 1, 2, 1)]);
+
+        await WhenInvoked(Report(1, 1, 1, 2));
+
+        ThenEvents(Corrected(1, 1, 1, 2));
     }
 
     [Test]
-    public void Refuses_a_table_not_in_the_round()
+    public async Task Records_two_tables_reported_at_once()
     {
-        // Given Friday Thicket with round 1 paired, two tables
-        // When ReportMatch: Friday Thicket, round 1, table 3, 2-0
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await using (await AnotherClerk.Records<Tournament>(FridayThicketId, Reported(1, 2, 2, 1)))
+            await WhenInvoked(Report(1, 1, 2, 0));
+
+        ThenEvents(Reported(1, 1, 2, 0));
+        await ThenTheRoundHasResultsFor(FridayThicketId, 1, 1, 2);
     }
 
     [Test]
-    public void Refuses_a_table_whose_next_round_is_already_paired()
+    public async Task Refuses_a_round_not_paired()
     {
-        // Given Friday Thicket with round 1 paired and reported
-        // And RoundPaired: round 2
-        // When ReportMatch: Friday Thicket, round 1, table 1, 0-2
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, Underway(4));
+
+        await WhenInvoked(Report(1, 1, 2, 0));
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_a_score_no_best_of_three_match_ends_on()
+    public async Task Refuses_a_table_not_in_the_round()
     {
-        // Given Friday Thicket with round 1 paired, table 1 Robin and Sam
-        // When ReportMatch: Friday Thicket, round 1, table 1, 3-0
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenInvoked(Report(1, 3, 2, 0));
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_a_tournament_already_finished()
+    public async Task Refuses_a_table_whose_next_round_is_already_paired()
     {
-        // Given Friday Thicket with 4 players, both rounds paired and reported
-        // And TournamentFinished for Friday Thicket
-        // When ReportMatch: Friday Thicket, round 2, table 1, 2-0
-        // Then the command is refused, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. RoundOnePaired(), Reported(1, 1, 2, 0), Reported(1, 2, 2, 1),
+            Paired(2, (Robin, Alex), (Jordan, Sam)),
+        ]);
+
+        await WhenInvoked(Report(1, 1, 0, 2));
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Answers_over_http()
+    public async Task Refuses_a_score_no_best_of_three_match_ends_on()
     {
-        // Given Friday Thicket with round 1 paired, table 1 Robin and Sam
-        // When POST /tournaments/matches with ReportMatch: Friday Thicket, round 1, table 1, 2-1
-        // Then the answer is 204 No Content, and MatchReported is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenInvoked(Report(1, 1, 3, 0));
+
+        ThenCommandRefused();
+        ThenNoEvents();
     }
 
     [Test]
-    public void Refuses_over_http_with_its_reason()
+    public async Task Refuses_a_tournament_already_finished()
     {
-        // Given Friday Thicket with round 1 paired, table 1 Robin and Sam
-        // When POST /tournaments/matches with ReportMatch: Friday Thicket, round 1, table 1, 3-0
-        // Then the answer is 400, with the reason as its detail, and nothing is recorded
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, [.. BothRoundsPlayed(), Finished()]);
+
+        await WhenInvoked(Report(2, 1, 2, 0));
+
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_a_tournament_never_scheduled()
+    {
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenInvoked(Report(1, 1, 2, 0));
+
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Answers_over_http()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenPosted(Report(1, 1, 2, 1), "/tournaments/matches");
+
+        ThenResponseIs(204);
+        ThenEvents(Reported(1, 1, 2, 1));
+    }
+
+    [Test]
+    public async Task Refuses_over_http_with_its_reason()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenPosted(Report(1, 1, 3, 0), "/tournaments/matches");
+
+        ThenResponseIs(400);
+        ThenRefusedWith("A match slip's score is 2-0, 2-1 or 1-0 either way for a win, or 1-1 or 0-0 for a draw.");
+        ThenNoEvents();
     }
 }

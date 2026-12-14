@@ -1,68 +1,122 @@
 using Bobcat;
 using Bobcat.TUnit;
 using CritterCards.Tournaments;
+using static CritterCards.Specs.FridayNight;
 
 namespace CritterCards.Specs;
 
 /// <summary>
-/// See the pairings and standings, pending until it is built. Each spec reads a tournament's standings as a clerk does,
-/// from GET /tournaments/{id}/standings, which answers 200 unless it says otherwise. The view is kept inline, so its
-/// specs read it over its endpoint with WhenReading, not with ThenReadModel, which on the specs' host waits on today's
-/// sales' async projection.
+/// See the pairings and standings runs on the shop's host, in Bobcat's step vocabulary. Each spec arranges a
+/// tournament's events and reads its standings as a clerk does, from GET /tournaments/{id}/standings, which answers 200
+/// unless it says otherwise. The standings are read from the tournament's events as they stand, ranked as the next
+/// round is paired: by match points, then opponents' match-win share, each opponent's floored at 33%, then game-win
+/// share, then opponents' game-win share, then earlier registration. Each share is shown, and ranked by, to four places.
 /// </summary>
-[BobcatFeature("See the pairings and standings"), BobcatScenario(Lifecycle = Lifecycle.Acceptance)]
+[BobcatFeature("See the pairings and standings"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(Standings), Chapter = "In-store events")]
-public class StandingsSpecs
+[NotInParallel(SpecStore.NotInParallelKey)]
+[ClassDataSource<ShopHost>(Shared = SharedType.PerTestSession)]
+public class StandingsSpecs(ShopHost shop) : ShopSpec(shop)
 {
+    private static PlayerStanding NoMatchesYet(int player) => new(Id(player), Players[player].Name, 0, 0, 0, 0, 0m, 0m, 0m, false);
+
+    /// <summary>The standings rank these players, each by name and match points, in this order, and no others.</summary>
+    [Then("the standings rank, in this order, {players}")]
+    internal void ThenTheStandingsRank(Standings? standings, params string[] players) =>
+        SpecAssert.Check(
+            "the players, in order, with their match points",
+            string.Join(", ", (standings?.Players ?? []).Select(player => $"{player.Name} {player.MatchPoints}")),
+            string.Join(", ", players));
+
     [Test]
-    public void Shows_this_rounds_tables()
+    public async Task Shows_this_rounds_tables()
     {
-        // Given Friday Thicket with Robin, Sam, Alex and Jordan registered and registration closed
-        // And RoundPaired: round 1, table 1 Robin and Sam, table 2 Alex and Jordan
-        // When GET /tournaments/{id}/standings for Friday Thicket
-        // Then it shows round 1: table 1 Robin and Sam, table 2 Alex and Jordan, by the players' names, none reported
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId, [.. Underway(4), Paired(1, (Robin, Sam), (Alex, Jordan))]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenResponseIs(200);
+        ThenMatches(standings, new Standings(
+            FridayThicketId,
+            1,
+            [NoMatchesYet(Robin), NoMatchesYet(Sam), NoMatchesYet(Alex), NoMatchesYet(Jordan)],
+            [new StandingsTable(1, "Robin", "Sam", null, null), new StandingsTable(2, "Alex", "Jordan", null, null)],
+            null));
     }
 
     [Test]
-    public void Ranks_players_by_match_points()
+    public async Task Ranks_players_by_match_points()
     {
-        // Given Friday Thicket with Robin, Sam, Alex and Jordan registered and registration closed
-        // And RoundPaired: round 1, table 1 Robin and Sam, table 2 Alex and Jordan
-        // And MatchReported: round 1, table 1, Robin wins 2-0
-        // And MatchReported: round 1, table 2, 1-1, a draw
-        // When GET /tournaments/{id}/standings for Friday Thicket
-        // Then it ranks Robin with 3 match points, then Alex and Jordan with 1 each, then Sam with 0
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [.. Underway(4), Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 1, 1)]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenTheStandingsRank(standings, "Robin 3", "Alex 1", "Jordan 1", "Sam 0");
     }
 
     [Test]
-    public void Breaks_ties_by_opponents_match_win_then_game_win()
+    public async Task Ranks_on_a_corrected_result()
     {
-        // Given Friday Thicket with two players level on match points after round 2,
-        //   one of whom met opponents with a better match-win share
-        // When GET /tournaments/{id}/standings for Friday Thicket
-        // Then the player whose opponents won more comes first;
-        //   and where opponents' match-win shares are level too, the player with the better game-win share comes first
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(4), Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 1), Corrected(1, 1, 1, 2),
+        ]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenTheStandingsRank(standings, "Sam 3", "Robin 0", "Alex 0", "Jordan 0");
+        ThenMatches(standings?.Tables.FirstOrDefault(), new StandingsTable(1, "Robin", "Sam", 1, 2));
     }
 
     [Test]
-    public void Counts_a_bye_as_a_match_won_2_0()
+    public async Task Breaks_ties_by_opponents_match_win_then_game_win()
     {
-        // Given Friday Thicket with Robin, Sam, Alex, Jordan and Casey registered and registration closed
-        // And RoundPaired: round 1, two tables, and Casey on the bye
-        // When GET /tournaments/{id}/standings for Friday Thicket
-        // Then Casey shows 3 match points, a record of 1-0-0, and games won 2-0
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        // Jordan and Casey have 6 match points each: Jordan's opponents won more, though Casey won more of their
+        // games. Sam and Alex have 3 each, and Morgan and Robin none, with opponents level on match-win share, so
+        // game-win share ranks them, though Alex's and Robin's opponents won more of their games.
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(6),
+            Paired(1, (Robin, Sam), (Alex, Jordan), (Casey, Morgan)),
+            Reported(1, 1, 0, 1), Reported(1, 2, 0, 2), Reported(1, 3, 1, 0),
+            Paired(2, (Sam, Jordan), (Casey, Robin), (Alex, Morgan)),
+            Reported(2, 1, 1, 2), Reported(2, 2, 1, 0), Reported(2, 3, 2, 1),
+        ]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenTheStandingsRank(standings, "Jordan 6", "Casey 6", "Sam 3", "Alex 3", "Morgan 0", "Robin 0");
+        ThenMatches(standings?.Players.ToArray(), new[]
+        {
+            new PlayerStanding(Id(Jordan), "Jordan", 6, 2, 0, 0, 0.5m, 0.8m, 0.45m, false),
+            new PlayerStanding(Id(Casey), "Casey", 6, 2, 0, 0, 0.33m, 1m, 0.125m, false),
+            new PlayerStanding(Id(Sam), "Sam", 3, 1, 1, 0, 0.665m, 0.5m, 0.4m, false),
+            new PlayerStanding(Id(Alex), "Alex", 3, 1, 1, 0, 0.665m, 0.4m, 0.525m, false),
+            new PlayerStanding(Id(Morgan), "Morgan", 0, 0, 2, 0, 0.75m, 0.25m, 0.7m, false),
+            new PlayerStanding(Id(Robin), "Robin", 0, 0, 2, 0, 0.75m, 0m, 0.75m, false),
+        });
     }
 
     [Test]
-    public void Answers_404_for_a_tournament_never_scheduled()
+    public async Task Counts_a_bye_as_a_match_won_2_0()
     {
-        // Given nothing
-        // When GET /tournaments/{id}/standings for a tournament never scheduled
-        // Then the answer is 404 Not Found
-        throw new NotImplementedException("Pending: declared before the behaviour it describes.");
+        await GivenEvents<Tournament>(FridayThicketId,
+            [.. Underway(5), PairedWithBye(1, Casey, (Robin, Sam), (Alex, Jordan))]);
+
+        var standings = await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenMatches(standings?.Bye, "Casey");
+        ThenMatches(standings?.Players.FirstOrDefault(), new PlayerStanding(Id(Casey), "Casey", 3, 1, 0, 0, 0m, 1m, 0m, false));
+    }
+
+    [Test]
+    public async Task Answers_404_for_a_tournament_never_scheduled()
+    {
+        await GivenNoEventsFor<Tournament>(FridayThicketId);
+
+        await WhenReading<Standings>("/tournaments/{id}/standings", FridayThicketId);
+
+        ThenNotFound();
     }
 }
