@@ -22,6 +22,7 @@ This file holds only what is always true. Everything else is under `docs/`. Read
 | `docs/glossary.md` | Every term a rule, a handoff or a skill uses |
 | `docs/tooling-triggers.md` | Tools not yet built or adopted, each with its trigger |
 | `docs/handoffs/` | Frozen handoffs and their reports |
+| `docs/retros/` | One file for each retrospective |
 
 ## Decisions
 

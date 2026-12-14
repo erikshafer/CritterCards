@@ -119,7 +119,7 @@
 - **Release build.** A build made for shipping. Running the shop's host in one is parked on the cut list.
 - **Remote Control.** A Claude session that runs on Erik's own PC, with his tools and files, rather than in the cloud.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
-- **Retrospective.** A short look back at a box or a slice, held in a thread, in chat only.
+- **Retrospective.** A short look back at a box, a pass or a slice, held in a thread, in chat, and written down as one file under `docs/retros/`.
 - **Round.** One pass of pairings in a tournament, every player still in it at a table or on the bye. A tournament has enough rounds to leave one player unbeaten: up to 4 players, 2; up to 8, 3; up to 16, 4.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.

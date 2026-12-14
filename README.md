@@ -76,6 +76,7 @@ Sixty-two specs in all. A refused command records nothing and gives its reason, 
 | [`docs/cut-list.md`](docs/cut-list.md) | What was parked, each with the trigger that would bring it back |
 | [`docs/tooling-triggers.md`](docs/tooling-triggers.md) | Tools not built, each with its trigger |
 | [`docs/handoffs`](docs/handoffs) | The frozen instructions each build pass worked from, and its report |
+| [`docs/retros`](docs/retros) | One file for each retrospective: what went well, what it taught and what to watch |
 | [`docs/brief`](docs/brief) | One page for each of the closed Critter Stack projects CritterCards drew on: domain facts, then past design choices |
 | [`scripts`](scripts) | Two single-file C# scripts, run with `dotnet run`: the NuGet check and the state-page rewrite |
 | [`Directory.Packages.props`](Directory.Packages.props) | Every package version, pinned in one place |
