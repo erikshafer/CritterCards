@@ -7,12 +7,12 @@
 Box 6 is open, the last of v2's three, in three sessions, ruled on 2026-12-15. V2 reached its exit that day, with every slice on Wolverine, each command with an HTTP endpoint, chapter 4 run end to end and all 195 specs green at `bde181f`, and box 6 readies CritterCards to be made public. Its deliverable is the repo ready to go public, and its good states, cut from the bottom, are:
 
 1. The public-release files on `main`: the README rewritten for v2, CI on every push to `main`, `SECURITY.md`, `CONTRIBUTING.md`, the Code of Conduct and two issue forms. Met by box 6's first pull request.
-2. The four gaps box 5 left, in the open items below, closed in one pass on Erik's PC, with every spec green.
+2. The four gaps box 5 left, closed in one pass on Erik's PC, with every spec green. Met by box 6, pass 1.
 3. Each chapter's Event Model in `docs/`. Met by pull request 54: each chapter drawn in `docs/event-model/` from a snapshot of the canvas, and the whole model on the README.
 
 V2 closes when box 6 does. Making the repo public is Erik's step, after it.
 
-Box 5 is closed, ruled on 2026-12-14, with its one good state met at `fb80b65`, in three sessions: chapter 4, in-store events, built end to end in three passes, every slice Green. With pull requests 43 and 44, the calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with see today's sales counting entry fees. With pull requests 46 and 47, the night itself: pair a round, report a match, drop a player and see the pairings and standings. With pull requests 49 and 50, finish a tournament, with see store credit counting prizes. Four gaps it left open go into the next box's first handoff; they are in the open items below.
+Box 5 is closed, ruled on 2026-12-14, with its one good state met at `fb80b65`, in three sessions: chapter 4, in-store events, built end to end in three passes, every slice Green. With pull requests 43 and 44, the calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with see today's sales counting entry fees. With pull requests 46 and 47, the night itself: pair a round, report a match, drop a player and see the pairings and standings. With pull requests 49 and 50, finish a tournament, with see store credit counting prizes. Four gaps it left open went into the next box's first handoff, and box 6, pass 1 closed them.
 
 Box 4 is closed, ruled on 2026-12-14, with its deliverable and all six of its good states met, in four of its seven sessions: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, in-store events modelled as chapter 4 and declared, the views on GET endpoints, and chapter 3's trade-ins on the newer idioms.
 
@@ -55,7 +55,6 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | WolverineFx.Postgresql, not yet pinned | A project first needs it; it is pinned at the newest on NuGet |
 | The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
-| Four gaps box 5 left open: no spec finishes a tournament with exactly two players still in and a round left to pair, so the guard's `>= 2` and `> 2` both pass; no spec reports a negative game count for a match's first player; no paying spec gives its last-ranked player match points, so leaving that player out of the prize maths passes; and no retry policy tries again the `ConcurrencyException` met when a finish and a trade-in for store credit start a player's first store credit stream at once | Box 6's pass on Erik's PC, its good state 2 |
 
 ## Slice stages
 

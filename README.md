@@ -6,7 +6,7 @@
 
 An event-sourced reference app for the JasperFx Critter Stack, [Marten](https://martendb.io) and [Wolverine](https://wolverinefx.net) on .NET and PostgreSQL: a trading-card shop's in-store system, modelled with [Event Modeling](https://eventmodeling.org) and built one vertical slice at a time.
 
-- **Where it stands:** twenty slices in four chapters, with 195 specs green. The latest release is [v2.0.0-rc.1](https://github.com/erikshafer/CritterCards/releases/tag/v2.0.0-rc.1), a release candidate, and its four known gaps are under open items in [`docs/state.md`](docs/state.md).
+- **Where it stands:** twenty slices in four chapters, with 200 specs green. The latest release is [v2.0.0-rc.1](https://github.com/erikshafer/CritterCards/releases/tag/v2.0.0-rc.1), a release candidate, and the four gaps it was released with are closed on `main`.
 - **What to expect:** it is backend only. The shop is reached through its HTTP endpoints, there is no till or other UI, and for now it [runs through its specs](#build-it-and-run-the-specs): nothing here is deployed, and there is no `dotnet run` step.
 - **Built on:** .NET 11, Marten 10, Wolverine 7, [Alba](https://jasperfx.github.io/alba/) 9, [Bobcat](https://github.com/JasperFx/bobcat) and [TUnit](https://github.com/thomhurst/TUnit), against PostgreSQL 19. Every version is pinned in [`Directory.Packages.props`](Directory.Packages.props).
 
@@ -109,7 +109,7 @@ dotnet build CritterCards.slnx
 dotnet test --solution CritterCards.slnx
 ```
 
-A green run ends with `total: 195` and `succeeded: 195`. The specs take under a minute once the PostgreSQL image is on your machine. CI runs the same build and specs on every pull request and on every push to `main`.
+A green run ends with `total: 200` and `succeeded: 200`. The specs take under a minute once the PostgreSQL image is on your machine. CI runs the same build and specs on every pull request and on every push to `main`.
 
 To run one slice's specs, name its spec class:
 
@@ -126,7 +126,7 @@ The host reads its connection string from `ConnectionStrings:Marten`, which the 
 - **Marten [projections](https://martendb.io/events/projections/), inline and async.** The shelves, store credit and upcoming tournaments are inline single-stream projections, so they are never behind the till: the shelves with `Create` and `Apply` methods in [`ShelfListing.cs`](src/CritterCards/Singles/ShelfListing.cs), and store credit folded by one `Evolve` in [`StoreCredit.cs`](src/CritterCards/Credit/StoreCredit.cs). Today's sales, in [`TodaysSales.cs`](src/CritterCards/Singles/TodaysSales.cs), is an async multi-stream projection that gathers the sales of every listing and sealed listing, and the entry fees of every tournament, into one document a day. The standings, in [`Standings.cs`](src/CritterCards/Tournaments/Standings.cs), are read from the tournament's events when asked for, with `[ReadAggregate]`, and stored nowhere.
 - **Views streamed straight from the store** with `StreamMany`, so a GET endpoint sends Marten's stored JSON without deserializing it. See the endpoint at the foot of [`ShelfListing.cs`](src/CritterCards/Singles/ShelfListing.cs).
 - **Scheduled messages.** Scheduling a tournament schedules the close of its registration for its start time, kept in Wolverine's durable message store so it survives a restart. See [`ScheduleTournament.cs`](src/CritterCards/Tournaments/ScheduleTournament.cs) and [`CloseRegistration.cs`](src/CritterCards/Tournaments/CloseRegistration.cs).
-- **Resiliency.** A message whose handler can't take a stream's lock in time is retried with cooldowns, then moved to the dead letter queue. See [`Program.cs`](src/CritterCards/Program.cs).
+- **Resiliency.** A message whose handler can't take a stream's lock in time is retried with cooldowns, then moved to the dead letter queue. So is one that loses the race to start a customer's first store credit, such as a tournament's finish beaten by a trade-in, and it then records on top of the winner. See [`Program.cs`](src/CritterCards/Program.cs).
 - **Specs in Bobcat's step vocabulary**, on TUnit, against the shop's real host started with Alba, on PostgreSQL in a container started by [Testcontainers](https://dotnet.testcontainers.org/). Bobcat is JasperFx's spec-driven integration testing framework, and each spec class is bound to its slice with `[BobcatSlice]`. See [`ShopSpec.cs`](tests/CritterCards.Specs/ShopSpec.cs), [`ShopHost.cs`](tests/CritterCards.Specs/ShopHost.cs) and [`SpecStore.cs`](tests/CritterCards.Specs/SpecStore.cs).
 
 ## The Event Model
@@ -161,7 +161,7 @@ Twenty slices in four chapters. Each slice links to its one file in [`src/Critte
 | Slice | Spec class | Specs | Endpoint |
 |---|---|---|---|
 | [Trade in for cash](src/CritterCards/TradeIns/TradeInForCash.cs) | [`TradeInForCashSpecs`](tests/CritterCards.Specs/TradeInForCashSpecs.cs) | 10 | `POST /trade-ins/cash` |
-| [Trade in for store credit](src/CritterCards/TradeIns/TradeInForCredit.cs) | [`TradeInForCreditSpecs`](tests/CritterCards.Specs/TradeInForCreditSpecs.cs) | 11 | `POST /trade-ins/credit` |
+| [Trade in for store credit](src/CritterCards/TradeIns/TradeInForCredit.cs) | [`TradeInForCreditSpecs`](tests/CritterCards.Specs/TradeInForCreditSpecs.cs) | 12 | `POST /trade-ins/credit` |
 | [See store credit](src/CritterCards/Credit/StoreCredit.cs) | [`StoreCreditSpecs`](tests/CritterCards.Specs/StoreCreditSpecs.cs) | 6 | `GET /store-credit/{phone}` |
 | [Sell for store credit](src/CritterCards/Credit/SellForCredit.cs) | [`SellForCreditSpecs`](tests/CritterCards.Specs/SellForCreditSpecs.cs) | 13 | `POST /sales/single-for-credit`, `POST /sales/sealed-for-credit` |
 
@@ -174,12 +174,12 @@ Twenty slices in four chapters. Each slice links to its one file in [`src/Critte
 | [Register for a tournament](src/CritterCards/Tournaments/RegisterForTournament.cs) | [`RegisterForTournamentSpecs`](tests/CritterCards.Specs/RegisterForTournamentSpecs.cs) | 12 | `POST /tournaments/registrations` |
 | [Close registration](src/CritterCards/Tournaments/CloseRegistration.cs) | [`CloseRegistrationSpecs`](tests/CritterCards.Specs/CloseRegistrationSpecs.cs) | 7 | None: a scheduled message, sent when the tournament is scheduled |
 | [Pair a round](src/CritterCards/Tournaments/PairRound.cs) | [`PairRoundSpecs`](tests/CritterCards.Specs/PairRoundSpecs.cs) | 17 | `POST /tournaments/rounds` |
-| [Report a match](src/CritterCards/Tournaments/ReportMatch.cs) | [`ReportMatchSpecs`](tests/CritterCards.Specs/ReportMatchSpecs.cs) | 14 | `POST /tournaments/matches` |
+| [Report a match](src/CritterCards/Tournaments/ReportMatch.cs) | [`ReportMatchSpecs`](tests/CritterCards.Specs/ReportMatchSpecs.cs) | 15 | `POST /tournaments/matches` |
 | [Drop a player](src/CritterCards/Tournaments/DropPlayer.cs) | [`DropPlayerSpecs`](tests/CritterCards.Specs/DropPlayerSpecs.cs) | 13 | `POST /tournaments/drops` |
 | [See the pairings and standings](src/CritterCards/Tournaments/Standings.cs) | [`StandingsSpecs`](tests/CritterCards.Specs/StandingsSpecs.cs) | 9 | `GET /tournaments/{id}/standings` |
-| [Finish a tournament](src/CritterCards/Tournaments/FinishTournament.cs) | [`FinishTournamentSpecs`](tests/CritterCards.Specs/FinishTournamentSpecs.cs) | 17 | `POST /tournaments/finish` |
+| [Finish a tournament](src/CritterCards/Tournaments/FinishTournament.cs) | [`FinishTournamentSpecs`](tests/CritterCards.Specs/FinishTournamentSpecs.cs) | 20 | `POST /tournaments/finish` |
 
-One hundred and ninety-five specs in all.
+Two hundred specs in all.
 
 ## What it leaves out
 
@@ -191,7 +191,7 @@ CritterCards is a reference to read and to run through its specs, not a shop's s
 - **No payments.** A sale records its price and today's sales adds it up, but nothing is charged and no cash drawer is counted.
 - **One shop, in the store.** There is no selling online and no second shop.
 
-Everything parked, such as preorders, a sale of several items and changing a listing's price, is on the [cut list](docs/cut-list.md), each with the trigger that would bring it back. The gaps known in what is built are under open items in [`docs/state.md`](docs/state.md).
+Everything parked, such as preorders, a sale of several items and changing a listing's price, is on the [cut list](docs/cut-list.md), each with the trigger that would bring it back. So are the gaps known in what is built, such as two clerks stocking one listing at once.
 
 ## How it was built
 

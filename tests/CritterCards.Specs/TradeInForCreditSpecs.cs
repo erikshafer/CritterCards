@@ -10,7 +10,8 @@ namespace CritterCards.Specs;
 /// Trade in for store credit runs on the shop's host, in Bobcat's step vocabulary. Each spec sends its command through
 /// Wolverine, as a message, and the last three post it to the HTTP endpoint. Over the bus a refused trade-in records
 /// nothing; over HTTP it is a 400 with its reason. A trade-in that another clerk beats to the customer's credit is a
-/// 409 over HTTP and records nothing. A trade-in writes to its listings and to the customer's credit, and the order of
+/// 409 over HTTP and records nothing. One sent as a message that another clerk beats to the customer's first credit is
+/// tried again. A trade-in writes to its listings and to the customer's credit, and the order of
 /// events across those streams says nothing, so the specs name the events a trade-in records in any order.
 /// </summary>
 [BobcatFeature("Trade in for store credit"), BobcatScenario]
@@ -75,6 +76,21 @@ public class TradeInForCreditSpecs(ShopHost shop) : ShopSpec(shop)
         await WhenInvoked(TradeIn(Phone, MossbackBadgerLine(2.50m, 1)));
 
         ThenEventsInAnyOrder(MossbackBadgerTradedIn(2.50m, 1), Issued(1.62m));
+    }
+
+    [Test]
+    public async Task Issues_credit_on_top_of_a_first_prize_awarded_as_it_is_made()
+    {
+        // The customer has no store credit yet, and a tournament's finish starts it as the trade-in is made.
+        var prize = new PrizeAwarded(TheCustomer, FridayNight.FridayThicketId, 6, 13.33m, ShopHost.Now);
+        await GivenNoEventsFor<Listing>(CinderWolf);
+        await GivenNoEventsFor<StoreCredit>(TheCustomer);
+
+        await using (await AnotherClerk.Starts<StoreCredit>(TheCustomer, prize))
+            await WhenInvoked(TradeIn(Phone, CinderWolfLine(4.00m, 2)));
+
+        ThenEventsInAnyOrder(CinderWolfTradedIn(4.00m, 2), Issued(5.20m));
+        await ThenAggregate<StoreCredit>(TheCustomer, Specify<StoreCredit>().With(credit => credit.Balance, 18.53m));
     }
 
     [Test]

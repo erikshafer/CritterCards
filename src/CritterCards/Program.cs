@@ -1,4 +1,5 @@
 using CritterCards;
+using CritterCards.Credit;
 using CritterCards.Tournaments;
 using JasperFx;
 using JasperFx.Core;
@@ -15,7 +16,10 @@ using Wolverine.Marten;
 // scheduled for later, such as the close of a tournament's registration at its start, is kept in Wolverine's message
 // store in PostgreSQL, so it survives a restart. A message whose handler cannot take a stream's lock in time is tried
 // again after half a second, 2.5 seconds and 10 seconds, deciding afresh on what was saved, and then moved to the
-// dead letter queue. Round 1 of a tournament seats its players by a draw at random.
+// dead letter queue. Two commands that start one customer's store credit at once, such as a tournament's finish and a
+// trade-in, have no stream to lock, so the second fails at its save with a collision: as a message, it is tried again
+// after 50, 100 and 250 milliseconds, and records on top of the first. No other stream's collision is tried again, since
+// a trade-in id used twice collides every time. Round 1 of a tournament seats its players by a draw at random.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.TryAddSingleton(TimeProvider.System);
@@ -38,6 +42,8 @@ builder.Host.UseWolverine(options =>
     options.Policies.AutoApplyTransactions();
     options.Policies.AlwaysMakeScheduledMessagesDurable();
     options.Policies.OnException<StreamLockedException>().RetryWithCooldown(500.Milliseconds(), 2500.Milliseconds(), 10.Seconds());
+    options.Policies.OnException<ExistingStreamIdCollisionException>(collision => collision.AggregateType == typeof(StoreCredit))
+        .RetryWithCooldown(50.Milliseconds(), 100.Milliseconds(), 250.Milliseconds());
 });
 builder.Services.AddWolverineHttp();
 

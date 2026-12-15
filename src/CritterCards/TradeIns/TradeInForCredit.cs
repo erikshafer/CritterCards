@@ -23,7 +23,8 @@ public sealed record TradeInForCredit(
 /// Validate, just before Handle, as a message. It saves once after Handle, so the stack and the credit issued for it are
 /// recorded together or not at all. Neither fetch takes a lock: a trade-in that another clerk's sale or trade-in beats
 /// to the customer's credit or to a listing fails at the save and records nothing: a 409 over HTTP, and a
-/// ConcurrencyException as a message.
+/// ConcurrencyException as a message. One beaten to starting the customer's first credit, by a tournament's finish or
+/// another trade-in, is a 409 over HTTP too, but as a message it is tried again, and issues its credit on top.
 /// </summary>
 public static class TradeInForCreditHandler
 {

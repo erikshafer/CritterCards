@@ -147,6 +147,17 @@ public class ReportMatchSpecs(ShopHost shop) : ShopSpec(shop)
     }
 
     [Test]
+    public async Task Refuses_a_negative_game_count_for_the_first_player()
+    {
+        await GivenEvents<Tournament>(FridayThicketId, RoundOnePaired());
+
+        await WhenInvoked(Report(1, 1, -1, 2));
+
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
     public async Task Refuses_a_tournament_already_finished()
     {
         await GivenEvents<Tournament>(FridayThicketId, [.. BothRoundsPlayed(), Finished()]);

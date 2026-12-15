@@ -103,6 +103,26 @@ public class FinishTournamentSpecs(ShopHost shop) : ShopSpec(shop)
     }
 
     [Test]
+    public async Task Pays_the_last_ranked_player_on_the_points_they_earned()
+    {
+        // Round 1 is Robin beating Sam 2-0, and Alex and Jordan drawing; round 2 is Robin beating Alex 2-0 and Sam
+        // beating Jordan 2-0. Robin ends on 6 match points, Sam on 3, and Alex and Jordan on 1 each, 11 in all, so
+        // whoever ranks last is paid.
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(4),
+            Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 1, 1),
+            Paired(2, (Robin, Alex), (Sam, Jordan)), Reported(2, 1, 2, 0), Reported(2, 2, 2, 0),
+        ]);
+
+        await WhenInvoked(Finish());
+
+        ThenEventsInAnyOrder(
+            Finished(40.00m),
+            Prize(Robin, 6, 21.81m), Prize(Sam, 3, 10.90m), Prize(Alex, 1, 3.63m), Prize(Jordan, 1, 3.63m));
+    }
+
+    [Test]
     public async Task Pays_on_points_earned_once_drops_leave_fewer_than_two_players()
     {
         // Round 1 is Robin beating Sam 2-0 and Alex beating Jordan 2-1; then Sam, Alex and Jordan drop, so round 2
@@ -130,6 +150,20 @@ public class FinishTournamentSpecs(ShopHost shop) : ShopSpec(shop)
 
         ThenEventsOn<StoreCredit>(Id(Casey), Prize(Casey, 6, 13.33m));
         await ThenTheStoreCreditShows(Players[Casey].Phone, 16.03m);
+    }
+
+    [Test]
+    public async Task Pays_a_prize_on_top_of_a_first_store_credit_issued_as_it_finishes()
+    {
+        // Casey has no store credit yet, so there is no stream for the finish to hold: a trade-in starts it first, and
+        // the finish collides with it at the save and is tried again.
+        await GivenEvents<Tournament>(FridayThicketId, TheNight());
+
+        await using (await AnotherClerk.Starts<StoreCredit>(Id(Casey), new StoreCreditIssued(Id(Casey), ATradeIn, 5.20m, ShopHost.Now)))
+            await WhenInvoked(Finish());
+
+        ThenEventsOn<StoreCredit>(Id(Casey), Prize(Casey, 6, 13.33m));
+        await ThenTheStoreCreditShows(Players[Casey].Phone, 18.53m);
     }
 
     [Test]
@@ -177,6 +211,23 @@ public class FinishTournamentSpecs(ShopHost shop) : ShopSpec(shop)
     public async Task Refuses_to_finish_with_a_round_still_to_pair()
     {
         await GivenEvents<Tournament>(FridayThicketId, TwoOfThreeRoundsPlayed());
+
+        await WhenInvoked(Finish());
+
+        ThenCommandRefused();
+        ThenNoEvents();
+    }
+
+    [Test]
+    public async Task Refuses_to_finish_with_two_players_still_in_and_a_round_to_pair()
+    {
+        // Robin and Alex win round 1, and Sam and Jordan drop: two players are still in, enough to pair round 2.
+        await GivenEvents<Tournament>(FridayThicketId,
+        [
+            .. Underway(4),
+            Paired(1, (Robin, Sam), (Alex, Jordan)), Reported(1, 1, 2, 0), Reported(1, 2, 2, 1),
+            Dropped(Sam, afterRound: 1), Dropped(Jordan, afterRound: 1),
+        ]);
 
         await WhenInvoked(Finish());
 
