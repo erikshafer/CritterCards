@@ -1,0 +1,37 @@
+name: Bug report
+description: Something the shop does that a spec or a ruling says it shouldn't, a spec that fails on a clean clone, or a doc that no longer matches the code.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A security problem goes through private vulnerability reporting, as SECURITY.md says, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: slice
+    attributes:
+      label: Slice or file
+      description: The slice, spec class, endpoint or file it concerns, if you know it.
+      placeholder: e.g. Sell a single, POST /sales/single
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The steps, a request, or a spec that fails. Paste output as text, not a screenshot.
+      render: text
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit on main you ran, from `git rev-parse --short HEAD`.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Your OS, `dotnet --version` and Docker version.

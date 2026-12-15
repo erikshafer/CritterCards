@@ -1,0 +1,19 @@
+name: Idea or question
+description: A Critter Stack idiom the repo could show better, a slice the shop is missing, or why something was built the way it was.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Many "why" questions are answered in docs/rulings.md, and many "why not" ones in docs/cut-list.md, where every parked item has the trigger that would bring it back.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where it applies
+      description: The slice, chapter, file or ruling it touches, if any.

@@ -54,7 +54,7 @@
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
 - **Evolve.** The one method on an aggregate or a view that takes it and one event and gives it as that event leaves it, in place of a Create and an Apply for each event. Marten folds a stream with it, event by event.
 - **Exclusive fetch.** Fetching a stream for writing with a lock on it, held until the save. Another handler that fetches the same stream exclusively waits for that save, then decides on what it recorded, so the sale that loses a race is refused with its reason. Wolverine's aggregate handler workflow does it when a stream is loaded with `ConcurrencyStyle.Exclusive`.
-- **Exit.** The point at which a version of CritterCards is done. The charter names each. V1's was reached when box 3 closed, on 2026-12-10.
+- **Exit.** The point at which a version of CritterCards is done. The charter names each. V1's was reached when box 3 closed, on 2026-12-10. V2's was reached on 2026-12-15, before box 6.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
 - **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
 - **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.3.7 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
@@ -119,6 +119,7 @@
 - **Prize pool.** Every cash fee a tournament's players paid. A cash-fee tournament shares all of it in store credit when it finishes, in proportion to match points, each prize rounded down to the cent; what rounding leaves stays with the shop.
 - **Problem details.** The standard body of an HTTP error: a status, a title, and a detail that gives the reason. A refused command over HTTP is a 400 with one.
 - **Projection.** The code that builds a view from events and keeps it in the event store as documents. The shelf's is `ShelfProjection`.
+- **Public release.** Making the repo public on GitHub, with the files a visitor expects: a README, a license, a Code of Conduct, notes on contributing and on security, and issue forms. Box 6 readies it; Erik makes the repo public.
 - **Race spec.** A spec in which another clerk's write to a stream, held open by the specs' `AnotherClerk`, is saved while the spec's own command waits for that stream, and which claims what the command does once it has waited.
 - **Record.** A player's matches won, lost and drawn in a tournament, such as 2-1-0. Not the record that a step's spend counts.
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
@@ -179,6 +180,6 @@
 - **Verified.** The part of a report's summary that gives each check its handoff names, as the command and its output.
 - **Version check.** The event store's guard on a handler's save: if another save reached the same stream after the handler read it, the save fails and records nothing.
 - **V1.** CritterCards' first version: chapters 1 to 3, built in boxes 1 to 3, closed at exit on 2026-12-10.
-- **V2.** CritterCards' second version, planned on 2026-12-11 in boxes 4 to 6. The charter names its goal and exit. It starts from the backlog v1 left: the cut list, `docs/tooling-triggers.md` and the state page's open items.
+- **V2.** CritterCards' second version, planned on 2026-12-11 in boxes 4 to 6. The charter names its goal and exit. Its exit was reached on 2026-12-15, and box 6 readies it for a public release. It starts from the backlog v1 left: the cut list, `docs/tooling-triggers.md` and the state page's open items.
 - **View.** What a screen reads, built from events, such as the shelf.
-- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it. Chapters 1 and 2 do not use it yet; v2 moves them onto it.
+- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it, and every slice is built on it: each command a clerk sends is a Wolverine handler that is also an HTTP endpoint, and close registration runs as a scheduled message.
