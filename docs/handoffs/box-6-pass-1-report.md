@@ -31,9 +31,11 @@
 - **Skills.** From 21:50:00 UTC read the code Wolverine generates for `FinishTournament` as a message and for `POST /tournaments/finish`, and ran `codegen test`, with a placeholder connection string and the previews outside the repo, as the handoff allows. Then ran the three skills the Constraints name. They changed no file. The log is under Constraints; what they found is under Context.
 - **Pull request.** The branch was pushed at 21:50:53 UTC and [pull request 57](https://github.com/erikshafer/CritterCards/pull/57) opened to `main` at 21:50:55 UTC with a placeholder body, so CI ran on it (check 8). Erik is assigned. This report was then finished and committed, and the pull request's body set to its Summary. Nothing was merged.
 
+- **One more pin, at Erik's word.** After the report was first finished, Erik asked in the thread for "the latest minor versions of the JasperFX packages we use" in this pull request. Every pin was already the newest. One package the shop's code uses was not pinned and lagged: `Marten.AspNetCore`, which came in through WolverineFx.Http.Marten at 10.1.0. It is now pinned and referenced at 10.3.0 (commit `74babbf`, deviation 3).
+
 ## Role
 
-- Every word placed came from the appendices, by command. Nothing was reworded, reordered or added, and nothing outside the handoff's eleven paths was touched (check 1).
+- Every word placed came from the appendices, by command. Nothing was reworded, reordered or added, and, up to `d4c4411`, nothing outside the handoff's eleven paths was touched (check 1). What came after is deviation 3.
 - No placed line looked wrong against the rulings and the handoff's Context.
 
 ## Context
@@ -48,10 +50,10 @@
 
 ## Constraints
 
-- **Touched** only what the handoff names. No package reference beyond Appendix A, and no change to `global.json`, the CI workflow, a project file, a skill file, a `.claude/` folder or any doc the handoff lists as untouched.
+- **Touched** only what the handoff names, but for the package reference Erik asked for (deviation 3), in `Directory.Packages.props` and `src/CritterCards/CritterCards.csproj`. No change to `global.json`, the CI workflow, any other project file, a skill file, a `.claude/` folder or any doc the handoff lists as untouched.
 - **The JasperFx AI skills** stayed on Erik's PC: none was copied, uploaded or committed.
 - **This handoff** was not edited, nothing was merged, and the commit messages and the pull request body carry no AI attribution.
-- **Deviations.** Two, numbered under Summary.
+- **Deviations.** Three, numbered under Summary.
 - **Stop clause.** No stop arose.
 
 | Time (UTC) | Skill | Run over | What it changed | What it found |
@@ -64,7 +66,7 @@
 
 ### Verified
 
-BASE is `ab113d37579e8f8216a334e852f4e07a0d23ac55`.
+BASE is `ab113d37579e8f8216a334e852f4e07a0d23ac55`. Checks 1 to 7 are shown as run on the handoff's own files, at `d4c4411`. Deviation 3 says what one later commit changes in them.
 
 1. **Changed paths.** Exactly the 11 paths the handoff lists.
 
@@ -389,19 +391,43 @@ $ echo $?
 0
 ```
 
-8. **CI.** The CI workflow ran on the pull request at `d4c4411`, the last commit pushed before this Summary was written: [run 49656244542](https://github.com/erikshafer/CritterCards/actions/runs/49656244542), check `build-and-specs`, success, 21:51:02 to 21:51:50 UTC. The run at the pull request's head, this report's commit, is the look-over's to name.
+8. **CI.** The CI workflow ran on the pull request at `d4c4411`, the last commit pushed before this Summary was first written: [run 49656244542](https://github.com/erikshafer/CritterCards/actions/runs/49656244542), check `build-and-specs`, success, 21:51:02 to 21:51:50 UTC. It ran again at `74babbf`, the pin Erik asked for: [run 49657539758](https://github.com/erikshafer/CritterCards/actions/runs/49657539758), success, 21:57:45 to 21:58:45 UTC. The run at the pull request's head, this report's last commit, is the look-over's to name.
 
 ### Deviations
 
 1. **Check 6's pipeline ran in two steps.** `dotnet test --solution CritterCards.slnx --output Detailed` went to a file outside the repo (exit 0, captured straight after it), then the rest of the pipeline ran over that file. The passes of box 5 ran it the same way.
 2. **One throwaway spec ran outside the repo.** It went into the scratch clone left from drafting, whose `Program.cs`, `AnotherClerk.cs` and `FinishTournamentSpecs.cs` were first compared with the placed files and are identical, to measure what the concurrency skill raised (Context). It passed and was removed. Nothing of it is on this branch.
 
+3. **Marten.AspNetCore is pinned, which the handoff does not name.** Erik asked for it in the thread, after the report was first finished: "I want to use the latest minor versions of the JasperFX packages we use." Commit `74babbf` adds one line to `Directory.Packages.props` and one to `src/CritterCards/CritterCards.csproj`. Three views already use the package's types, so it was in use before, at the 10.1.0 that WolverineFx.Http.Marten asks for. At `74babbf`:
+   - check 1 prints a twelfth path, `src/CritterCards/CritterCards.csproj`;
+   - check 2's hash for `Directory.Packages.props` is no longer the handoff's; the other nine are;
+   - checks 3, 4 and 6 come out as before, and a Release build also has no warnings;
+   - check 5 exits 0 with the summary below;
+   - check 7 exits 0 and prints the handoff's lines and the three below.
+
+```text
+Test run summary: Passed!
+  total: 200
+  failed: 0
+  succeeded: 200
+  skipped: 0
+  duration: 18s 790ms
+```
+
+```text
+  Marten.AspNetCore 10.3.0: newest 10.3.0, newest stable 10.3.0; pin is newest
+  WolverineFx.Http.Marten 7.1.1 needs Marten.AspNetCore >= 10.1.0: pinned 10.3.0, met
+  Marten.AspNetCore 10.3.0 needs Marten >= 10.3.0: pinned 10.3.0, met
+```
+
+   One more JasperFx package resolves below its newest and is left unpinned: `JasperFx.SourceGenerator`, 3.24.2 against 3.27.0, a build-time generator that WolverineFx brings in and the shop's code never names. Built in the scratch clone with 3.27.0, the shop's generated code was identical.
+
 ### Spent against projected
 
-- **Wall-clock:** 2 minutes 4 seconds of work to the pull request, 21:48:51 to 21:50:55 UTC, under the projected 4 to 6, and about 4 minutes in all with CI and this report, under the projected 8 to 10. Placing and checks 1 to 7 took 41 seconds; the code previews, `codegen test`, the three skills and the throwaway spec took most of the rest.
+- **Wall-clock:** 2 minutes 4 seconds of work to the pull request, 21:48:51 to 21:50:55 UTC, under the projected 4 to 6, and about 4 minutes in all with CI and this report, under the projected 8 to 10. Placing and checks 1 to 7 took 41 seconds; the code previews, `codegen test`, the three skills and the throwaway spec took most of the rest. The pin Erik asked for came after, from 21:55:38 UTC, and took a few minutes more.
 - **Compute:** Erik's PC, with Docker Desktop running PostgreSQL for two full spec runs, as projected, and for one throwaway spec, which was not projected; one build, one NuGet check, two code previews and `codegen test`. GitHub Actions ran at `d4c4411`, with one more run at this report's commit.
-- **Erik's attention:** as projected, no question in this pass; one look-over verdict and one yes naming pull request 57 are still to come.
+- **Erik's attention:** as projected, no question in this pass, and one message, asking for the pin; one look-over verdict and one yes naming pull request 57 are still to come.
 - **Context and tokens:** moderate, as projected. The three skills were the largest part.
-- **The record:** as projected: eleven paths on one branch, three commits (`4a5aa39` plan, `d4c4411` files, then this report) and one pull request.
-- **Scope:** as projected: exactly the handoff's eleven paths.
+- **The record:** twelve paths on one branch, against eleven projected, and five commits, against three: `4a5aa39` plan, `d4c4411` files, `edb6c48` report, `74babbf` the pin Erik asked for, then this report's update. One pull request.
+- **Scope:** the handoff's eleven paths, as projected, and one project file for the pin Erik asked for.
 - **Account usage:** as projected: one thread's run, and a few minutes of GitHub Actions time.
