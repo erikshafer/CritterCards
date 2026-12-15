@@ -28,3 +28,4 @@
 | Tables of more than two players, such as Commander pods, and drafts of more than one pod | 2026-12-12 | The shop first runs a multiplayer or multi-pod event |
 | More than one seat on one phone, such as a parent registering two children | 2026-12-12 | A scenario first needs two players on one phone |
 | Correcting a match's result after the next round is paired | 2026-12-12 | A scenario first needs a result changed late |
+| A finish over HTTP that a trade-in for store credit beats to starting a player's first store credit. It records nothing and answers 409, with the event store's message about the stream's id as its detail, which tells a clerk nothing; pressed again, it finishes and pays. The retry policy box 6, pass 1 sets is for messages only, and no ruling says what the clerk should see | 2026-12-15 | A till first calls the finish endpoint |
