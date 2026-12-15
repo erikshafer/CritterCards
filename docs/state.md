@@ -8,7 +8,7 @@ Box 6 is open, the last of v2's three, in three sessions, ruled on 2026-12-15. V
 
 1. The public-release files on `main`: the README rewritten for v2, CI on every push to `main`, `SECURITY.md`, `CONTRIBUTING.md`, the Code of Conduct and two issue forms. Met by box 6's first pull request.
 2. The four gaps box 5 left, in the open items below, closed in one pass on Erik's PC, with every spec green.
-3. Each chapter's Event Model in `docs/`.
+3. Each chapter's Event Model in `docs/`. Met by box 6's second pull request: each chapter drawn in `docs/event-model/` from a snapshot of the canvas, and the whole model on the README.
 
 V2 closes when box 6 does. Making the repo public is Erik's step, after it.
 

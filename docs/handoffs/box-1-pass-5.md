@@ -662,7 +662,7 @@ Box 1: seven sessions. Deliverable: the first slice built, with its specs green.
 1. Footing: rules file, governing docs, state page, pins, and an empty solution that builds. Done 2026-12-08.
 2. Experience brief: one page per archive, in two parts (domain facts, then past design choices). Done 2026-12-08.
 3. Charter ruled on cards. Ruled 2026-12-08, and written into the repo by pass 3.
-4. First chapter modelled on a canvas and declared in code, with its specs pending. Modelled 2026-12-08 on the [chapter 1 canvas](https://claude.ai/artifact/Uh2jdKo7fofmxoxhH4Wqn9), and declared by pass 4.
+4. First chapter modelled on a canvas and declared in code, with its specs pending. Modelled 2026-12-08 on the [chapter 1 canvas](../event-model/chapter-1.svg), and declared by pass 4.
 5. First slice built from a frozen handoff, with its specs green. Stock singles, built by pass 5.
 
 ## Ledger

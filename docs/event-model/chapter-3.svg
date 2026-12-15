@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2010" height="814" viewBox="-20 3270 2010 814" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+  <rect x="-20" y="3270" width="2010" height="814" fill="#ffffff"/>
+  <text x="0" y="3308" font-size="26" font-weight="600" fill="#1f2328">CritterCards &#183; chapter 3: trade-ins, from a customer&#39;s stack to the shelf</text>
+  <rect x="-10" y="3394" width="1990" height="142" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="3470.2" font-size="15" font-weight="600" fill="#57606a">Clerk&#39;s screen</text>
+  <rect x="-10" y="3594" width="1990" height="142" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="3670.2" font-size="15" font-weight="600" fill="#57606a">Command or view</text>
+  <rect x="-10" y="3784" width="1990" height="276" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="3927.2" font-size="15" font-weight="600" fill="#57606a">Events</text>
+  <rect x="180" y="3340" width="340" height="724" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="192" y="3365" font-size="14" font-weight="600" fill="#1f2328">8 &#183; Trade in for cash</text>
+  <rect x="459.4" y="3351" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="483.7" y="3365.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="540" y="3340" width="340" height="724" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="552" y="3365" font-size="14" font-weight="600" fill="#1f2328">2 &#183; See the shelf, with trade-ins</text>
+  <rect x="819.4" y="3351" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="843.7" y="3365.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="900" y="3340" width="340" height="724" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="912" y="3365" font-size="14" font-weight="600" fill="#1f2328">9 &#183; Trade in for store credit</text>
+  <rect x="1179.4" y="3351" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1203.7" y="3365.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="1260" y="3340" width="340" height="724" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1272" y="3365" font-size="14" font-weight="600" fill="#1f2328">10 &#183; See store credit</text>
+  <rect x="1539.4" y="3351" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1563.7" y="3365.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="1620" y="3340" width="340" height="724" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1632" y="3365" font-size="14" font-weight="600" fill="#1f2328">11 &#183; Sell for store credit</text>
+  <rect x="1899.4" y="3351" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1923.7" y="3365.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <polyline points="350,3520 350,3610" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="350,3720 350,3800" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="498,3860 710,3860 710,3720" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="710,3610 710,3520" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1070,3520 1070,3610" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1070,3720 1070,3800" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1218,3994 1430,3994 1430,3720" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1430,3610 1430,3520" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1790,3520 1790,3610" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1790,3720 1790,3800" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1642,3994 1610,3994 1610,3665 1578,3665" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#head)"/>
+  <rect x="202" y="3410" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="350" y="3441.9" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Trade-in</text>
+  <text x="350" y="3463.4" font-size="13" text-anchor="middle" fill="#424a53">each card: game &#183; card &#183; set &#183; finish &#183;</text>
+  <text x="350" y="3481" font-size="13" text-anchor="middle" fill="#424a53">condition &#183; price &#183; count &#183; the offer &#183; Pay</text>
+  <text x="350" y="3498.5" font-size="13" text-anchor="middle" fill="#424a53">cash</text>
+  <rect x="202" y="3610" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="350" y="3650.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">TradeInForCash</text>
+  <text x="350" y="3672.2" font-size="13" text-anchor="middle" fill="#424a53">trade-in id; lines of game, card, set, finish,</text>
+  <text x="350" y="3689.8" font-size="13" text-anchor="middle" fill="#424a53">condition, price, count</text>
+  <rect x="202" y="3800" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="350" y="3836.9" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SinglesTradedIn</text>
+  <text x="350" y="3858.4" font-size="13" text-anchor="middle" fill="#424a53">one a line, on its listing: listing id, game,</text>
+  <text x="350" y="3876" font-size="13" text-anchor="middle" fill="#424a53">card, set, finish, condition, price, count,</text>
+  <text x="350" y="3893.5" font-size="13" text-anchor="middle" fill="#424a53">trade-in id</text>
+  <rect x="202" y="3944" width="296" height="100" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="350" y="3988.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">TradeInPaidInCash</text>
+  <text x="350" y="4010" font-size="13" text-anchor="middle" fill="#424a53">trade-in id, cards, cash paid, paid at</text>
+  <rect x="562" y="3410" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="710" y="3450.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Shelf</text>
+  <text x="710" y="3472.2" font-size="13" text-anchor="middle" fill="#424a53">listings for sale, grouped by game,</text>
+  <text x="710" y="3489.8" font-size="13" text-anchor="middle" fill="#424a53">traded-in copies counted</text>
+  <rect x="562" y="3610" width="296" height="110" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="710" y="3641.9" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Shelf</text>
+  <text x="710" y="3663.4" font-size="13" text-anchor="middle" fill="#424a53">each listing with any left, from</text>
+  <text x="710" y="3681" font-size="13" text-anchor="middle" fill="#424a53">SinglesStocked, SinglesTradedIn and</text>
+  <text x="710" y="3698.5" font-size="13" text-anchor="middle" fill="#424a53">SingleSold</text>
+  <rect x="922" y="3410" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1070" y="3450.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Trade-in for credit</text>
+  <text x="1070" y="3472.2" font-size="13" text-anchor="middle" fill="#424a53">customer&#39;s phone &#183; each card as for cash &#183;</text>
+  <text x="1070" y="3489.8" font-size="13" text-anchor="middle" fill="#424a53">the offer &#183; Pay in credit</text>
+  <rect x="922" y="3610" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1070" y="3650.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">TradeInForCredit</text>
+  <text x="1070" y="3672.2" font-size="13" text-anchor="middle" fill="#424a53">trade-in id, customer&#39;s phone; lines as for</text>
+  <text x="1070" y="3689.8" font-size="13" text-anchor="middle" fill="#424a53">cash</text>
+  <rect x="922" y="3800" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1070" y="3854.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SinglesTradedIn</text>
+  <text x="1070" y="3876" font-size="13" text-anchor="middle" fill="#424a53">one a line, on its listing, as for cash</text>
+  <rect x="922" y="3944" width="296" height="100" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1070" y="3988.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">StoreCreditIssued</text>
+  <text x="1070" y="4010" font-size="13" text-anchor="middle" fill="#424a53">customer id, trade-in id, credit, issued at</text>
+  <rect x="1282" y="3410" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1430" y="3450.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Store credit</text>
+  <text x="1430" y="3472.2" font-size="13" text-anchor="middle" fill="#424a53">look up a customer by phone &#183; their</text>
+  <text x="1430" y="3489.8" font-size="13" text-anchor="middle" fill="#424a53">balance</text>
+  <rect x="1282" y="3610" width="296" height="110" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="1430" y="3650.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Store credit</text>
+  <text x="1430" y="3672.2" font-size="13" text-anchor="middle" fill="#424a53">one customer&#39;s balance: credit issued less</text>
+  <text x="1430" y="3689.8" font-size="13" text-anchor="middle" fill="#424a53">credit spent</text>
+  <rect x="1642" y="3410" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1790" y="3450.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Ring up for credit</text>
+  <text x="1790" y="3472.2" font-size="13" text-anchor="middle" fill="#424a53">pick a listing or sealed listing &#183; customer&#39;s</text>
+  <text x="1790" y="3489.8" font-size="13" text-anchor="middle" fill="#424a53">phone &#183; Sell for credit</text>
+  <rect x="1642" y="3610" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1790" y="3640.9" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SellSingleForCredit &#183;</text>
+  <text x="1790" y="3660.4" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SellSealedForCredit</text>
+  <text x="1790" y="3681.9" font-size="13" text-anchor="middle" fill="#424a53">listing or sealed listing id, customer&#39;s</text>
+  <text x="1790" y="3699.5" font-size="13" text-anchor="middle" fill="#424a53">phone</text>
+  <rect x="1642" y="3800" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1790" y="3845.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SingleSold or SealedSold</text>
+  <text x="1790" y="3867.2" font-size="13" text-anchor="middle" fill="#424a53">as at the counter, so the shelves and</text>
+  <text x="1790" y="3884.8" font-size="13" text-anchor="middle" fill="#424a53">today&#39;s sales count it</text>
+  <rect x="1642" y="3944" width="296" height="100" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1790" y="3988.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">StoreCreditSpent</text>
+  <text x="1790" y="4010" font-size="13" text-anchor="middle" fill="#424a53">customer id, amount, spent at</text>
+</svg>
