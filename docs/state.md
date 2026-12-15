@@ -46,7 +46,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | 5 | 1 | 2026-12-13 | Box 5's plan, the pass 1 handoff, pass 1, their merges and its retrospective |
 | 5 | 2 | 2026-12-14 | The pass 2 handoff, pass 2, their merges and its retrospective |
 | 5 | 3 | 2026-12-14 | The pass 3 handoff, pass 3, their merges and its retrospective: good state 1, and box 5's close |
-| 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan and box 6's first pull request: good state 1 |
+| 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan, box 6's first pull request and the Event Model in `docs/`: good states 1 and 3 |
 
 ## Open items
 
