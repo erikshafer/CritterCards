@@ -4,7 +4,13 @@
 
 ## Box
 
-No box is open. Box 6, the last of v2's three, is held in reserve. Whether v2 reaches its exit, and what box 6 holds, are not yet ruled.
+Box 6 is open, the last of v2's three, in three sessions, ruled on 2026-12-15. V2 reached its exit that day, with every slice on Wolverine, each command with an HTTP endpoint, chapter 4 run end to end and all 195 specs green at `bde181f`, and box 6 readies CritterCards to be made public. Its deliverable is the repo ready to go public, and its good states, cut from the bottom, are:
+
+1. The public-release files on `main`: the README rewritten for v2, CI on every push to `main`, `SECURITY.md`, `CONTRIBUTING.md`, the Code of Conduct and two issue forms. Met by box 6's first pull request.
+2. The four gaps box 5 left, in the open items below, closed in one pass on Erik's PC, with every spec green.
+3. Each chapter's Event Model in `docs/`.
+
+V2 closes when box 6 does. Making the repo public is Erik's step, after it.
 
 Box 5 is closed, ruled on 2026-12-14, with its one good state met at `fb80b65`, in three sessions: chapter 4, in-store events, built end to end in three passes, every slice Green. With pull requests 43 and 44, the calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with see today's sales counting entry fees. With pull requests 46 and 47, the night itself: pair a round, report a match, drop a player and see the pairings and standings. With pull requests 49 and 50, finish a tournament, with see store credit counting prizes. Four gaps it left open go into the next box's first handoff; they are in the open items below.
 
@@ -40,6 +46,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | 5 | 1 | 2026-12-13 | Box 5's plan, the pass 1 handoff, pass 1, their merges and its retrospective |
 | 5 | 2 | 2026-12-14 | The pass 2 handoff, pass 2, their merges and its retrospective |
 | 5 | 3 | 2026-12-14 | The pass 3 handoff, pass 3, their merges and its retrospective: good state 1, and box 5's close |
+| 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan and box 6's first pull request: good state 1 |
 
 ## Open items
 
@@ -48,7 +55,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | WolverineFx.Postgresql, not yet pinned | A project first needs it; it is pinned at the newest on NuGet |
 | The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
-| Four gaps box 5 left open: no spec finishes a tournament with exactly two players still in and a round left to pair, so the guard's `>= 2` and `> 2` both pass; no spec reports a negative game count for a match's first player; no paying spec gives its last-ranked player match points, so leaving that player out of the prize maths passes; and no retry policy tries again the `ConcurrencyException` met when a finish and a trade-in for store credit start a player's first store credit stream at once | The next box's first handoff |
+| Four gaps box 5 left open: no spec finishes a tournament with exactly two players still in and a round left to pair, so the guard's `>= 2` and `> 2` both pass; no spec reports a negative game count for a match's first player; no paying spec gives its last-ranked player match points, so leaving that player out of the prize maths passes; and no retry policy tries again the `ConcurrencyException` met when a finish and a trade-in for store credit start a player's first store credit stream at once | Box 6's pass on Erik's PC, its good state 2 |
 
 ## Slice stages
 
