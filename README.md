@@ -4,97 +4,200 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4.svg)](global.json)
 
-A reference project for the JasperFx Critter Stack: a trading-card shop's in-store system, modelled with Event Modeling and built one slice at a time.
+An event-sourced reference app for the JasperFx Critter Stack, [Marten](https://martendb.io) and [Wolverine](https://wolverinefx.net) on .NET and PostgreSQL: a trading-card shop's in-store system, modelled with [Event Modeling](https://eventmodeling.org) and built one vertical slice at a time.
 
-CritterCards is a single shop, also called CritterCards, that sells cards from fictional games such as Thicket and Emberhowl. It covers what happens in the store: stocking and selling singles and sealed product, buying cards back from customers for cash or store credit, and running tournaments from the calendar to their prizes. Every fact the shop records is an event in [Marten](https://martendb.io), on PostgreSQL. Every command a clerk sends is a [Wolverine](https://wolverinefx.net) handler that is also an HTTP endpoint. Each slice was specified before it was built, and its specs are the measure of whether it works.
+- **Where it stands:** twenty slices in four chapters, with 195 specs green. The latest release is [v2.0.0-rc.1](https://github.com/erikshafer/CritterCards/releases/tag/v2.0.0-rc.1), a release candidate, and its four known gaps are under open items in [`docs/state.md`](docs/state.md).
+- **What to expect:** it is backend only. The shop is reached through its HTTP endpoints, there is no till or other UI, and for now it [runs through its specs](#build-it-and-run-the-specs): nothing here is deployed, and there is no `dotnet run` step.
+- **Built on:** .NET 11, Marten 10, Wolverine 7, [Alba](https://jasperfx.github.io/alba/) 9, [Bobcat](https://github.com/JasperFx/bobcat) and [TUnit](https://github.com/thomhurst/TUnit), against PostgreSQL 19. Every version is pinned in [`Directory.Packages.props`](Directory.Packages.props).
 
-It is backend only. The shop is reached through its HTTP endpoints, and there is no till or other UI.
+CritterCards is one shop that sells cards from fictional games such as Thicket and Emberhowl. It covers what happens in the store: stocking and selling singles and sealed product, buying cards back from customers for cash or store credit, and running tournaments from the calendar to their prizes. It uses event sourcing throughout: every fact the shop records is an event in Marten, on PostgreSQL, and its shelves, sales and standings are views built from those events, CQRS style. Every command a clerk sends is a Wolverine handler that is also an HTTP endpoint. Each slice was specified before it was built, and its specs are the measure of whether it works.
 
-## What it shows
+## Start here
 
-- **Wolverine's aggregate handler workflow**, also called the decider pattern, on every command that changes one stream: Wolverine loads the stream's aggregate with `[WriteAggregate]`, the handler's `Validate` refuses with a reason as problem details, and `Handle` returns the events to append. The ids come from the command through `FromMethod` where a slice needs one built from its fields.
-- **Races decided, not crashed.** Two clerks selling the last copy, taking a tournament's last seat or paying from the same store credit each fetch the stream for exclusive writing. The second waits, then decides on what the first saved, and is refused with its reason as a 400 rather than shown a 500. Handlers that take two streams take them in one lock order across the shop.
-- **Marten projections, inline and async.** The shelves, store credit and upcoming tournaments are inline single-stream projections, folded by one `Evolve`, so they are never behind the till. Today's sales is an async multi-stream projection that gathers the sales of every listing and sealed listing, and the entry fees of every tournament, into one document a day. The standings are read from the tournament's events when asked for, with `[ReadAggregate]`, and stored nowhere.
-- **Views streamed straight from the store** with `StreamMany`, so a GET endpoint sends Marten's stored JSON without deserializing it.
-- **Scheduled messages.** Scheduling a tournament schedules the close of its registration for its start time, kept in Wolverine's durable message store so it survives a restart.
-- **Resiliency.** A message whose handler can't take a stream's lock in time is retried with cooldowns, then moved to the dead letter queue.
-- **Specs in Bobcat's step vocabulary**, on TUnit, against the shop's real host started with [Alba](https://jasperfx.github.io/alba/), on PostgreSQL in a container started by Testcontainers. Each spec class is bound to its slice with `[BobcatSlice]`.
+One slice, read in this order, shows how the whole shop is put together:
 
-## The Event Model
+1. **The model.** [Chapter 1's Event Model](docs/event-model/chapter-1.md) has four slices, each with its screen, its command or view, its events and its specs as given, when, then.
+2. **A slice.** [`SellSingle.cs`](src/CritterCards/Singles/SellSingle.cs) holds Sell a single's command, its event and its handler in one file of about forty lines.
+3. **What it decides on.** [`Listing.cs`](src/CritterCards/Singles/Listing.cs) is the aggregate, folded from its stream's events by one `Evolve`.
+4. **Its specs.** [`SellSingleSpecs.cs`](tests/CritterCards.Specs/SellSingleSpecs.cs) has six, the race for the last copy included.
+5. **The setup.** [`EventStore.cs`](src/CritterCards/EventStore.cs) sets up Marten and its projections, and [`Program.cs`](src/CritterCards/Program.cs) sets up Wolverine.
 
-Every slice was laid out on an Event Model before it was built. Here is the whole model, with time running down the page: each row is a slice, with the clerk's screen, the command it sends or the view it reads, and the events it records. Each chapter's own drawing, left to right as on the canvas, and its specs are in [`docs/event-model`](docs/event-model).
+Every other slice has the same shape. [The slices](#the-slices) below links each one to its file and its specs.
 
-[![CritterCards' Event Model: twenty slices in four chapters, each with its screen, command or view, and events](docs/event-model/event-model.svg)](docs/event-model)
+## A slice in code
+
+This is Sell a single, from [`SellSingle.cs`](src/CritterCards/Singles/SellSingle.cs), with its comments left out:
+
+```csharp
+public sealed record SellSingle(Guid ListingId);
+
+public sealed record SingleSold(
+    Guid ListingId,
+    string Game,
+    decimal Price,
+    DateTimeOffset SoldAt);
+
+public static class SellSingleHandler
+{
+    public const string NeverStocked = "That listing was never stocked.";
+
+    public const string NoneLeft = "None are left on that listing.";
+
+    public static ProblemDetails Validate(Listing listing) =>
+        listing.OnHand < 1
+            ? new ProblemDetails { Detail = NoneLeft, Status = 400 }
+            : WolverineContinue.NoProblems;
+
+    [WolverinePost("/sales/single"), EmptyResponse]
+    public static SingleSold Handle(
+        SellSingle command,
+        [WriteAggregate(
+            LoadStyle = ConcurrencyStyle.Exclusive,
+            OnMissing = OnMissing.ProblemDetailsWith400,
+            MissingMessage = NeverStocked)] Listing listing,
+        TimeProvider clock) =>
+        new(listing.Id, listing.Game, listing.Price, clock.GetUtcNow());
+}
+```
+
+That is the whole slice. Wolverine fetches the listing's stream for exclusive writing and holds it until the sale is saved, refuses a listing that was never stocked, runs `Validate`, then `Handle`, appends the event `Handle` returns, and saves. The handler opens no session, saves nothing itself and has no controller: the one class is a message handler and `POST /sales/single`.
+
+Two of its specs, from [`SellSingleSpecs.cs`](tests/CritterCards.Specs/SellSingleSpecs.cs):
+
+```csharp
+[Test]
+public async Task Sells_one_at_the_listings_price()
+{
+    await GivenEvents<Listing>(MossbackBadger, Stocked(3));
+
+    await WhenInvoked(new SellSingle(MossbackBadger));
+
+    ThenEvents(Sold());
+}
+
+[Test]
+public async Task Refuses_the_sale_that_loses_the_race_for_the_last_copy()
+{
+    await GivenEvents<Listing>(MossbackBadger, Stocked(1));
+
+    await using (await AnotherClerk.Records<Listing>(MossbackBadger, Sold()))
+        await WhenPosted(new SellSingle(MossbackBadger), "/sales/single");
+
+    ThenResponseIs(400);
+    ThenRefusedWith("None are left on that listing.");
+    ThenNoEvents();
+}
+```
+
+The first sends the command through Wolverine as a message. The second posts it over HTTP while another clerk's sale of the last copy holds the listing, with [`AnotherClerk`](tests/CritterCards.Specs/AnotherClerk.cs): the sale waits, then is refused with its reason, a 400 and not a 500. Both run against the shop's real host and a real PostgreSQL.
 
 ## Build it and run the specs
+
+The specs are how the shop runs for now. They start its real host, [`src/CritterCards/Program.cs`](src/CritterCards/Program.cs), with Alba, and send it commands as messages and over HTTP. Running the host on its own, in a Release build, is parked on the [cut list](docs/cut-list.md) with the trigger that would bring it back.
 
 You need:
 
 - **The .NET SDK 11.0.101, exactly.** [`global.json`](global.json) pins it with roll-forward disabled, so no other version builds the repo.
 - **Docker, running.** The specs start PostgreSQL in a container with Testcontainers, from the image `postgres:19.0`, once per run, and remove it when the run ends. Nothing else needs installing.
 
-Then, at the repo root:
+Then:
 
 ```sh
+git clone https://github.com/erikshafer/CritterCards.git
+cd CritterCards
 dotnet build CritterCards.slnx
 dotnet test --solution CritterCards.slnx
 ```
 
-Read the run's `total:` line as well as its exit code: a green run says `total: 195` and `succeeded: 195`. CI runs the same two commands on every pull request and on every push to `main`.
+A green run ends with `total: 195` and `succeeded: 195`. The specs take under a minute once the PostgreSQL image is on your machine. CI runs the same build and specs on every pull request and on every push to `main`.
 
-The shop's host, [`src/CritterCards/Program.cs`](src/CritterCards/Program.cs), is started only by the specs for now. It reads its connection string from `ConnectionStrings:Marten`. Running it on its own, in a Release build, is parked on the [cut list](docs/cut-list.md) with the trigger that would bring it back.
+To run one slice's specs, name its spec class:
+
+```sh
+dotnet test --solution CritterCards.slnx --treenode-filter "/*/*/SellSingleSpecs/*"
+```
+
+The host reads its connection string from `ConnectionStrings:Marten`, which the specs give it.
+
+## What it shows
+
+- **Wolverine's [aggregate handler workflow](https://wolverinefx.net/guide/durability/marten/event-sourcing.html)**, also called the decider pattern, on every command that changes one stream: Wolverine loads the stream's aggregate with `[WriteAggregate]`, the handler's `Validate` refuses with a reason as problem details, and `Handle` returns the events to append. The ids come from the command through `FromMethod` where a slice needs one built from its fields. See [`SellSingle.cs`](src/CritterCards/Singles/SellSingle.cs), and [`StockSingles.cs`](src/CritterCards/Singles/StockSingles.cs) for `FromMethod`.
+- **Races decided, not crashed.** Two clerks selling the last copy, taking a tournament's last seat or paying from the same store credit each fetch the stream for exclusive writing. The second waits, then decides on what the first saved, and is refused with its reason as a 400 rather than shown a 500. Handlers that take two streams take them in one lock order across the shop. See [`SellForCredit.cs`](src/CritterCards/Credit/SellForCredit.cs) and [`FinishTournament.cs`](src/CritterCards/Tournaments/FinishTournament.cs).
+- **Marten [projections](https://martendb.io/events/projections/), inline and async.** The shelves, store credit and upcoming tournaments are inline single-stream projections, so they are never behind the till: the shelves with `Create` and `Apply` methods in [`ShelfListing.cs`](src/CritterCards/Singles/ShelfListing.cs), and store credit folded by one `Evolve` in [`StoreCredit.cs`](src/CritterCards/Credit/StoreCredit.cs). Today's sales, in [`TodaysSales.cs`](src/CritterCards/Singles/TodaysSales.cs), is an async multi-stream projection that gathers the sales of every listing and sealed listing, and the entry fees of every tournament, into one document a day. The standings, in [`Standings.cs`](src/CritterCards/Tournaments/Standings.cs), are read from the tournament's events when asked for, with `[ReadAggregate]`, and stored nowhere.
+- **Views streamed straight from the store** with `StreamMany`, so a GET endpoint sends Marten's stored JSON without deserializing it. See the endpoint at the foot of [`ShelfListing.cs`](src/CritterCards/Singles/ShelfListing.cs).
+- **Scheduled messages.** Scheduling a tournament schedules the close of its registration for its start time, kept in Wolverine's durable message store so it survives a restart. See [`ScheduleTournament.cs`](src/CritterCards/Tournaments/ScheduleTournament.cs) and [`CloseRegistration.cs`](src/CritterCards/Tournaments/CloseRegistration.cs).
+- **Resiliency.** A message whose handler can't take a stream's lock in time is retried with cooldowns, then moved to the dead letter queue. See [`Program.cs`](src/CritterCards/Program.cs).
+- **Specs in Bobcat's step vocabulary**, on TUnit, against the shop's real host started with Alba, on PostgreSQL in a container started by [Testcontainers](https://dotnet.testcontainers.org/). Bobcat is JasperFx's spec-driven integration testing framework, and each spec class is bound to its slice with `[BobcatSlice]`. See [`ShopSpec.cs`](tests/CritterCards.Specs/ShopSpec.cs), [`ShopHost.cs`](tests/CritterCards.Specs/ShopHost.cs) and [`SpecStore.cs`](tests/CritterCards.Specs/SpecStore.cs).
+
+## The Event Model
+
+Every slice was laid out on an Event Model before it was built. Here is the whole model, with time running down the page: each row is a slice, with the clerk's screen, the command it sends or the view it reads, and the events it records. White is a clerk's screen, blue a command, green a view and orange an event, and the gray block with six sides is an automation, a step the shop takes by itself. The Green beside each slice is its stage: its specs pass. Each chapter's own drawing, left to right as on the canvas, and its specs are in [`docs/event-model`](docs/event-model).
+
+[![CritterCards' Event Model: twenty slices in four chapters, each with its screen, command or view, and events](docs/event-model/event-model.svg)](docs/event-model)
 
 ## The slices
 
-Twenty slices in four chapters, each with one spec class in [`tests/CritterCards.Specs`](tests/CritterCards.Specs). A refused command records nothing and gives its reason, as a 400 with problem details. A command that succeeds answers 204 with no body.
+Twenty slices in four chapters. Each slice links to its one file in [`src/CritterCards`](src/CritterCards), and each spec class to its one file in [`tests/CritterCards.Specs`](tests/CritterCards.Specs). A refused command records nothing and gives its reason, as a 400 with problem details. A command that succeeds answers 204 with no body.
 
-**Chapter 1, shelf to counter sale:** a single's story, from the shelf to a sale at the counter. Code in [`src/CritterCards/Singles`](src/CritterCards/Singles).
-
-| Slice | Spec class | Specs | Endpoint |
-|---|---|---|---|
-| Stock singles | `StockSinglesSpecs` | 8 | `POST /stock/singles` |
-| See the shelf | `ShelfListingSpecs` | 6 | `GET /shelf` |
-| Sell a single | `SellSingleSpecs` | 6 | `POST /sales/single` |
-| See today's sales | `TodaysSalesSpecs` | 6 | `GET /sales/today` |
-
-**Chapter 2, sealed product:** unopened packs, boxes, starter decks and prerelease kits, from the shelf to a sale. Today's sales counts them too. Code in [`src/CritterCards/Sealed`](src/CritterCards/Sealed).
+**Chapter 1, shelf to counter sale:** a single's story, from the shelf to a sale at the counter.
 
 | Slice | Spec class | Specs | Endpoint |
 |---|---|---|---|
-| Stock sealed product | `StockSealedSpecs` | 8 | `POST /stock/sealed` |
-| See sealed on the shelf | `SealedShelfSpecs` | 4 | `GET /shelf/sealed` |
-| Sell sealed product | `SellSealedSpecs` | 6 | `POST /sales/sealed` |
+| [Stock singles](src/CritterCards/Singles/StockSingles.cs) | [`StockSinglesSpecs`](tests/CritterCards.Specs/StockSinglesSpecs.cs) | 8 | `POST /stock/singles` |
+| [See the shelf](src/CritterCards/Singles/ShelfListing.cs) | [`ShelfListingSpecs`](tests/CritterCards.Specs/ShelfListingSpecs.cs) | 6 | `GET /shelf` |
+| [Sell a single](src/CritterCards/Singles/SellSingle.cs) | [`SellSingleSpecs`](tests/CritterCards.Specs/SellSingleSpecs.cs) | 6 | `POST /sales/single` |
+| [See today's sales](src/CritterCards/Singles/TodaysSales.cs) | [`TodaysSalesSpecs`](tests/CritterCards.Specs/TodaysSalesSpecs.cs) | 6 | `GET /sales/today` |
 
-**Chapter 3, trade-ins:** the shop buys a stack of singles from a customer, for cash at 50% of each card's price or for store credit at 65%, and the customer spends that credit at the counter. Copies bought go onto the shelf. Code in [`src/CritterCards/TradeIns`](src/CritterCards/TradeIns) and [`src/CritterCards/Credit`](src/CritterCards/Credit).
-
-| Slice | Spec class | Specs | Endpoint |
-|---|---|---|---|
-| Trade in for cash | `TradeInForCashSpecs` | 10 | `POST /trade-ins/cash` |
-| Trade in for store credit | `TradeInForCreditSpecs` | 11 | `POST /trade-ins/credit` |
-| See store credit | `StoreCreditSpecs` | 6 | `GET /store-credit/{phone}` |
-| Sell for store credit | `SellForCreditSpecs` | 13 | `POST /sales/single-for-credit`, `POST /sales/sealed-for-credit` |
-
-**Chapter 4, in-store events:** a Swiss tournament from the calendar to its prizes. Players register for a cash fee or a buy-in of sealed product; registration closes by itself at the start, or the tournament does not fire and the fees are refunded; the shop pairs each round, takes each match's result and keeps the standings; and a cash-fee tournament pays its pool in store credit, shared by match points. Today's sales counts the entry fees, and store credit counts the prizes. Code in [`src/CritterCards/Tournaments`](src/CritterCards/Tournaments).
+**Chapter 2, sealed product:** unopened packs, boxes, starter decks and prerelease kits, from the shelf to a sale. Today's sales counts them too.
 
 | Slice | Spec class | Specs | Endpoint |
 |---|---|---|---|
-| Schedule a tournament | `ScheduleTournamentSpecs` | 17 | `POST /tournaments` |
-| See upcoming tournaments | `UpcomingTournamentsSpecs` | 5 | `GET /tournaments` |
-| Register for a tournament | `RegisterForTournamentSpecs` | 12 | `POST /tournaments/registrations` |
-| Close registration | `CloseRegistrationSpecs` | 7 | None: a scheduled message, sent when the tournament is scheduled |
-| Pair a round | `PairRoundSpecs` | 17 | `POST /tournaments/rounds` |
-| Report a match | `ReportMatchSpecs` | 14 | `POST /tournaments/matches` |
-| Drop a player | `DropPlayerSpecs` | 13 | `POST /tournaments/drops` |
-| See the pairings and standings | `StandingsSpecs` | 9 | `GET /tournaments/{id}/standings` |
-| Finish a tournament | `FinishTournamentSpecs` | 17 | `POST /tournaments/finish` |
+| [Stock sealed product](src/CritterCards/Sealed/StockSealed.cs) | [`StockSealedSpecs`](tests/CritterCards.Specs/StockSealedSpecs.cs) | 8 | `POST /stock/sealed` |
+| [See sealed on the shelf](src/CritterCards/Sealed/SealedShelfListing.cs) | [`SealedShelfSpecs`](tests/CritterCards.Specs/SealedShelfSpecs.cs) | 4 | `GET /shelf/sealed` |
+| [Sell sealed product](src/CritterCards/Sealed/SellSealed.cs) | [`SellSealedSpecs`](tests/CritterCards.Specs/SellSealedSpecs.cs) | 6 | `POST /sales/sealed` |
+
+**Chapter 3, trade-ins:** the shop buys a stack of singles from a customer, for cash at 50% of each card's price or for store credit at 65%, and the customer spends that credit at the counter. Copies bought go onto the shelf.
+
+| Slice | Spec class | Specs | Endpoint |
+|---|---|---|---|
+| [Trade in for cash](src/CritterCards/TradeIns/TradeInForCash.cs) | [`TradeInForCashSpecs`](tests/CritterCards.Specs/TradeInForCashSpecs.cs) | 10 | `POST /trade-ins/cash` |
+| [Trade in for store credit](src/CritterCards/TradeIns/TradeInForCredit.cs) | [`TradeInForCreditSpecs`](tests/CritterCards.Specs/TradeInForCreditSpecs.cs) | 11 | `POST /trade-ins/credit` |
+| [See store credit](src/CritterCards/Credit/StoreCredit.cs) | [`StoreCreditSpecs`](tests/CritterCards.Specs/StoreCreditSpecs.cs) | 6 | `GET /store-credit/{phone}` |
+| [Sell for store credit](src/CritterCards/Credit/SellForCredit.cs) | [`SellForCreditSpecs`](tests/CritterCards.Specs/SellForCreditSpecs.cs) | 13 | `POST /sales/single-for-credit`, `POST /sales/sealed-for-credit` |
+
+**Chapter 4, in-store events:** a Swiss tournament from the calendar to its prizes. Players register for a cash fee or a buy-in of sealed product; registration closes by itself at the start, or the tournament does not fire and the fees are refunded; the shop pairs each round, takes each match's result and keeps the standings; and a cash-fee tournament pays its pool in store credit, shared by match points. Today's sales counts the entry fees, and store credit counts the prizes.
+
+| Slice | Spec class | Specs | Endpoint |
+|---|---|---|---|
+| [Schedule a tournament](src/CritterCards/Tournaments/ScheduleTournament.cs) | [`ScheduleTournamentSpecs`](tests/CritterCards.Specs/ScheduleTournamentSpecs.cs) | 17 | `POST /tournaments` |
+| [See upcoming tournaments](src/CritterCards/Tournaments/UpcomingTournament.cs) | [`UpcomingTournamentsSpecs`](tests/CritterCards.Specs/UpcomingTournamentsSpecs.cs) | 5 | `GET /tournaments` |
+| [Register for a tournament](src/CritterCards/Tournaments/RegisterForTournament.cs) | [`RegisterForTournamentSpecs`](tests/CritterCards.Specs/RegisterForTournamentSpecs.cs) | 12 | `POST /tournaments/registrations` |
+| [Close registration](src/CritterCards/Tournaments/CloseRegistration.cs) | [`CloseRegistrationSpecs`](tests/CritterCards.Specs/CloseRegistrationSpecs.cs) | 7 | None: a scheduled message, sent when the tournament is scheduled |
+| [Pair a round](src/CritterCards/Tournaments/PairRound.cs) | [`PairRoundSpecs`](tests/CritterCards.Specs/PairRoundSpecs.cs) | 17 | `POST /tournaments/rounds` |
+| [Report a match](src/CritterCards/Tournaments/ReportMatch.cs) | [`ReportMatchSpecs`](tests/CritterCards.Specs/ReportMatchSpecs.cs) | 14 | `POST /tournaments/matches` |
+| [Drop a player](src/CritterCards/Tournaments/DropPlayer.cs) | [`DropPlayerSpecs`](tests/CritterCards.Specs/DropPlayerSpecs.cs) | 13 | `POST /tournaments/drops` |
+| [See the pairings and standings](src/CritterCards/Tournaments/Standings.cs) | [`StandingsSpecs`](tests/CritterCards.Specs/StandingsSpecs.cs) | 9 | `GET /tournaments/{id}/standings` |
+| [Finish a tournament](src/CritterCards/Tournaments/FinishTournament.cs) | [`FinishTournamentSpecs`](tests/CritterCards.Specs/FinishTournamentSpecs.cs) | 17 | `POST /tournaments/finish` |
 
 One hundred and ninety-five specs in all.
 
+## What it leaves out
+
+CritterCards is a reference to read and to run through its specs, not a shop's system ready to deploy. It has:
+
+- **No UI.** It is backend only: a clerk's screens are on the Event Model and nowhere else.
+- **No host run on its own.** The specs start the host. Running it in a Release build, with production settings, is parked.
+- **No sign-in.** Whoever calls an endpoint is the clerk.
+- **No payments.** A sale records its price and today's sales adds it up, but nothing is charged and no cash drawer is counted.
+- **One shop, in the store.** There is no selling online and no second shop.
+
+Everything parked, such as preorders, a sale of several items and changing a listing's price, is on the [cut list](docs/cut-list.md), each with the trigger that would bring it back. The gaps known in what is built are under open items in [`docs/state.md`](docs/state.md).
+
 ## How it was built
 
-CritterCards was modelled with Event Modeling: each chapter's screens, commands, events and views were laid out in slices along a timeline before any code was written. Each slice then moved through four stages, Modelled, Declared (in code, with its specs pending), Handed off and Green (its specs pass), and the state page records where each one stands. The Event Model was drawn on a canvas, and each chapter of it is in [`docs/event-model`](docs/event-model), drawn from a snapshot of the canvas.
+CritterCards was modelled with Event Modeling: each chapter's screens, commands, events and views were laid out in slices along a timeline before any code was written. Each slice then moved through four stages, Modelled, Declared (in code, with its specs pending), Handed off and Green (its specs pass), and the [state page](docs/state.md) records where each one stands. The Event Model was drawn on a canvas, and each chapter of it is in [`docs/event-model`](docs/event-model), drawn from a snapshot of the canvas.
 
-The work ran in timeboxes counted in sessions of attention, each with good states where it could stop and still be worth having. Its first version, chapters 1 to 3, reached its exit on 2026-12-10. Its second, which moved every slice onto Wolverine and added chapter 4, reached its exit on 2026-12-15.
+The work ran in short timeboxes, each planned with points where it could stop and still be worth having. The first version, chapters 1 to 3, was finished on 2026-12-10 and is tagged [v1.0.0](https://github.com/erikshafer/CritterCards/releases/tag/v1.0.0). There, chapters 1 and 2 run on Marten alone, so [comparing it with `main`](https://github.com/erikshafer/CritterCards/compare/v1.0.0...main) shows what moving a slice onto Wolverine changed. The second version, which moved every slice onto Wolverine and added chapter 4, was finished on 2026-12-15, and v2.0.0-rc.1 is its release candidate.
 
 CritterCards was built by Erik Shafer with AI assistance. Specifically, Erik brought the ideas, the high-level design and code examples, then worked with Claude, which drafted the outputs for each step, such as plans, handoffs and decision cards, while Erik made or approved every decision and each one was recorded as a ruling. Each build pass works from a frozen handoff (finished, and never edited again) on its own branch and opens a pull request, and a separate look-over reruns its checks before Erik says yes to the merge. It's worth calling out that the coding passes ran locally on Erik's machine, which has the [Critter Stack AI Skills](https://ai-skills.jasperfx.net/) installed, a commercial product from JasperFX Software LLC. The skills themselves are not in this repo, since they are JasperFX's product. Every handoff, report, retrospective and ruling is kept under [`docs/`](docs), so the reasoning behind each choice can be read alongside the code. [`AGENTS.md`](AGENTS.md) holds the rules the Claude sessions work by.
 
@@ -117,6 +220,13 @@ CritterCards was built by Erik Shafer with AI assistance. Specifically, Erik bro
 | [`scripts`](scripts) | Three single-file C# scripts, run with `dotnet run`: the NuGet check, the state-page rewrite and the Event Model render |
 | [`Directory.Packages.props`](Directory.Packages.props) | Every package version, pinned in one place |
 | [`AGENTS.md`](AGENTS.md) | The rules the project's Claude sessions work by |
+
+## Further reading
+
+- [Aggregate Handlers and Event Sourcing](https://wolverinefx.net/guide/durability/marten/event-sourcing.html), Wolverine's guide to the workflow every command here uses.
+- [Event Modeling with the Critter Stack](https://wolverinefx.net/tutorials/event-modeling.html), Wolverine's tutorial.
+- [Projections](https://martendb.io/events/projections/) in Marten's docs.
+- [eventmodeling.org](https://eventmodeling.org), where Event Modeling is described.
 
 ## Contributing
 
