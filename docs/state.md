@@ -4,19 +4,13 @@
 
 ## Box
 
-Box 5, the second of v2's three, is open. It builds in-store events, chapter 4, in the three passes below, and all three are merged. With pull request 44, schedule a tournament, see upcoming tournaments, register for a tournament and close registration are Green, and see today's sales counts entry fees. With pull request 47, pair a round, report a match, drop a player and see the pairings and standings are Green. With pull request 50, finish a tournament is Green, and see store credit counts prizes. Whether box 5 closes, and its session count and good states, are not yet ruled.
+No box is open. Box 6, the last of v2's three, is held in reserve. Whether v2 reaches its exit, and what box 6 holds, are not yet ruled.
+
+Box 5 is closed, ruled on 2026-12-14, with its one good state met at `fb80b65`, in three sessions: chapter 4, in-store events, built end to end in three passes, every slice Green. With pull requests 43 and 44, the calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with see today's sales counting entry fees. With pull requests 46 and 47, the night itself: pair a round, report a match, drop a player and see the pairings and standings. With pull requests 49 and 50, finish a tournament, with see store credit counting prizes. Four gaps it left open go into the next box's first handoff; they are in the open items below.
 
 Box 4 is closed, ruled on 2026-12-14, with its deliverable and all six of its good states met, in four of its seven sessions: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, in-store events modelled as chapter 4 and declared, the views on GET endpoints, and chapter 3's trade-ins on the newer idioms.
 
 CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales and trade-ins run end to end, with every slice's specs green. V2's goal, exit and cap are in `docs/charter.md`. Its backlog is `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
-
-## Plan: box 5's three passes
-
-Ruled on a card while box 5, pass 1's handoff was drafted: "Three passes, your lean." They follow a tournament's own story.
-
-1. The calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with today's sales counting entry fees: the 40 specs declared and four more. Green, with pull requests 43 and 44.
-2. The night itself: pair a round, report a match, drop a player and see the pairings and standings: the 40 specs declared and seven more. Green, with pull requests 46 and 47.
-3. Finish a tournament, with store credit counting prizes: the 15 specs declared and four more, and a spec for each of the six gaps pass 2's look-overs found and for the third tiebreaker. Green, with pull requests 49 and 50.
 
 ## Ledger
 
@@ -44,6 +38,8 @@ Ruled on a card while box 5, pass 1's handoff was drafted: "Three passes, your l
 | 4 | 3 | 2026-12-12 | The Wolverine move retrospective and the in-store events modelling session, with in-store events declared: good state 4 |
 | 4 | 4 | 2026-12-13 | The pass 4 handoff, pass 4, their merges, its retrospective and retrospectives in the repo: good state 6, and box 4's close |
 | 5 | 1 | 2026-12-13 | Box 5's plan, the pass 1 handoff, pass 1, their merges and its retrospective |
+| 5 | 2 | 2026-12-14 | The pass 2 handoff, pass 2, their merges and its retrospective |
+| 5 | 3 | 2026-12-14 | The pass 3 handoff, pass 3, their merges and its retrospective: good state 1, and box 5's close |
 
 ## Open items
 
@@ -52,6 +48,7 @@ Ruled on a card while box 5, pass 1's handoff was drafted: "Three passes, your l
 | WolverineFx.Postgresql, not yet pinned | A project first needs it; it is pinned at the newest on NuGet |
 | The PostgreSQL image, `postgres:19.0` | Its next patch or major release; moving it is a ruled step |
 | `docs/constraints.md`, carried from Erik's guide | Erik shares the guide |
+| Four gaps box 5 left open: no spec finishes a tournament with exactly two players still in and a round left to pair, so the guard's `>= 2` and `> 2` both pass; no spec reports a negative game count for a match's first player; no paying spec gives its last-ranked player match points, so leaving that player out of the prize maths passes; and no retry policy tries again the `ConcurrencyException` met when a finish and a trade-in for store credit start a player's first store credit stream at once | The next box's first handoff |
 
 ## Slice stages
 
