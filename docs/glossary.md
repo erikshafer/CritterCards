@@ -182,4 +182,4 @@
 - **V1.** CritterCards' first version: chapters 1 to 3, built in boxes 1 to 3, closed at exit on 2026-12-10.
 - **V2.** CritterCards' second version, planned on 2026-12-11 in boxes 4 to 6. The charter names its goal and exit. Its exit was reached on 2026-12-15, and box 6 readies it for a public release. It starts from the backlog v1 left: the cut list, `docs/tooling-triggers.md` and the state page's open items.
 - **View.** What a screen reads, built from events, such as the shelf.
-- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it; chapter 3's slices are built on it. Chapters 1 and 2 do not use it yet; v2 moves them onto it.
+- **Wolverine.** The Critter Stack's framework for handling commands and messages, WolverineFx on NuGet. The shop's host runs it, and every slice is built on it: each command a clerk sends is a Wolverine handler that is also an HTTP endpoint, and close registration runs as a scheduled message.

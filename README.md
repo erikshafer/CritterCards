@@ -6,7 +6,7 @@
 
 A reference project for the JasperFx Critter Stack: a trading-card shop's in-store system, modelled with Event Modeling and built one slice at a time.
 
-CritterCards is a single shop, also called CritterCards, that sells cards from fictional games such as Thicket and Emberhowl. It covers what happens in the store: stocking and selling singles and sealed product, buying cards back from customers for cash or store credit, and running tournaments from the calendar to their prizes. Every fact the shop records is an event in [Marten](https://martendb.io), on PostgreSQL. Every command is a [Wolverine](https://wolverinefx.net) handler that is also an HTTP endpoint. Each slice was specified before it was built, and its specs are the measure of whether it works.
+CritterCards is a single shop, also called CritterCards, that sells cards from fictional games such as Thicket and Emberhowl. It covers what happens in the store: stocking and selling singles and sealed product, buying cards back from customers for cash or store credit, and running tournaments from the calendar to their prizes. Every fact the shop records is an event in [Marten](https://martendb.io), on PostgreSQL. Every command a clerk sends is a [Wolverine](https://wolverinefx.net) handler that is also an HTTP endpoint. Each slice was specified before it was built, and its specs are the measure of whether it works.
 
 It is backend only. The shop is reached through its HTTP endpoints, and there is no till or other UI.
 
