@@ -20,6 +20,12 @@ It is backend only. The shop is reached through its HTTP endpoints, and there is
 - **Resiliency.** A message whose handler can't take a stream's lock in time is retried with cooldowns, then moved to the dead letter queue.
 - **Specs in Bobcat's step vocabulary**, on TUnit, against the shop's real host started with [Alba](https://jasperfx.github.io/alba/), on PostgreSQL in a container started by Testcontainers. Each spec class is bound to its slice with `[BobcatSlice]`.
 
+## The Event Model
+
+Every slice was laid out on an Event Model before it was built. Here is the whole model, with time running down the page: each row is a slice, with the clerk's screen, the command it sends or the view it reads, and the events it records. Each chapter's own drawing, left to right as on the canvas, and its specs are in [`docs/event-model`](docs/event-model).
+
+[![CritterCards' Event Model: twenty slices in four chapters, each with its screen, command or view, and events](docs/event-model/event-model.svg)](docs/event-model)
+
 ## Build it and run the specs
 
 You need:
@@ -86,7 +92,7 @@ One hundred and ninety-five specs in all.
 
 ## How it was built
 
-CritterCards was modelled with Event Modeling: each chapter's screens, commands, events and views were laid out in slices along a timeline before any code was written. Each slice then moved through four stages, Modelled, Declared (in code, with its specs pending), Handed off and Green (its specs pass), and the state page records where each one stands. The Event Model is drawn on a canvas outside the repo for now. Bringing each chapter's model into `docs/` is the next step.
+CritterCards was modelled with Event Modeling: each chapter's screens, commands, events and views were laid out in slices along a timeline before any code was written. Each slice then moved through four stages, Modelled, Declared (in code, with its specs pending), Handed off and Green (its specs pass), and the state page records where each one stands. The Event Model was drawn on a canvas, and each chapter of it is in [`docs/event-model`](docs/event-model), drawn from a snapshot of the canvas.
 
 The work ran in timeboxes counted in sessions of attention, each with good states where it could stop and still be worth having. Its first version, chapters 1 to 3, reached its exit on 2026-12-10. Its second, which moved every slice onto Wolverine and added chapter 4, reached its exit on 2026-12-15.
 
@@ -104,10 +110,11 @@ CritterCards was built by Erik Shafer with AI assistance. Specifically, Erik bro
 | [`docs/glossary.md`](docs/glossary.md) | Every term the docs use |
 | [`docs/cut-list.md`](docs/cut-list.md) | What was parked, each with the trigger that would bring it back |
 | [`docs/tooling-triggers.md`](docs/tooling-triggers.md) | Tools not built, each with its trigger |
+| [`docs/event-model`](docs/event-model) | The Event Model: each chapter drawn as on the canvas, with its slices, specs and open questions, and a snapshot of the canvas it is drawn from |
 | [`docs/handoffs`](docs/handoffs) | The frozen instructions each build pass worked from, and its report |
 | [`docs/retros`](docs/retros) | One file for each retrospective: what went well, what it taught and what to watch |
 | [`docs/brief`](docs/brief) | One page for each of the closed Critter Stack projects CritterCards drew on: domain facts, then past design choices |
-| [`scripts`](scripts) | Two single-file C# scripts, run with `dotnet run`: the NuGet check and the state-page rewrite |
+| [`scripts`](scripts) | Three single-file C# scripts, run with `dotnet run`: the NuGet check, the state-page rewrite and the Event Model render |
 | [`Directory.Packages.props`](Directory.Packages.props) | Every package version, pinned in one place |
 | [`AGENTS.md`](AGENTS.md) | The rules the project's Claude sessions work by |
 

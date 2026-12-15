@@ -87,7 +87,7 @@ You are placing code and records for an owner who ruled every choice in them dur
 
 ## Context
 
-- Why this pass: box 1's fourth good state on `docs/state.md` is the first chapter modelled on a canvas and declared in code, with its specs pending. The chapter was modelled with Erik on 2026-12-08, on the [chapter 1 canvas](https://claude.ai/artifact/Uh2jdKo7fofmxoxhH4Wqn9). It has four slices: stock singles, see the shelf, sell a single, and see today's sales. Appendix S lists the rulings, and the code follows them.
+- Why this pass: box 1's fourth good state on `docs/state.md` is the first chapter modelled on a canvas and declared in code, with its specs pending. The chapter was modelled with Erik on 2026-12-08, on the [chapter 1 canvas](../event-model/chapter-1.svg). It has four slices: stock singles, see the shelf, sell a single, and see today's sales. Appendix S lists the rulings, and the code follows them.
 - What "declared" means here. Each slice's command, events and view are records in `src/CritterCards/Singles`, one file per slice. Each slice has one spec class in `tests/CritterCards.Specs`. Each spec is a Bobcat acceptance spec: its Given, When and Then are comments, which Bobcat.Generators reads as the spec's steps, and its body throws until the slice is built. Bobcat.TUnit has no "pending" flag, so this is how a spec stays pending while the build stays green. Building a slice later means writing each body and taking `Lifecycle = Lifecycle.Acceptance` off its class.
 - CI comes in with this pass, under the ruling that the pass adding the first specs adds it. The workflow runs on each pull request, including this pass's own, and runs checks 3 and 4.
 - `global.json` gains a `test` section. On SDK 11, `dotnet test` refuses to run a Microsoft Testing Platform project, which TUnit is, unless `global.json` names that platform as its runner. The SDK pin does not move.
@@ -649,7 +649,7 @@ Box 1: seven sessions. Deliverable: the first slice built, with its specs green.
 1. Footing: rules file, governing docs, state page, pins, and an empty solution that builds. Done 2026-12-08.
 2. Experience brief: one page per archive, in two parts (domain facts, then past design choices). Done 2026-12-08.
 3. Charter ruled on cards. Ruled 2026-12-08, and written into the repo by pass 3.
-4. First chapter modelled on a canvas and declared in code, with its specs pending. Modelled 2026-12-08 on the [chapter 1 canvas](https://claude.ai/artifact/Uh2jdKo7fofmxoxhH4Wqn9), and declared by pass 4.
+4. First chapter modelled on a canvas and declared in code, with its specs pending. Modelled 2026-12-08 on the [chapter 1 canvas](../event-model/chapter-1.svg), and declared by pass 4.
 5. First slice built from a frozen handoff, with its specs green.
 
 ## Ledger

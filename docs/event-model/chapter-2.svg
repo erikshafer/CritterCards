@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="680" viewBox="-20 1530 1650 680" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+  <rect x="-20" y="1530" width="1650" height="680" fill="#ffffff"/>
+  <text x="0" y="1568" font-size="26" font-weight="600" fill="#1f2328">CritterCards &#183; chapter 2: sealed product, from shelf to counter sale</text>
+  <rect x="-10" y="1654" width="1630" height="142" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="1730.2" font-size="15" font-weight="600" fill="#57606a">Clerk&#39;s screen</text>
+  <rect x="-10" y="1854" width="1630" height="142" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="1930.2" font-size="15" font-weight="600" fill="#57606a">Command or view</text>
+  <rect x="-10" y="2044" width="1630" height="142" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="2120.2" font-size="15" font-weight="600" fill="#57606a">Events</text>
+  <rect x="180" y="1600" width="340" height="590" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="192" y="1625" font-size="14" font-weight="600" fill="#1f2328">5 &#183; Stock sealed product</text>
+  <rect x="459.4" y="1611" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="483.7" y="1625.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="540" y="1600" width="340" height="590" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="552" y="1625" font-size="14" font-weight="600" fill="#1f2328">6 &#183; See sealed on the shelf</text>
+  <rect x="819.4" y="1611" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="843.7" y="1625.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="900" y="1600" width="340" height="590" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="912" y="1625" font-size="14" font-weight="600" fill="#1f2328">7 &#183; Sell sealed product</text>
+  <rect x="1179.4" y="1611" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1203.7" y="1625.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="1260" y="1600" width="340" height="590" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1272" y="1625" font-size="14" font-weight="600" fill="#1f2328">4 &#183; See today&#39;s sales, with sealed</text>
+  <rect x="1539.4" y="1611" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1563.7" y="1625.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <polyline points="350,1780 350,1870" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="350,1980 350,2060" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="498,2115 710,2115 710,1980" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="710,1870 710,1780" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1070,1780 1070,1870" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1070,1980 1070,2060" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="922,2115 890,2115 890,1925 858,1925" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#head)"/>
+  <polyline points="1218,2115 1430,2115 1430,1980" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1430,1870 1430,1780" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <rect x="202" y="1670" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="350" y="1719.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Stock sealed</text>
+  <text x="350" y="1741" font-size="13" text-anchor="middle" fill="#424a53">game &#183; set &#183; kind &#183; price &#183; count &#183; Stock</text>
+  <rect x="202" y="1870" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="350" y="1919.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">StockSealed</text>
+  <text x="350" y="1941" font-size="13" text-anchor="middle" fill="#424a53">game, set, kind, price, count</text>
+  <rect x="202" y="2060" width="296" height="110" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="350" y="2100.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SealedStocked</text>
+  <text x="350" y="2122.2" font-size="13" text-anchor="middle" fill="#424a53">sealed listing id, game, set, kind, price,</text>
+  <text x="350" y="2139.8" font-size="13" text-anchor="middle" fill="#424a53">count</text>
+  <rect x="562" y="1670" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="710" y="1710.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Shelf</text>
+  <text x="710" y="1732.2" font-size="13" text-anchor="middle" fill="#424a53">singles and sealed product for sale,</text>
+  <text x="710" y="1749.8" font-size="13" text-anchor="middle" fill="#424a53">grouped by game</text>
+  <rect x="562" y="1870" width="296" height="110" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="710" y="1910.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Sealed shelf</text>
+  <text x="710" y="1932.2" font-size="13" text-anchor="middle" fill="#424a53">each sealed listing with any left: game,</text>
+  <text x="710" y="1949.8" font-size="13" text-anchor="middle" fill="#424a53">set, kind, price, on hand</text>
+  <rect x="922" y="1670" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1070" y="1710.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Ring up</text>
+  <text x="1070" y="1732.2" font-size="13" text-anchor="middle" fill="#424a53">pick a sealed listing from the shelf &#183; Sell</text>
+  <text x="1070" y="1749.8" font-size="13" text-anchor="middle" fill="#424a53">one</text>
+  <rect x="922" y="1870" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1070" y="1919.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SellSealed</text>
+  <text x="1070" y="1941" font-size="13" text-anchor="middle" fill="#424a53">sealed listing id</text>
+  <rect x="922" y="2060" width="296" height="110" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1070" y="2109.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SealedSold</text>
+  <text x="1070" y="2131" font-size="13" text-anchor="middle" fill="#424a53">sealed listing id, game, kind, price, sold at</text>
+  <rect x="1282" y="1670" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1430" y="1710.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Till</text>
+  <text x="1430" y="1732.2" font-size="13" text-anchor="middle" fill="#424a53">today&#39;s singles and sealed product sold,</text>
+  <text x="1430" y="1749.8" font-size="13" text-anchor="middle" fill="#424a53">and takings</text>
+  <rect x="1282" y="1870" width="296" height="110" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="1430" y="1910.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Today&#39;s sales</text>
+  <text x="1430" y="1932.2" font-size="13" text-anchor="middle" fill="#424a53">singles sold, sealed sold and their total on</text>
+  <text x="1430" y="1949.8" font-size="13" text-anchor="middle" fill="#424a53">the shop&#39;s day (US Central)</text>
+</svg>

@@ -8,7 +8,7 @@ Box 6 is open, the last of v2's three, in three sessions, ruled on 2026-12-15. V
 
 1. The public-release files on `main`: the README rewritten for v2, CI on every push to `main`, `SECURITY.md`, `CONTRIBUTING.md`, the Code of Conduct and two issue forms. Met by box 6's first pull request.
 2. The four gaps box 5 left, in the open items below, closed in one pass on Erik's PC, with every spec green.
-3. Each chapter's Event Model in `docs/`.
+3. Each chapter's Event Model in `docs/`. Met by pull request 54: each chapter drawn in `docs/event-model/` from a snapshot of the canvas, and the whole model on the README.
 
 V2 closes when box 6 does. Making the repo public is Erik's step, after it.
 
@@ -46,7 +46,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | 5 | 1 | 2026-12-13 | Box 5's plan, the pass 1 handoff, pass 1, their merges and its retrospective |
 | 5 | 2 | 2026-12-14 | The pass 2 handoff, pass 2, their merges and its retrospective |
 | 5 | 3 | 2026-12-14 | The pass 3 handoff, pass 3, their merges and its retrospective: good state 1, and box 5's close |
-| 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan and box 6's first pull request: good state 1 |
+| 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan, box 6's first pull request and the Event Model in `docs/`: good states 1 and 3 |
 
 ## Open items
 

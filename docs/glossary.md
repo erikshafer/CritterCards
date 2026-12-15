@@ -16,7 +16,8 @@
 - **Bulk.** Common cards bought or sold by the count, at a price per card or per thousand, rather than one by one at a listing's price. Buying bulk is parked on the cut list.
 - **Buy-in.** An entry paid in sealed product: a count of one sealed listing, such as three booster packs for a draft, or one prerelease kit, sold at registration as at the counter. A buy-in tournament pays no prize yet.
 - **Bye.** A round with no opponent, given to one player when the count of players in a round is odd: the lowest-ranked player who has not had one. It counts as a match won 2-0, and a bye is not an opponent in the tiebreakers.
-- **Canvas.** The board the Event Model is drawn on.
+- **Canvas.** The board the Event Model is drawn on, kept outside the repo. It is the model's source.
+- **Canvas snapshot.** `docs/event-model/board.json`: the canvas's elements, each block, label, slice and arrow with its place on the board, as exported from the canvas. `scripts/event-model.cs` draws the Event Model in `docs/event-model/` from it.
 - **Cap.** The most boxes a version of CritterCards may spend. V1's was three, ruled when box 1 closed; v2's is three more, boxes 4 to 6.
 - **Card.** One decision put to Erik: one question, two to four options, the recommended one first.
 - **Cash drawer.** The till's drawer of cash. No slice counts it yet; counting the cash paid out for trade-ins from it is parked on the cut list.
@@ -125,6 +126,7 @@
 - **Refused.** What happens to a command the shop will not take: nothing is recorded, and the reason is given.
 - **Regression spec.** A spec whose slice is built. When it fails, the build fails. An acceptance spec becomes one when its slice is green.
 - **Release build.** A build made for shipping. Running the shop's host in one is parked on the cut list.
+- **Release tag.** A git tag that names a version of CritterCards, such as `v1.0.0`, on the commit of `main` that closes it, with a GitHub release of the same name that says what the version holds.
 - **Rematch.** Two players paired who have met before in the same tournament. Swiss pairing avoids one while any other pairing of the round is left, and pairs one only when none is, such as in a two-player tournament's second round.
 - **Remote Control.** A Claude session that runs on Erik's own PC, with his tools and files, rather than in the cloud.
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.

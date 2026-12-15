@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4170" height="844" viewBox="-20 5790 4170 844" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+  <rect x="-20" y="5790" width="4170" height="844" fill="#ffffff"/>
+  <text x="0" y="5828" font-size="26" font-weight="600" fill="#1f2328">CritterCards &#183; chapter 4: a tournament, from the calendar to its prizes, rounds and all</text>
+  <rect x="-10" y="5909" width="4150" height="162" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="5995.2" font-size="15" font-weight="600" fill="#57606a">Clerk&#39;s screen</text>
+  <rect x="-10" y="6114" width="4150" height="182" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="6210.2" font-size="15" font-weight="600" fill="#57606a">Command or view</text>
+  <rect x="-10" y="6304" width="4150" height="306" rx="8" fill="#f6f8fa" stroke="none"/>
+  <text x="0" y="6462.2" font-size="15" font-weight="600" fill="#57606a">Events</text>
+  <rect x="180" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="192" y="5885" font-size="14" font-weight="600" fill="#1f2328">12 &#183; Schedule a tournament</text>
+  <rect x="459.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="483.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="540" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="552" y="5885" font-size="14" font-weight="600" fill="#1f2328">13 &#183; See upcoming tournaments</text>
+  <rect x="819.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="843.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="900" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="912" y="5885" font-size="14" font-weight="600" fill="#1f2328">14 &#183; Register for a tournament</text>
+  <rect x="1179.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1203.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="1260" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1272" y="5885" font-size="14" font-weight="600" fill="#1f2328">15 &#183; Close registration</text>
+  <rect x="1539.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1563.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="1620" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1632" y="5885" font-size="14" font-weight="600" fill="#1f2328">16 &#183; Pair a round</text>
+  <rect x="1899.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="1923.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="1980" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1992" y="5885" font-size="14" font-weight="600" fill="#1f2328">17 &#183; Report a match</text>
+  <rect x="2259.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="2283.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="2340" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="2352" y="5885" font-size="14" font-weight="600" fill="#1f2328">18 &#183; Drop a player</text>
+  <rect x="2619.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="2643.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="2700" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="2712" y="5885" font-size="14" font-weight="600" fill="#1f2328">19 &#183; See the pairings and standings</text>
+  <rect x="2979.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="3003.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="3060" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="3072" y="5885" font-size="14" font-weight="600" fill="#1f2328">20 &#183; Finish a tournament</text>
+  <rect x="3339.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="3363.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="3420" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="3432" y="5885" font-size="14" font-weight="600" fill="#1f2328">10 &#183; See store credit, with prizes</text>
+  <rect x="3699.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="3723.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <rect x="3780" y="5860" width="340" height="754" rx="10" fill="none" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="3792" y="5885" font-size="13.5" font-weight="600" fill="#1f2328">4 &#183; See today&#39;s sales, with entry fees</text>
+  <rect x="4059.4" y="5871" width="48.6" height="20" rx="10" fill="#dafbe1" stroke="none"/>
+  <text x="4083.7" y="5885.5" font-size="12" font-weight="600" text-anchor="middle" fill="#1a7f37">Green</text>
+  <polyline points="350,6040 350,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="350,6265 350,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="710,6130 710,6040" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="498,6380 530,6380 530,6185 562,6185" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1070,6055 1070,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1070,6240 1070,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="922,6382.5 890,6382.5 890,6185 858,6185" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1430,6050 1430,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1430,6240 1430,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1282,6380 1250,6380 1250,6590 710,6590 710,6240" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="3230,6040 3230,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="3230,6240 3230,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="3590,6130 3590,6040" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="3378,6529 3410,6529 3410,6185 3442,6185" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1790,6040 1790,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1790,6240 1790,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2150,6040 2150,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2150,6240 2150,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2870,6130 2870,6040" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="1790,6445 1790,6597.5 2870,6597.5 2870,6280" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2298,6382.5 2330,6382.5 2330,6572.5 2870,6572.5 2870,6280" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2510,6040 2510,6130" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2510,6240 2510,6320" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="2658,6382.5 2690,6382.5 2690,6205 2722,6205" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <polyline points="3950,6130 3950,6040" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#head)"/>
+  <rect x="202" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="350" y="5970.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Schedule a tournament</text>
+  <text x="350" y="5992.2" font-size="13" text-anchor="middle" fill="#424a53">game &#183; name &#183; starts at &#183; seats &#183; entry: a</text>
+  <text x="350" y="6009.8" font-size="13" text-anchor="middle" fill="#424a53">fee or a buy-in &#183; Schedule</text>
+  <rect x="202" y="6130" width="296" height="135" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="350" y="6174.4" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">ScheduleTournament</text>
+  <text x="350" y="6195.9" font-size="13" text-anchor="middle" fill="#424a53">tournament id, game, name, starts at,</text>
+  <text x="350" y="6213.5" font-size="13" text-anchor="middle" fill="#424a53">seats, minimum to fire; entry: a cash fee,</text>
+  <text x="350" y="6231" font-size="13" text-anchor="middle" fill="#424a53">or a count of one sealed listing</text>
+  <rect x="202" y="6320" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="350" y="6365.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">TournamentScheduled</text>
+  <text x="350" y="6387.2" font-size="13" text-anchor="middle" fill="#424a53">tournament id, game, name, starts at,</text>
+  <text x="350" y="6404.8" font-size="13" text-anchor="middle" fill="#424a53">seats, minimum to fire, entry, scheduled at</text>
+  <rect x="562" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="710" y="5970.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Calendar</text>
+  <text x="710" y="5992.2" font-size="13" text-anchor="middle" fill="#424a53">upcoming tournaments: game &#183; name &#183;</text>
+  <text x="710" y="6009.8" font-size="13" text-anchor="middle" fill="#424a53">starts at &#183; entry &#183; seats left</text>
+  <rect x="562" y="6130" width="296" height="110" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="710" y="6170.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Upcoming tournaments</text>
+  <text x="710" y="6192.2" font-size="13" text-anchor="middle" fill="#424a53">each still open: game, name, starts at,</text>
+  <text x="710" y="6209.8" font-size="13" text-anchor="middle" fill="#424a53">entry, seats and seats taken; inline</text>
+  <rect x="922" y="5930" width="296" height="125" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1070" y="5969.4" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Register</text>
+  <text x="1070" y="5990.9" font-size="13" text-anchor="middle" fill="#424a53">pick a tournament &#183; player&#39;s phone and</text>
+  <text x="1070" y="6008.5" font-size="13" text-anchor="middle" fill="#424a53">name &#183; take the fee or ring up the buy-in &#183;</text>
+  <text x="1070" y="6026" font-size="13" text-anchor="middle" fill="#424a53">Register</text>
+  <rect x="922" y="6130" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1070" y="6170.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">RegisterForTournament</text>
+  <text x="1070" y="6192.2" font-size="13" text-anchor="middle" fill="#424a53">tournament id, player&#39;s phone, player&#39;s</text>
+  <text x="1070" y="6209.8" font-size="13" text-anchor="middle" fill="#424a53">name</text>
+  <rect x="922" y="6320" width="296" height="125" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1070" y="6368.2" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">PlayerRegistered</text>
+  <text x="1070" y="6389.7" font-size="13" text-anchor="middle" fill="#424a53">tournament id, customer id, player&#39;s name,</text>
+  <text x="1070" y="6407.2" font-size="13" text-anchor="middle" fill="#424a53">entry paid, registered at</text>
+  <polygon points="1306,5925 1554,5925 1578,5987.5 1554,6050 1306,6050 1282,5987.5" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="1430" y="5964.4" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">At the start time</text>
+  <text x="1430" y="5985.9" font-size="13" text-anchor="middle" fill="#424a53">Wolverine&#39;s scheduled message, sent</text>
+  <text x="1430" y="6003.5" font-size="13" text-anchor="middle" fill="#424a53">when slice 12 scheduled the</text>
+  <text x="1430" y="6021" font-size="13" text-anchor="middle" fill="#424a53">tournament</text>
+  <rect x="1282" y="6130" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1430" y="6179.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">CloseRegistration</text>
+  <text x="1430" y="6201" font-size="13" text-anchor="middle" fill="#424a53">tournament id</text>
+  <rect x="1282" y="6320" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1430" y="6374.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">RegistrationClosed</text>
+  <text x="1430" y="6396" font-size="13" text-anchor="middle" fill="#424a53">tournament id, players, closed at</text>
+  <rect x="3082" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="3230" y="5961.9" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Finish</text>
+  <text x="3230" y="5983.4" font-size="13" text-anchor="middle" fill="#424a53">after the last round is reported, or once</text>
+  <text x="3230" y="6001" font-size="13" text-anchor="middle" fill="#424a53">drops leave fewer than two still in &#183; Pay</text>
+  <text x="3230" y="6018.5" font-size="13" text-anchor="middle" fill="#424a53">prizes</text>
+  <rect x="3082" y="6130" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="3230" y="6179.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">FinishTournament</text>
+  <text x="3230" y="6201" font-size="13" text-anchor="middle" fill="#424a53">tournament id</text>
+  <rect x="3082" y="6320" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="3230" y="6374.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">TournamentFinished</text>
+  <text x="3230" y="6396" font-size="13" text-anchor="middle" fill="#424a53">tournament id, prize pool, finished at</text>
+  <rect x="3082" y="6464" width="296" height="130" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="3230" y="6505.9" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">PrizeAwarded</text>
+  <text x="3230" y="6527.4" font-size="13" text-anchor="middle" fill="#424a53">on each player&#39;s credit stream: customer</text>
+  <text x="3230" y="6545" font-size="13" text-anchor="middle" fill="#424a53">id, tournament id, match points, credit,</text>
+  <text x="3230" y="6562.5" font-size="13" text-anchor="middle" fill="#424a53">awarded at</text>
+  <rect x="3442" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="3590" y="5970.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Store credit</text>
+  <text x="3590" y="5992.2" font-size="13" text-anchor="middle" fill="#424a53">look up a customer by phone &#183; their</text>
+  <text x="3590" y="6009.8" font-size="13" text-anchor="middle" fill="#424a53">balance</text>
+  <rect x="3442" y="6130" width="296" height="110" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="3590" y="6170.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Store credit</text>
+  <text x="3590" y="6192.2" font-size="13" text-anchor="middle" fill="#424a53">one customer&#39;s balance: credit issued and</text>
+  <text x="3590" y="6209.8" font-size="13" text-anchor="middle" fill="#424a53">prizes awarded, less credit spent</text>
+  <rect x="1642" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1790" y="5979.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Pair the round</text>
+  <text x="1790" y="6001" font-size="13" text-anchor="middle" fill="#424a53">the next round &#183; Pair &#183; post the tables</text>
+  <rect x="1642" y="6130" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1790" y="6179.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">PairRound</text>
+  <text x="1790" y="6201" font-size="13" text-anchor="middle" fill="#424a53">tournament id, round</text>
+  <rect x="1642" y="6320" width="296" height="125" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1790" y="6368.2" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">RoundPaired</text>
+  <text x="1790" y="6389.7" font-size="13" text-anchor="middle" fill="#424a53">tournament id, round, tables of two</text>
+  <text x="1790" y="6407.2" font-size="13" text-anchor="middle" fill="#424a53">customer ids each, the bye if any, paired at</text>
+  <rect x="2002" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="2150" y="5970.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Match slip</text>
+  <text x="2150" y="5992.2" font-size="13" text-anchor="middle" fill="#424a53">round &#183; table &#183; games each player won &#183;</text>
+  <text x="2150" y="6009.8" font-size="13" text-anchor="middle" fill="#424a53">Report</text>
+  <rect x="2002" y="6130" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="2150" y="6170.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">ReportMatch</text>
+  <text x="2150" y="6192.2" font-size="13" text-anchor="middle" fill="#424a53">tournament id, round, table, games won by</text>
+  <text x="2150" y="6209.8" font-size="13" text-anchor="middle" fill="#424a53">each player</text>
+  <rect x="2002" y="6320" width="296" height="125" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="2150" y="6368.2" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">MatchReported</text>
+  <text x="2150" y="6389.7" font-size="13" text-anchor="middle" fill="#424a53">tournament id, round, table, games won by</text>
+  <text x="2150" y="6407.2" font-size="13" text-anchor="middle" fill="#424a53">each player, reported at</text>
+  <rect x="2722" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="2870" y="5970.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Pairings and standings</text>
+  <text x="2870" y="5992.2" font-size="13" text-anchor="middle" fill="#424a53">this round&#39;s tables &#183; each player&#39;s points</text>
+  <text x="2870" y="6009.8" font-size="13" text-anchor="middle" fill="#424a53">and record, ranked</text>
+  <rect x="2722" y="6130" width="296" height="150" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="2870" y="6164.4" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Standings</text>
+  <text x="2870" y="6185.9" font-size="13" text-anchor="middle" fill="#424a53">each player by name: match points, record,</text>
+  <text x="2870" y="6203.4" font-size="13" text-anchor="middle" fill="#424a53">opponents&#39; match-win %, game-win %,</text>
+  <text x="2870" y="6221" font-size="13" text-anchor="middle" fill="#424a53">dropped or not; this round&#39;s tables, as</text>
+  <text x="2870" y="6238.5" font-size="13" text-anchor="middle" fill="#424a53">reported or corrected; read live from the</text>
+  <text x="2870" y="6256.1" font-size="13" text-anchor="middle" fill="#424a53">tournament&#39;s events, not stored</text>
+  <rect x="922" y="6464" width="296" height="120" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1070" y="6509.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">SealedSold</text>
+  <text x="1070" y="6531.2" font-size="13" text-anchor="middle" fill="#424a53">for a buy-in, one for each item, as at the</text>
+  <text x="1070" y="6548.8" font-size="13" text-anchor="middle" fill="#424a53">counter</text>
+  <rect x="2362" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="2510" y="5979.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Drop</text>
+  <text x="2510" y="6001" font-size="13" text-anchor="middle" fill="#424a53">pick a player &#183; Drop, between rounds</text>
+  <rect x="2362" y="6130" width="296" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="2510" y="6179.5" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">DropPlayer</text>
+  <text x="2510" y="6201" font-size="13" text-anchor="middle" fill="#424a53">tournament id, player&#39;s phone</text>
+  <rect x="2362" y="6320" width="296" height="125" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="2510" y="6368.2" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">PlayerDropped</text>
+  <text x="2510" y="6389.7" font-size="13" text-anchor="middle" fill="#424a53">tournament id, customer id, after round,</text>
+  <text x="2510" y="6407.2" font-size="13" text-anchor="middle" fill="#424a53">dropped at</text>
+  <rect x="1282" y="6464" width="296" height="125" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="1430" y="6512.2" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">TournamentDidNotFire</text>
+  <text x="1430" y="6533.7" font-size="13" text-anchor="middle" fill="#424a53">under its minimum: tournament id, players,</text>
+  <text x="1430" y="6551.2" font-size="13" text-anchor="middle" fill="#424a53">cash fees refunded, at</text>
+  <rect x="2002" y="6464" width="296" height="125" rx="6" fill="#ffe4cc" stroke="#f08c38" stroke-width="1.5"/>
+  <text x="2150" y="6503.4" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">MatchCorrected</text>
+  <text x="2150" y="6524.9" font-size="13" text-anchor="middle" fill="#424a53">a table reported again before the next round</text>
+  <text x="2150" y="6542.5" font-size="13" text-anchor="middle" fill="#424a53">is paired: round, table, games won,</text>
+  <text x="2150" y="6560" font-size="13" text-anchor="middle" fill="#424a53">corrected at</text>
+  <rect x="3802" y="5930" width="296" height="110" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="3950" y="5970.7" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Till</text>
+  <text x="3950" y="5992.2" font-size="13" text-anchor="middle" fill="#424a53">today&#39;s singles, sealed product and entry</text>
+  <text x="3950" y="6009.8" font-size="13" text-anchor="middle" fill="#424a53">fees, and takings</text>
+  <rect x="3802" y="6130" width="296" height="150" rx="6" fill="#dcfce7" stroke="#22a050" stroke-width="1.5"/>
+  <text x="3950" y="6173.1" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Today&#39;s sales</text>
+  <text x="3950" y="6194.6" font-size="13" text-anchor="middle" fill="#424a53">singles, sealed and entries sold on the</text>
+  <text x="3950" y="6212.2" font-size="13" text-anchor="middle" fill="#424a53">shop&#39;s day and their total; a cash fee from</text>
+  <text x="3950" y="6229.8" font-size="13" text-anchor="middle" fill="#424a53">PlayerRegistered, less fees refunded when</text>
+  <text x="3950" y="6247.3" font-size="13" text-anchor="middle" fill="#424a53">a tournament does not fire</text>
+</svg>
