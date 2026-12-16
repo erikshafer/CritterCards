@@ -4,19 +4,21 @@
 
 ## Box
 
-Box 6 is open, the last of v2's three, in three sessions, ruled on 2026-12-15. V2 reached its exit that day, with every slice on Wolverine, each command with an HTTP endpoint, chapter 4 run end to end and all 195 specs green at `bde181f`, and box 6 readies CritterCards to be made public. Its deliverable is the repo ready to go public, and its good states, cut from the bottom, are:
+No box is open. V2 closed when box 6 did, on 2026-12-15, and `v2.0.0` is tagged at the head of `main` once the pull request that records the close merges. What comes after v2 is not yet ruled.
 
-1. The public-release files on `main`: the README rewritten for v2, CI on every push to `main`, `SECURITY.md`, `CONTRIBUTING.md`, the Code of Conduct and two issue forms. Met by box 6's first pull request.
-2. The four gaps box 5 left, closed in one pass on Erik's PC, with every spec green. Met by box 6, pass 1.
+Box 6 is closed, ruled on 2026-12-15, the last of v2's three, with its deliverable and all three of its good states met, in two of its three sessions. It readied CritterCards to be made public, and Erik made the repo public the same day. Its good states, cut from the bottom, were:
+
+1. The public-release files on `main`: the README rewritten for v2, CI on every push to `main`, `SECURITY.md`, `CONTRIBUTING.md`, the Code of Conduct and two issue forms. Met by box 6's first pull request, 53.
+2. The four gaps box 5 left, closed in one pass on Erik's PC, with every spec green. Met by box 6, pass 1, pull requests 56 and 57: 200 specs green at `65df466`.
 3. Each chapter's Event Model in `docs/`. Met by pull request 54: each chapter drawn in `docs/event-model/` from a snapshot of the canvas, and the whole model on the README.
 
-V2 closes when box 6 does. Making the repo public is Erik's step, after it.
+Its retrospective is `docs/retros/box-6.md`.
 
 Box 5 is closed, ruled on 2026-12-14, with its one good state met at `fb80b65`, in three sessions: chapter 4, in-store events, built end to end in three passes, every slice Green. With pull requests 43 and 44, the calendar and registration: schedule a tournament, see upcoming tournaments, register for a tournament and close registration, with see today's sales counting entry fees. With pull requests 46 and 47, the night itself: pair a round, report a match, drop a player and see the pairings and standings. With pull requests 49 and 50, finish a tournament, with see store credit counting prizes. Four gaps it left open went into the next box's first handoff, and box 6, pass 1 closed them.
 
 Box 4 is closed, ruled on 2026-12-14, with its deliverable and all six of its good states met, in four of its seven sessions: chapters 1 and 2 on Wolverine, each command with an HTTP endpoint and its specs green, in-store events modelled as chapter 4 and declared, the views on GET endpoints, and chapter 3's trade-ins on the newer idioms.
 
-CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales and trade-ins run end to end, with every slice's specs green. V2's goal, exit and cap are in `docs/charter.md`. Its backlog is `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
+CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales and trade-ins run end to end, with every slice's specs green. V2 reached its exit on 2026-12-15 and closed with box 6 the same day. Each version's goal, exit and cap are in `docs/charter.md`. The backlog is `docs/cut-list.md`, `docs/tooling-triggers.md` and the open items below, each row with its trigger.
 
 ## Ledger
 
@@ -47,6 +49,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | 5 | 2 | 2026-12-14 | The pass 2 handoff, pass 2, their merges and its retrospective |
 | 5 | 3 | 2026-12-14 | The pass 3 handoff, pass 3, their merges and its retrospective: good state 1, and box 5's close |
 | 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan, box 6's first pull request and the Event Model in `docs/`: good states 1 and 3 |
+| 6 | 2 | 2026-12-15 | The pass 1 handoff, pass 1, their merges, box 6's retrospective and its close: good state 2 |
 
 ## Open items
 

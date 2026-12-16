@@ -18,7 +18,7 @@ A reference project for the JasperFx Critter Stack: a trading-card shop's in-sto
 
 CritterCards exited when counter sales and trade-ins ran end to end, with every slice's specs green. That was reached when box 3, the last of its three boxes, closed on 2026-12-10.
 
-V2 exits when every slice runs on Wolverine, each command with an HTTP endpoint, and in-store events run end to end, with every slice's specs green. Its cap is three boxes, numbered on from v1's: box 4 moves chapters 1 and 2 onto Wolverine and models in-store events as chapter 4, box 5 builds them, and box 6 is held in reserve. V2 reached its exit on 2026-12-15, with all 195 specs green at `bde181f`. Box 6, its reserve, readies the repo to be made public, and v2 closes when box 6 does.
+V2 exits when every slice runs on Wolverine, each command with an HTTP endpoint, and in-store events run end to end, with every slice's specs green. Its cap is three boxes, numbered on from v1's: box 4 moves chapters 1 and 2 onto Wolverine and models in-store events as chapter 4, box 5 builds them, and box 6 is held in reserve. V2 reached its exit on 2026-12-15, with all 195 specs green at `bde181f`. Box 6, its reserve, readied the repo to be made public, and v2 closed with it on 2026-12-15, with all 200 specs green at `65df466`. It is tagged `v2.0.0`.
 
 ## Stages
 

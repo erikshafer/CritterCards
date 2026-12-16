@@ -38,5 +38,6 @@ Erik's words are quoted only as he wrote them. Everything else is Claude's summa
 | [`box-5-pass-1.md`](box-5-pass-1.md) | Box 5, pass 1 | 2026-12-14 |
 | [`box-5-pass-2.md`](box-5-pass-2.md) | Box 5, pass 2 | 2026-12-14 |
 | [`box-5-pass-3.md`](box-5-pass-3.md) | Box 5, pass 3 | 2026-12-14 |
+| [`box-6.md`](box-6.md) | Box 6, its pass 1, and its close, which closes v2 | 2026-12-15 |
 
-Every file but `box-4-pass-4.md`, `box-5-pass-1.md`, `box-5-pass-2.md` and `box-5-pass-3.md` was written after the fact, on 2026-12-13, from its thread.
+Every file but `box-4-pass-4.md`, `box-5-pass-1.md`, `box-5-pass-2.md`, `box-5-pass-3.md` and `box-6.md` was written after the fact, on 2026-12-13, from its thread.
