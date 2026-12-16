@@ -49,9 +49,13 @@ Chapter 1's four specs stay.
 
 **Rounds each card down to the cent.** When TradeInForCredit: one card at $2.50. Then StoreCreditIssued: $1.62.
 
+**Issues credit on top of a first prize awarded as it is made.** The customer has no store credit, and a tournament's finish starts it, $13.33, as the trade-in is made: the trade-in meets it at the save, is tried again and issues $5.20 on top, $18.53.
+
 **Refuses a bad trade-in,** one spec a reason: no customer's phone, an empty stack, a price of zero or less, a count under one, a game the shop does not sell, a price that is not its listing's. Then refused, and nothing is recorded.
 
 **Answers over http.** POST /trade-ins/credit answers 204 for a stack bought, and 400 with the reason for one with no phone, recording nothing.
+
+**Loses the race for the customer's credit with a 409.** Another clerk's sale for credit holds the customer's credit as the trade-in is posted: it answers 409 and records nothing.
 
 ## 10 · See store credit · Green
 
