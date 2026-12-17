@@ -6,7 +6,7 @@ namespace CritterCards.Specs;
 
 /// <summary>
 /// A spec in Bobcat's step vocabulary, on the shop's host. It empties the store before each spec, and fails the spec
-/// when a step found a wrong, which Bobcat.TUnit 1.4.0 still does not do on its own.
+/// when a step found a wrong, which Bobcat.TUnit 1.5.2 still does not do on its own.
 /// </summary>
 public abstract class ShopSpec(ShopHost shop) : WolverineHttpSpec(shop.Host)
 {

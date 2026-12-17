@@ -58,7 +58,7 @@
 - **Exit.** The point at which a version of CritterCards is done. The charter names each. V1's was reached when box 3 closed, on 2026-12-10. V2's was reached on 2026-12-15, before box 6.
 - **Experience brief.** One page per archive, kept in `docs/brief/`, in two parts: domain facts, then past design choices. Box 1's second good state.
 - **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
-- **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.4.0 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
+- **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.5.2 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
 - **Feature complete.** Every slice that v2's exit names is Green. A till or other UI waits for it.
 - **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
 - **Finish.** Whether a single is foil or non-foil. Also, to finish a tournament: slice 20, once its last round is reported, or once drops leave fewer than two players still in and every round paired is reported, which pays its prizes.
@@ -85,7 +85,7 @@
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
 - **Lock order.** The order in which a handler takes the streams it fetches exclusively, the same for every handler, so no two can each wait on the other: a tournament before a sealed listing or a player's store credit, a listing or sealed listing before a customer's store credit, and store credit streams among themselves by customer id.
-- **Lock timeout.** The wait for a stream's lock running out, after about 31 seconds on the shop's PostgreSQL, with `StreamLockedException`. A message handler is then tried again by the retry policy; an HTTP endpoint answers with Wolverine's concurrency middleware.
+- **Lock timeout.** The wait for a stream's lock running out, after about 31 seconds on the shop's PostgreSQL, with `StreamLockedException`. A message handler is then tried again by the retry policy. An HTTP endpoint answers 409, with Wolverine's concurrency middleware, since the wait has already outlasted its retry budget.
 - **Look-over.** The coordinator's check of a finished pass against its handoff's "Done when". It reruns the commands the handoff names, and ends in merge or hold.
 - **Look-over thread.** A thread the coordinator starts to run a look-over and act for it. It is the only thread that merges: a pass's pull request or a handoff's, after its merge verdict, on Erik's yes that names the pull request.
 - **Major.** The first number of a version, such as 19 in PostgreSQL 19.0. A new major may change what worked on the last.
@@ -132,7 +132,8 @@
 - **Report.** What a pass writes back: its plan and projected spend, written before the work; then what was done under each of the handoff's headings; then a summary of what was verified, what deviated and what was spent.
 - **Retrospective.** A short look back at a box, a pass or a slice, held in a thread, in chat, and written down as one file under `docs/retros/`.
 - **Round.** One pass of pairings in a tournament, every player still in it at a table or on the bye. A tournament has enough rounds to leave one player unbeaten: up to 4 players, 2; up to 8, 3; up to 16, 4; and one more each time the players double after that.
-- **Retry policy.** A Wolverine rule for a message handler that throws a given exception: try the message again, after the waits it names, and then give up and move it to the dead letter queue. The shop's host has two: one for a lock timeout, and one for a stream collision on a customer's store credit. An endpoint has none.
+- **Retry budget.** The time one HTTP request may spend on its attempts and the waits between them, two seconds by Wolverine's default, which the shop keeps. A retry that would run past it is not made, and the endpoint answers as it would with no retry policy.
+- **Retry policy.** A Wolverine rule for a handler that throws a given exception: try again, after the waits it names, and then give up. A message given up on moves to the dead letter queue; an HTTP endpoint answers, with a 409 for a lost race. The shop's host has two: one for a lock timeout, and one for a stream collision on a customer's store credit. Since WolverineFx 7.2.0 both apply to the endpoints as well as to messages, within the retry budget.
 - **Ruled step.** A step taken only on a ruling, such as moving a pin.
 - **Ruling.** Erik's decision, recorded as one entry in `docs/rulings.md`.
 - **Scheduled message.** A Wolverine message sent to be handled at a set time, not at once. Scheduling a tournament schedules CloseRegistration for its start.

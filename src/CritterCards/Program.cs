@@ -17,9 +17,12 @@ using Wolverine.Marten;
 // store in PostgreSQL, so it survives a restart. A message whose handler cannot take a stream's lock in time is tried
 // again after half a second, 2.5 seconds and 10 seconds, deciding afresh on what was saved, and then moved to the
 // dead letter queue. Two commands that start one customer's store credit at once, such as a tournament's finish and a
-// trade-in, have no stream to lock, so the second fails at its save with a collision: as a message, it is tried again
-// after 50, 100 and 250 milliseconds, and records on top of the first. No other stream's collision is tried again, since
-// a trade-in id used twice collides every time. Round 1 of a tournament seats its players by a draw at random.
+// trade-in, have no stream to lock, so the second fails at its save with a collision: it is tried again after 50, 100
+// and 250 milliseconds, and records on top of the first. No other stream's collision is tried again, since a trade-in id
+// used twice collides every time. Wolverine applies both rules to the HTTP endpoints too, but tries a request again only
+// within two seconds of its start: a collision is tried again unless the first save took longer than that, while a wait
+// for a lock that runs out has already taken about 30 seconds, so it answers 409. Round 1 of a tournament seats its
+// players by a draw at random.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.TryAddSingleton(TimeProvider.System);
