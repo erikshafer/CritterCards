@@ -4,7 +4,7 @@ CritterCards is a reference project, not a product. It shows how a trading-card 
 
 ## Supported versions
 
-Only `main` is supported. There are no releases or packages.
+Only `main` is supported. The [releases](https://github.com/erikshafer/CritterCards/releases) mark versions of the project and get no fixes of their own, and there are no packages.
 
 ## Reporting a vulnerability
 
