@@ -4,7 +4,7 @@
 
 ## Box
 
-No box is open. V2 closed when box 6 did, on 2026-12-15, and `v2.0.0` is tagged at the head of `main` once the pull request that records the close merges. What comes after v2 is not yet ruled.
+No box is open. V2 closed when box 6 did, on 2026-12-15, and `v2.0.0` is tagged at the head of `main` once the pull request that records the close merges. `v2.1.0`, v2 on the pins moved on 2026-12-17, is tagged at the head of `main` once the pull request that names it in the README merges. What comes after v2 is not yet ruled.
 
 Box 6 is closed, ruled on 2026-12-15, the last of v2's three, with its deliverable and all three of its good states met, in two of its three sessions. It readied CritterCards to be made public, and Erik made the repo public the same day. Its good states, cut from the bottom, were:
 
