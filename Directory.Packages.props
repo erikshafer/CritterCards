@@ -10,8 +10,8 @@
     <PackageVersion Include="WolverineFx.Bobcat.Http" Version="7.2.0" />
     <PackageVersion Include="WolverineFx.Http.Marten" Version="7.2.0" />
     <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.2.0" />
-    <PackageVersion Include="Marten" Version="10.3.1" />
-    <PackageVersion Include="Marten.AspNetCore" Version="10.3.1" />
+    <PackageVersion Include="Marten" Version="10.4.0" />
+    <PackageVersion Include="Marten.AspNetCore" Version="10.4.0" />
     <PackageVersion Include="Bobcat" Version="1.5.2" />
     <PackageVersion Include="Bobcat.Generators" Version="1.5.2" />
     <PackageVersion Include="Bobcat.TUnit" Version="1.5.2" />
