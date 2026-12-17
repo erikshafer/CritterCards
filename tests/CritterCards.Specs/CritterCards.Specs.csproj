@@ -14,7 +14,6 @@
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Alba" />
     <PackageReference Include="WolverineFx.Bobcat.Http" />
-    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
 
   <ItemGroup>

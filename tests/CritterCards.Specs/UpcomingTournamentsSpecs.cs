@@ -8,8 +8,9 @@ namespace CritterCards.Specs;
 /// <summary>
 /// See upcoming tournaments runs on the shop's host, in Bobcat's step vocabulary. Each spec arranges tournaments'
 /// events and reads the calendar as a clerk does, from the endpoint GET /tournaments, which answers 200. The view is
-/// kept by an inline projection, so it is up to date as soon as the events are saved; its specs read it over its
-/// endpoint, not with ThenReadModel, which on the specs' host waits on today's sales' async projection.
+/// kept by an inline projection, so it is up to date as soon as the events are saved. Its specs read it over its
+/// endpoint with WhenReading, which, like ThenReadModel, first waits for the host's daemon to catch up on today's sales'
+/// async projection, though this view does not need it.
 /// </summary>
 [BobcatFeature("See upcoming tournaments"), BobcatScenario]
 [BobcatSlice(SliceType = typeof(UpcomingTournament), Chapter = "In-store events")]

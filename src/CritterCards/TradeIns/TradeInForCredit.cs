@@ -24,7 +24,8 @@ public sealed record TradeInForCredit(
 /// recorded together or not at all. Neither fetch takes a lock: a trade-in that another clerk's sale or trade-in beats
 /// to the customer's credit or to a listing fails at the save and records nothing: a 409 over HTTP, and a
 /// ConcurrencyException as a message. One beaten to starting the customer's first credit, by a tournament's finish or
-/// another trade-in, is a 409 over HTTP too, but as a message it is tried again, and issues its credit on top.
+/// another trade-in, is tried again, as a message or over HTTP, and issues its credit on top. Over HTTP it is tried
+/// again only within two seconds of the request's start, and is a 409 after that.
 /// </summary>
 public static class TradeInForCreditHandler
 {
