@@ -2,7 +2,7 @@
 
 Candidate skills and scripts for work the coordinator repeats. Each comes to Erik as a card once its trigger fires. A row whose trigger has fired, and that stays by hand on a ruling, is marked due.
 
-Built so far: the NuGet check, `scripts/nuget-check.cs`, and the state-page rewrite, `scripts/state-page.cs`, both in box 2, pass 1.
+Built so far: the NuGet check, `scripts/nuget-check.cs`, and the state-page rewrite, `scripts/state-page.cs`, both in box 2, pass 1; and the first of the repo's own skills, `handoff-lint`, with its tool `scripts/handoff-lint.cs` and its harness `scripts/handoff-lint-evals.cs`, in box 7, pass 1.
 
 | Tool | Trigger | Status |
 |---|---|---|
