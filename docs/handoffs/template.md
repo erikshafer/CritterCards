@@ -1,6 +1,6 @@
 # Handoff template
 
-*The form every handoff in `docs/handoffs/` follows, built from box 1's passes 1 to 3 and the notes from box 1's close. A pass is numbered within its box. Copy everything below the line into `docs/handoffs/box-N-pass-M.md` and replace each `<…>`. Keep the headings, their order and the fixed sentences as they are. A heading a pass does not need keeps its place and says "None." A handoff that changes a host or store setup the specs share, such as `ShopHost` or `SpecStore`, runs the full suite about 20 times before it is frozen. The rulings a handoff writes are dated by the date in US Central, as the ledger is.*
+*The form every handoff in `docs/handoffs/` follows, built from box 1's passes 1 to 3 and the notes from box 1's close. A pass is numbered within its box. Copy everything below the line into `docs/handoffs/box-N-pass-M.md` and replace each `<…>`. Keep the headings, their order, the awk line, the form of the appendices and the Task table as they are; the sentences may be reworded. A heading a pass does not need keeps its place and says "None." A handoff that changes a host or store setup the specs share, such as `ShopHost` or `SpecStore`, runs the full suite about 20 times before it is frozen. The rulings a handoff writes are dated by the date in US Central, as the ledger is.*
 
 ---
 

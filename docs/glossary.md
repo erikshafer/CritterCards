@@ -3,10 +3,12 @@
 - **Acceptance spec.** A Bobcat spec written before the behaviour it describes. It runs every time; when it fails, Bobcat records the failure and the runner reports the spec skipped, so the build stays green.
 - **Aggregate handler workflow.** Wolverine's way of writing a handler that changes one stream, also called the decider pattern: Wolverine loads the stream's aggregate, the handler decides from it and the command which events to append, or refuses, and Wolverine appends them and saves. Erik prefers it wherever a slice's shape fits.
 - **Alba.** The JasperFx library for testing an ASP.NET Core app through its HTTP endpoints. The specs start the shop's host with it, once per spec run, and post to its endpoints.
+- **Appendix.** A section of a handoff that holds one file's full text between two four-backtick lines, placed with the awk line.
 - **Archive.** One of the closed projects: CritterMart, CritterBids or CritterCab.
 - **Async daemon.** The part of Marten that runs async projections. Wolverine runs it in the shop's host, and in the specs' host too. Today's sales' specs stop the host's daemon, then run their own until it has caught up.
 - **Async projection.** A projection that Marten's async daemon runs after the save that appends the events, so its view can be a moment behind. Today's sales is kept by one.
 - **Automation.** A step the shop takes by itself, with no clerk, at a time or on an event. Drawn on the canvas as a gray shape. Close registration is one, run by a scheduled message.
+- **Awk line.** The command in the template, and in every handoff with appendices, that places one appendix as its file.
 - **Bobcat.** The JasperFx tool that renders tests as specifications and binds each to a slice of the Event Model. The specs reach it through its TUnit adapter, Bobcat.TUnit, and its source generator, Bobcat.Generators.
 - **Booster box.** A sealed box of booster packs, also called a display. One kind of sealed product.
 - **Booster pack.** A sealed pack of a few cards, chosen at random from a set. One kind of sealed product.
@@ -24,12 +26,14 @@
 - **Chapter.** A run of slices that tells one part of the shop's story in the Event Model.
 - **CI.** Checks that GitHub runs on each pull request, from a workflow in the repo.
 - **Clock.** Where a handler reads the time: .NET's `TimeProvider`. Outside the specs it is the system clock, `TimeProvider.System`; a spec hands the handler a clock fixed at a time it names.
+- **Cold reader.** A critic that reads a skill or a document with none of the conversation behind it, and says what it cannot follow. It is not a skill yet.
 - **Command.** A request to change what the shop records, such as StockSingles. A slice that takes a command ends in events.
 - **Condition.** How worn a single is: near mint, lightly played, moderately played, heavily played or damaged.
 - **Container.** A program that Docker runs apart from the rest of the machine, started from an image.
 - **Coordinator.** The Claude project conversation that plans the work, starts each pass and looks it over.
 - **Counter sale.** A sale to a customer in the shop.
 - **Credit stream.** One customer's StoreCreditIssued, PrizeAwarded and StoreCreditSpent, kept in the event store under their customer id.
+- **Critic.** An agent, other than the one that wrote a skill, that judges the skill or its output on an eval run.
 - **Critter Stack.** JasperFx's family of .NET tools: Marten, Wolverine, Alba, Bobcat and CritterWatch, among others.
 - **CritterStackDefaults.** The Critter Stack's settings for the shop's host that differ between Development and Production, such as how Wolverine's code is generated and whether the event store's tables are created at start. The host does not set them; they are parked on the cut list with the Release build.
 - **CritterWatch.** JasperFx's console for watching and running Wolverine and Marten apps. Pinned, and not yet used.
@@ -47,9 +51,11 @@
 - **Drop.** A player leaving a tournament between rounds. There is no refund; the player is left out of later pairings, still ranked on the results they played, and paid on the match points they earned.
 - **Due.** A row in `docs/tooling-triggers.md` whose trigger has fired, and whose work stays by hand on a ruling until its tool is built.
 - **Durability settings.** Wolverine's settings for its inbox and outbox, the tables where it keeps messages it has yet to handle or send. The shop's host sets one of them, `AlwaysMakeScheduledMessagesDurable`, which keeps a scheduled message in the message store; the rest are parked on the cut list with the Release build.
-- **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik.
+- **EC.** Evaluation Criteria: the quality bar for a skill's output, owned by Erik. A hard EC is checked by a command; a soft EC is graded by a critic.
 - **Endpoint.** An HTTP route the shop's host answers, such as `POST /trade-ins/cash`. Wolverine.HTTP builds it from a handler.
 - **Entry.** What a player pays to enter a tournament: a cash fee, or a buy-in. A fee of $0.00 is a free tournament.
+- **Eval run.** One run of a skill's harness, or of its critics, over its eval set.
+- **Eval set.** The cases that a skill's EC are checked on: real ones named by commit and path, seeded faults and known findings.
 - **Event.** A fact the shop records, such as SinglesStocked, kept in the event store. An in-store event, such as a tournament, is not one.
 - **Event Model.** The shop's screens, commands, events and views, laid out in slices along a timeline and drawn on the canvas.
 - **Event store.** Where events are kept: Marten on PostgreSQL. Earlier rulings call it the store. "In-store" and "store credit" mean the shop, not the event store.
@@ -60,10 +66,11 @@
 - **Factory sealed.** In the maker's own packaging, unopened and untampered. The shop sells sealed product factory sealed only.
 - **False green.** A spec reported as passing though one of its steps found a wrong. Bobcat.TUnit 1.5.2 gives one; the specs' shared base, `ShopSpec`, fails such a spec itself.
 - **Feature complete.** Every slice that v2's exit names is Green. A till or other UI waits for it.
-- **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread.
+- **Finding.** Something a pass or a look-over notices that is worth Erik's eye but stops nothing, such as a pin that no longer matches what another package was built against. It is named in the report or the thread. Also, one line that `handoff-lint` prints for a rule that a handoff breaks; that kind can be a stop.
 - **Finish.** Whether a single is foil or non-foil. Also, to finish a tournament: slice 20, once its last round is reported, or once drops leave fewer than two players still in and every round paired is reported, which pays its prizes.
 - **Floor.** The lowest version of another package that a package declares it needs.
 - **Footing.** The first pass: the rules file, the governing docs, the state page, the pins and an empty solution.
+- **Freeze.** A handoff is frozen when the pull request that adds it merges to `main`; it is not edited after.
 - **Game.** One of the fictional card games the shop sells. The games are named in the modelling session.
 - **Game-win %.** The share of the games a player played that they won, a bye counting as two games won. The second tiebreaker.
 - **Good state.** A point where the work can stop and still be worth having. A box names its good states before the work starts.
@@ -71,6 +78,9 @@
 - **Handed off.** The third stage of a slice: it is in a frozen handoff.
 - **Handler.** The code that takes one command and either refuses it or appends its events.
 - **Handoff.** The frozen instructions one pass works from, kept in `docs/handoffs/`.
+- **handoff-lint.** The repo's skill that checks a handoff against the template, and the files a pass placed against the handoff's hash list. Its tool is `scripts/handoff-lint.cs`. It reports, and changes nothing.
+- **Harness.** The script that runs a skill's hard EC over its eval set and says which pass, such as `scripts/handoff-lint-evals.cs`.
+- **Hash list.** The Done when check that lists a sha256 for each file a pass places or a script writes.
 - **Holding period.** A time some cities and states make a shop keep goods it bought from the public before it resells them. Parked on the cut list, with the other rules on buying from customers.
 - **Host.** The running shop app, started by `src/CritterCards/Program.cs`: Marten, Wolverine, its endpoints and the async daemon. The specs start it with Alba, in solo mode.
 - **Hybrid handler.** A Wolverine handler that is both a message handler and an endpoint. `TradeInForCashHandler` is one, as are the handlers of chapter 3's other commands.
@@ -81,6 +91,7 @@
 - **Inline projection.** A projection that Marten runs inside the save that appends the events, so its view is up to date as soon as the save returns.
 - **JasperFx AI skills.** JasperFx's paid skills for Marten, Wolverine and Alba, which Erik holds as a JasperFx core team member. They stay on his PC: never uploaded or committed.
 - **Kind.** What a sealed product is: a booster pack, a booster box, a starter deck or a prerelease kit.
+- **Known finding.** A finding on a real handoff that Erik has ruled stays, so the harness expects it. The list changes only by his ruling.
 - **Ledger.** The table on the state page of the sessions each box has spent, one row per session.
 - **Listing.** One game, card, set, finish and condition on the shelf, with a price and a count on hand. A single on the shelf is a listing.
 - **Listing id.** The id a listing's events are kept under. It is a name-based UUID derived from the listing's game, card, set, finish and condition, so the same five always give the same id.
@@ -101,6 +112,7 @@
 - **Modelled.** The first stage of a slice: it is on the canvas.
 - **Modelling session.** A session that models a chapter on the canvas. The first modelled chapter 1, as box 1's fourth good state.
 - **Multi-stream projection.** A projection that builds each of its documents from the events of many streams, such as one day's sales from the SingleSold of every listing.
+- **Mutation critic.** A critic that writes seeded faults meant to slip past a skill. It is not a skill yet.
 - **Name-based UUID.** An id worked out from a namespace and a name, version 5 of RFC 9562: the same namespace and name always give the same id.
 - **NuGet.** .NET's package registry, nuget.org, where every pinned package's versions are checked.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
@@ -143,6 +155,7 @@
 - **Sealed listing id.** The id a sealed listing's events are kept under. It is a name-based UUID derived from the sealed listing's game, set and kind, so the same three always give the same id.
 - **Sealed product.** Unopened packs, boxes and decks, sold as they came from the maker.
 - **Sealed shelf.** The view of every sealed listing with any left, under its game.
+- **Seeded fault.** A mistake put into a copy of a real handoff on purpose, labelled with the rule and the line that should catch it.
 - **Session.** One sitting of Erik's attention with a stated outcome. An unattended run does not count; reviewing it does.
 - **Set.** The release a card was printed in.
 - **Shelf.** The view of every listing with any left, under its game. A listing whose last copy is sold drops off it until it is restocked.
@@ -160,6 +173,7 @@
 - **Starter deck.** A sealed, ready-to-play deck for one game. One kind of sealed product.
 - **State-page rewrite.** The script `scripts/state-page.cs`. It sets one slice's stage, or adds one session to the ledger, on `docs/state.md`, and touches nothing else on the page.
 - **Step vocabulary.** Bobcat's Given, When and Then methods, such as `GivenEvents`, `WhenPosted` and `ThenEvents`, that a spec is written in, and that Bobcat renders as its specification.
+- **Stop.** A result that halts a pass: it finishes its report and opens its pull request instead of working around it.
 - **Store credit.** Value the shop owes a customer, for a trade-in or a tournament's prize, to be spent in the shop. It has no cash value and does not expire. Also the view of one customer's store credit balance, looked up by their phone.
 - **Store credit balance.** The store credit issued to one customer, plus the prizes awarded to them, less what they have spent. The view Store credit shows it.
 - **Stream.** The events of one listing, one sealed listing, one trade-in, one customer's store credit or one tournament, in the order they were recorded, kept in the event store under its listing id, sealed listing id, trade-in id, customer id or tournament id.
@@ -176,7 +190,7 @@
 - **Trade-in id.** The id a trade-in is kept under. Whoever sends the trade-in's command mints it, a new UUID for each trade-in, and the command carries it. A trade-in for cash keeps the cash it paid on a stream under it.
 - **Trade-in line.** One line of a trade-in: copies of one single, given as Stock singles takes them: game, card, set, finish, condition, the shop's price and a count.
 - **Trade-in rate.** The share of a single's price that the shop pays for each card it buys in a trade-in, rounded down to the cent: 50% in cash or 65% in store credit. Both are written once in `src/CritterCards/Shop.cs`.
-- **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. Where the triage file lives is set when the first skill comes in.
+- **Triage.** One row per skill, saying what it is for and Erik's verdict on it, written before any EC. The rows are in `docs/skills/triage.md`.
 - **Trigger.** The named event that reopens a parked item or moves a pin.
 - **TUnit.** The test runner the specs run on.
 - **Unclaimed property.** Value held for someone who has not claimed it, such as store credit left unspent, which some states' laws make a business hand over after a time. Parked on the cut list.
