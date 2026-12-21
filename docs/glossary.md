@@ -114,6 +114,7 @@
 - **Multi-stream projection.** A projection that builds each of its documents from the events of many streams, such as one day's sales from the SingleSold of every listing.
 - **Mutation critic.** A critic that writes seeded faults meant to slip past a skill. It is not a skill yet.
 - **Name-based UUID.** An id worked out from a namespace and a name, version 5 of RFC 9562: the same namespace and name always give the same id.
+- **Note.** A file from outside the project, such as a check of a blog post's claims against CritterCards, kept in `docs/notes/` beside the record of what was measured for it. A note rules nothing.
 - **NuGet.** .NET's package registry, nuget.org, where every pinned package's versions are checked.
 - **NuGet check.** The script `scripts/nuget-check.cs`. It compares each pin with the newest versions on NuGet, and each floor a pinned package declares on another pinned package with that package's pin. It changes nothing.
 - **On hand.** How many copies of a listing the shop holds: every count stocked or traded in, less one for each sale.
