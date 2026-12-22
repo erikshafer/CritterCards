@@ -4,4 +4,4 @@
 
 | Skill | What it is for | Verdict | Ruled |
 |---|---|---|---|
-| `handoff-lint` | Checks a handoff's structure, appendices and hash list against the template, and the files a pass placed against the hash list. It reports, and changes nothing | Bring it in, first of the repo's own skills | 2026-12-20, by the freeze of box 7, pass 1's handoff |
+| `handoff-lint` | Checks a handoff's structure, appendices and hash list against the template, and the files a pass placed against the hash list. It reports, and changes nothing | Bring it in, first of the repo's own skills | 2026-12-21, by the freeze of box 7, pass 1's handoff |
