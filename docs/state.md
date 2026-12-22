@@ -4,9 +4,11 @@
 
 ## Box
 
-Box 7 is open, for the repo's own skills. It belongs to no version. It is one session, with one good state: `handoff-lint`, a skill that checks a handoff against the template and a pass's files against the handoff's hash list, in the repo with its hard EC green. Its handoff is `docs/handoffs/box-7-pass-1.md`.
+No box is open. What comes after v2 is not yet ruled.
 
-V2 closed when box 6 did, on 2026-12-15, and `v2.0.0` is tagged at the head of `main` once the pull request that records the close merges. `v2.1.0`, v2 on the pins moved on 2026-12-17, is tagged at the head of `main` once the pull request that names it in the README merges. What comes after v2 is not yet ruled.
+Box 7 is closed, ruled on 2026-12-22, with its deliverable and its one good state met, in its one session: `handoff-lint`, the repo's first skill, which checks a handoff against the template and a pass's files against the handoff's hash list, in the repo with its hard EC green, 12 of 12 at `498971c`. It belonged to no version. Its handoff was merged as pull request 61 and its pass as pull request 63. Its retrospective is `docs/retros/box-7.md`.
+
+V2 closed when box 6 did, on 2026-12-15, and is tagged `v2.0.0` at `51518f2`. `v2.1.0`, v2 on the pins moved on 2026-12-17, is tagged at `ba8fdde`.
 
 Box 6 is closed, ruled on 2026-12-15, the last of v2's three, with its deliverable and all three of its good states met, in two of its three sessions. It readied CritterCards to be made public, and Erik made the repo public the same day. Its good states, cut from the bottom, were:
 
@@ -52,6 +54,7 @@ CritterCards' v1 reached exit when box 3 closed, on 2026-12-10: counter sales an
 | 5 | 3 | 2026-12-14 | The pass 3 handoff, pass 3, their merges and its retrospective: good state 1, and box 5's close |
 | 6 | 1 | 2026-12-15 | The ruling on v2's exit, box 6's plan, box 6's first pull request and the Event Model in `docs/`: good states 1 and 3 |
 | 6 | 2 | 2026-12-15 | The pass 1 handoff, pass 1, their merges, box 6's retrospective and its close: good state 2 |
+| 7 | 1 | 2026-12-20 | The pass 1 handoff, pass 1, their merges, box 7's retrospective and its close: good state 1 |
 
 ## Open items
 

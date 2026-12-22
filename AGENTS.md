@@ -23,6 +23,7 @@ This file holds only what is always true. Everything else is under `docs/`. Read
 | `docs/tooling-triggers.md` | Tools not yet built or adopted, each with its trigger |
 | `docs/handoffs/` | Frozen handoffs and their reports |
 | `docs/retros/` | One file for each retrospective |
+| `docs/notes/` | Notes from outside the project, each beside the record of what was measured for it |
 | `docs/skills/` | The triage of skills, and each skill's EC and eval set |
 | `.claude/skills/` | The repo's own skills |
 

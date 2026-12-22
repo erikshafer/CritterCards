@@ -216,8 +216,11 @@ CritterCards was built by Erik Shafer with AI assistance. Specifically, Erik bro
 | [`docs/event-model`](docs/event-model) | The Event Model: each chapter drawn as on the canvas, with its slices, specs and open questions, and a snapshot of the canvas it is drawn from |
 | [`docs/handoffs`](docs/handoffs) | The frozen instructions each build pass worked from, and its report |
 | [`docs/retros`](docs/retros) | One file for each retrospective: what went well, what it taught and what to watch |
+| [`docs/notes`](docs/notes) | Notes from outside the project, such as a check of a blog post's claims against CritterCards, each beside the record of what was measured for it |
+| [`docs/skills`](docs/skills) | The triage of the repo's own skills, and each skill's evaluation criteria (EC) and eval set |
 | [`docs/brief`](docs/brief) | One page for each of the closed Critter Stack projects CritterCards drew on: domain facts, then past design choices |
-| [`scripts`](scripts) | Three single-file C# scripts, run with `dotnet run`: the NuGet check, the state-page rewrite and the Event Model render |
+| [`scripts`](scripts) | Five single-file C# scripts, run with `dotnet run`: the NuGet check, the state-page rewrite, the Event Model render, and `handoff-lint` with the harness that checks it against its EC |
+| [`.claude/skills`](.claude/skills) | The repo's own skills, each a `SKILL.md`: for now `handoff-lint`, which checks a handoff against the template and a pass's files against its hash list |
 | [`Directory.Packages.props`](Directory.Packages.props) | Every package version, pinned in one place |
 | [`AGENTS.md`](AGENTS.md) | The rules the project's Claude sessions work by |
 
